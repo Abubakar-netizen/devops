@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "533955174719",
+    "project_id": "productive-timer-74b51",
+    "storage_bucket": "productive-timer-74b51.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:533955174719:android:55eba1fa38d0226f58b38a",
+        "android_client_info": {
+          "package_name": "com.productivetimer.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBm5hqBwCWWY36iUb8vXVOGxNtTN97fWzw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

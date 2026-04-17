@@ -1,0 +1,270 @@
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
+import dns from "dns";
+import os from "os";
+import cron from "node-cron";
+import dotenv from "dotenv";
+
+// Force Google DNS to resolve MongoDB Atlas SRV records
+dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables
+dotenv.config({ path: path.join(__dirname, ".env") });
+
+
+import Employee from "./Model/employee.js";
+import employeeRoutes from "./Routes/employeeRoutes.js";
+import attendanceRoutes from "./Routes/attendanceRoutes.js";
+import taskRoutes from "./Routes/taskRoutes.js";
+
+// import meetingRoutes from "./Routes/meetingRoutes.js";
+import leaveRoutes from "./Routes/leaveRoutes.js";
+import settingsRoutes from "./Routes/settingsRoutes.js";
+import workHourRoutes from "./Routes/workHourRoutes.js";
+import projectRoutes from "./Routes/projectRoutes.js";
+import adminRoutes from "./Routes/adminRoutes.js";
+import clientRoutes from "./Routes/clientRoutes.js";
+import departmentRoutes from "./Routes/departmentRoutes.js";
+import requestRoutes from "./Routes/requestRoutes.js";
+import kanbanRoutes from "./Routes/kanbanRoutes.js";
+import notificationRoutes from "./Routes/notificationRoutes.js";
+import companyOverviewRoutes from "./Routes/companyOverviewRoutes.js";
+import { initRealtimeService } from "./Services/zkRealtimeService.js";
+import { checkAndRunShiftResets } from "./Controller/attendanceController.js";
+import { initReportingCron, sendMonthlyReports, sendSingleReport } from "./Controller/mailController.js";
+
+import { createServer } from "http";
+import { Server } from "socket.io";
+
+const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: (origin, callback) => {
+      callback(null, origin || true);
+    },
+    credentials: true,
+  },
+});
+app.set("io", io);
+
+io.on("connection", (socket) => {
+  // console.log(`[Socket] New connection: ${socket.id}`);
+
+  socket.on("join", (userId) => {
+    if (userId) {
+      socket.join(userId.toString());
+      // console.log(`[Socket] User ${socket.id} joined room: ${userId}`);
+    }
+  });
+
+  socket.on("disconnect", () => {
+    // console.log(`[Socket] Disconnected: ${socket.id}`);
+  });
+});
+
+// Global request logger for debugging mobile connectivity
+app.use((req, res, next) => {
+  const now = new Date().toISOString();
+  console.log(`[Request Log] [${now}] ${req.method} ${req.url} - Origin: ${req.headers.origin || 'No Origin'} - User-Agent: ${req.headers['user-agent']}`);
+  next();
+});
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true);
+      callback(null, true);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  })
+);
+app.use(express.json());
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// APK Download Route
+app.get("/download/app", (req, res) => {
+  const apkPath = path.join(__dirname, "../android/app/build/outputs/apk/debug/app-debug.apk");
+  res.download(apkPath, "ProductiveTimer.apk", (err) => {
+    if (err) {
+      console.error("[APK Download] Error:", err.message);
+      res.status(404).send("APK not found. Please build the app first.");
+    }
+  });
+});
+
+app.use(express.static(path.join(__dirname, "../dist")));
+
+
+// Database Connection & Admin Initialization
+mongoose
+  .connect(
+    "mongodb://127.0.0.1:27017/productiveTimer",
+    {
+      serverSelectionTimeoutMS: 15000, // Wait 15s before failing
+      heartbeatFrequencyMS: 10000,    // Check connection every 10s
+      socketTimeoutMS: 45000,         // Close sockets after 45s of inactivity
+    }
+  )
+  .then(async () => {
+    console.log("✅ MongoDB Connected");
+
+    // Initialize ZKTeco Realtime Service with Socket.IO
+    initRealtimeService(io);
+
+    const defaultAdmin = await Employee.findOne({ username: "haris" });
+    if (!defaultAdmin) {
+      const adminEmployee = new Employee({
+        fullName: "Haris",
+        username: "haris",
+        password: "haris",
+        designation: "Admin",
+        role: "admin",
+      });
+      await adminEmployee.save();
+      console.log("✅ Admin created");
+    } else {
+      if (defaultAdmin.role !== "admin") {
+        defaultAdmin.role = "admin";
+        await defaultAdmin.save();
+        console.log("✅ Admin role updated to admin");
+      }
+      console.log("✅ Admin already exists");
+    }
+    // Initialize Monthly Reporting Cron
+    initReportingCron();
+  })
+  .catch((err) => console.error("❌ MongoDB connection error:", err));
+
+// Routes
+app.use(employeeRoutes);
+app.use(attendanceRoutes);
+app.use(taskRoutes);
+
+// app.use('/meetings', meetingRoutes);
+app.use(leaveRoutes);
+app.use(settingsRoutes);
+app.use(workHourRoutes);
+app.use(projectRoutes);
+app.use(adminRoutes);
+app.use(clientRoutes);
+app.use("/api/departments", departmentRoutes);
+app.use("/api/requests", requestRoutes);
+app.use("/api/kanban", kanbanRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/company-overview", companyOverviewRoutes);
+
+// Test Trigger for Monthly Reporting
+app.get("/api/admin/test-monthly-report", async (req, res) => {
+  try {
+    const { id } = req.query;
+    if (id) {
+      // Synchronous single report for debugging
+      const result = await sendSingleReport(id);
+      return res.json(result);
+    }
+    // Background full batch run
+    sendMonthlyReports();
+    res.json({ message: "Monthly report generation triggered in background. Check server logs." });
+  } catch (err) {
+    console.error("[Test] Error:", err.message);
+    res.status(500).json({ message: "Error triggering reports", error: err.message });
+  }
+});
+
+// Schedule hourly shift attendance reset check
+cron.schedule("0 * * * *", () => {
+  console.log("Checking for scheduled shift attendance resets...");
+  checkAndRunShiftResets();
+});
+
+// Periodic Biometric Poll (Every 15 minutes)
+// This catches any punches missed by the real-time service
+cron.schedule("*/15 * * * *", async () => {
+  try {
+    const { pollMachineAttendance } = await import("./Controller/attendanceController.js");
+    await pollMachineAttendance(app);
+  } catch (err) {
+    console.error("[Cron] Error in Biometric Poll:", err);
+  }
+});
+
+// Periodic Subscription Task Progression Check (Every 5 minutes)
+cron.schedule("*/5 * * * *", async () => {
+  try {
+    const { checkSubscriptionProgressions } = await import("./Controller/taskController.js");
+    await checkSubscriptionProgressions(app);
+  } catch (err) {
+    console.error("[Cron] Error in Subscription Progression Check:", err);
+  }
+});
+
+// Namaz Time Broadcast (Every minute check)
+cron.schedule("* * * * *", async () => {
+  try {
+    const Settings = (await import("./Model/settings.js")).default;
+    const settings = await Settings.findOne({ effectiveTo: null });
+    if (!settings || !settings.namazTime) return;
+
+    const now = new Date();
+    const currentTime = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+    const io = app.get("io");
+    if (!io) return;
+
+    // TARGETED TRIGGER: We skip global broadcast to avoid "madness" (interrupting everyone at random times).
+    // The frontend Dashboard.jsx now handles the local time trigger based on its own timezone and status.
+    /*
+    if (settings.namazSettings && settings.namazSettings.length > 0) {
+      for (const namaz of settings.namazSettings) {
+        if (currentTime === namaz.time) {
+          console.log(`[Cron] Namaz Time Triggered (Multiple): ${currentTime}, Duration: ${namaz.duration}`);
+          io.emit("namaz_start", {
+            time: namaz.time,
+            duration: namaz.duration
+          });
+        }
+      }
+    } else if (settings.namazTime && currentTime === settings.namazTime) {
+      // Fallback to legacy single time
+      console.log(`[Cron] Namaz Time Triggered (Legacy): ${currentTime}`);
+      io.emit("namaz_start", {
+        time: settings.namazTime,
+        duration: settings.namazDuration || 900
+      });
+    }
+    */
+  } catch (err) {
+    console.error("[Cron] Error in Namaz trigger:", err);
+  }
+});
+
+// The "catchall" handler: for any request that doesn't
+// match one above, send back React's index.html file.
+app.get(/(.*)/, (req, res) => {
+  res.sendFile(path.join(__dirname, "../dist/index.html"));
+});
+
+const PORT = process.env.TEST_PORT || process.env.PORT || 5000;
+
+// Resolve local IP dynamically
+const networkInterfaces = os.networkInterfaces();
+const localIp = Object.values(networkInterfaces)
+  .flat()
+  .find(iface => iface.family === 'IPv4' && !iface.internal)?.address || "localhost";
+
+httpServer.listen(PORT, "0.0.0.0", () =>
+  console.log(
+    `✅ ${process.env.TEST_PORT ? "TEST" : "PRODUCTION"} Server running on http://${localIp}:${PORT} (Socket.IO Enabled)`
+  )
+);
+

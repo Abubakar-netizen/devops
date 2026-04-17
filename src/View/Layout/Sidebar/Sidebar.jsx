@@ -1,0 +1,317 @@
+import React from "react";
+import { MdOutlineDashboard } from "react-icons/md";
+import { useNavigate, useLocation } from "react-router-dom";
+import {
+  IoPersonAddOutline,
+  IoSettingsOutline,
+  IoBriefcaseOutline,
+  IoClipboardOutline,
+  IoCalendarOutline,
+  IoPieChartOutline,
+  IoAirplaneOutline,
+} from "react-icons/io5";
+import { SiTimescale } from "react-icons/si";
+import { IoPaperPlane } from "react-icons/io5";
+import { FaTasks } from "react-icons/fa";
+import { useAuth } from "../../../context/AuthContext";
+import { useTheme } from "../../../context/ThemeContext";
+
+import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
+
+const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMenuOpen }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+  const { isDarkMode } = useTheme();
+
+  const isSystemAdmin = user?.role === "admin" || (user?.designation?.toLowerCase() || "").includes("admin");
+  const isTeamLead = (user?.designation?.toLowerCase() || "").includes("team lead");
+  const userPermissions = user?.permissions || [];
+
+  const checkPermission = (permission) => {
+    return isSystemAdmin || isTeamLead || userPermissions.includes(permission);
+  };
+
+  const menu = [
+    // ================= PERSONAL WORK =================
+    {
+      text: "Personal Dashboard",
+      icon: <MdOutlineDashboard size={18} />,
+      path: "/",
+      show: true,
+    },
+    {
+      text: "My Task",
+      icon: <IoClipboardOutline size={18} />,
+      path: "/tasks",
+      show: true,
+    },
+    {
+      text: "Task Pool",
+      icon: <IoClipboardOutline size={18} />,
+      path: "/task-pool",
+      show: checkPermission("view_task_pool"),
+    },
+    {
+      text: "My Project",
+      icon: <IoBriefcaseOutline size={18} />,
+      path: "/projects",
+      show: true,
+    },
+    {
+      text: "My Attendance",
+      icon: <IoCalendarOutline size={18} />,
+      path: "/attendence",
+      show: true,
+    },
+    {
+      text: "My Leave",
+      icon: <IoAirplaneOutline size={18} />,
+      path: "/leave",
+      show: true,
+    },
+    {
+      text: "My Performance",
+      icon: <SiTimescale size={18} />,
+      path: "/reports",
+      show: true,
+    },
+    {
+      text: "My Requests",
+      icon: <IoPaperPlane size={18} />,
+      path: "/requests",
+      show: true,
+    },
+    {
+      text: "My Setting",
+      icon: <IoSettingsOutline size={18} />,
+      path: "/settings",
+      show: true,
+    },
+
+    // ================= MANAGEMENT TOOLS =================
+    {
+      text: "Admin Dashboard",
+      icon: <MdOutlineDashboard size={18} />,
+      path: "/admin-dashboard",
+      show: checkPermission("manage_employees") || checkPermission("manage_tasks") || checkPermission("manage_projects") || checkPermission("view_admin_dashboard"),
+    },
+    {
+      text: "Company Overview",
+      icon: <IoPieChartOutline size={18} />,
+      path: "/company-overview",
+      show: checkPermission("view_admin_dashboard") || isSystemAdmin,
+    },
+    {
+      text: "Manage Task",
+      icon: <IoClipboardOutline size={18} />,
+      path: "/admintask",
+      show: checkPermission("manage_tasks"),
+    },
+    {
+      text: "Global Workflow",
+      icon: <FaTasks size={18} />,
+      path: "/kanban",
+      show: checkPermission("global_workflow"),
+    },
+    {
+      text: "Task Pool",
+      icon: <IoClipboardOutline size={18} />,
+      path: "/admin-task-pool",
+      show: checkPermission("manage_task_pool"),
+    },
+    {
+      text: "Employee Database",
+      icon: <IoPersonAddOutline size={18} />,
+      path: "/adminEmployee",
+      show: checkPermission("manage_employees"),
+    },
+    {
+      text: "Manage Attendance",
+      icon: <IoCalendarOutline size={18} />,
+      path: "/adminAttendence",
+      show: checkPermission("manage_attendance"),
+    },
+    {
+      text: "Manage Project",
+      icon: <IoBriefcaseOutline size={18} />,
+      path: "/adminProject",
+      show: checkPermission("manage_projects"),
+    },
+    {
+      text: "Departments",
+      icon: <IoBriefcaseOutline size={18} />,
+      path: "/adminDepartment",
+      show: checkPermission("manage_employees") || checkPermission("manage_settings"),
+    },
+    {
+      text: "Client Management",
+      icon: <IoBriefcaseOutline size={18} />,
+      path: "/adminClient",
+      show: checkPermission("manage_clients") || checkPermission("view_clients"),
+    },
+    {
+      text: "Manage Leave",
+      icon: <IoAirplaneOutline size={18} />,
+      path: "/adminLeave",
+      show: checkPermission("manage_leave"),
+    },
+    {
+      text: "Client Analytics",
+      icon: <IoPieChartOutline size={18} />,
+      path: "/client-reports",
+      show: checkPermission("manage_reports") || checkPermission("view_clients") || checkPermission("manage_clients"),
+    },
+    {
+      text: "Project Analytics",
+      icon: <IoPieChartOutline size={18} />,
+      path: "/project-reports",
+      show: checkPermission("manage_reports"),
+    },
+    {
+      text: "Manage Requests",
+      icon: <IoPaperPlane size={18} />,
+      path: "/manage-requests",
+      show: checkPermission("manage_employees") || checkPermission("view_admin_dashboard"),
+    },
+    {
+      text: "Admin Setting",
+      icon: <IoSettingsOutline size={18} />,
+      path: "/adminSetting",
+      show: checkPermission("manage_settings"),
+    },
+  ];
+
+  const filteredMenu = menu.filter((item) => item.show);
+
+  return (
+    <div className={`h-screen py-6 transition-all duration-300 border-r flex flex-col relative
+      ${isDarkMode
+        ? "bg-slate-950 border-slate-800 shadow-xl shadow-black/20"
+        : "bg-indigo-500 border-indigo-400 shadow-2xl shadow-indigo-900/20"
+      } ${isCollapsed ? 'w-20 px-0' : 'w-full px-2'}`}>
+
+      {/* Toggle Button - Hidden on Mobile */}
+      <button
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        className={`absolute -right-3 top-10 w-6 h-6 rounded-full border hidden lg:flex items-center justify-center z-50 transition-all
+          ${isDarkMode
+            ? "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+            : "bg-indigo-500 border-indigo-400 text-indigo-100 hover:text-white shadow-lg"
+          }`}
+      >
+        {isCollapsed ? <IoChevronForwardOutline size={14} /> : <IoChevronBackOutline size={14} />}
+      </button>
+
+      {/* Mobile-only: Sidebar top bar with close button */}
+      <div className={`flex items-center justify-between px-4 py-4 mb-2 border-b md:hidden flex-shrink-0 ${isDarkMode ? 'border-slate-800' : 'border-indigo-400'}`}>
+        <div className="flex items-center gap-1.5">
+          <SiTimescale size={16} className="text-white" />
+          <h1 className="text-sm font-black text-white tracking-tight">
+            Productive <span className={isDarkMode ? 'text-indigo-400' : 'text-indigo-200'}>Timer</span>
+          </h1>
+        </div>
+        <button
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Logo – visible on desktop only */}
+      <div className={`hidden md:flex items-center gap-1.5 mb-3 ${isCollapsed ? 'justify-center px-0' : 'px-2'}`}>
+
+        <div className={`w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center shadow-lg active:scale-95 transition-transform
+          ${isDarkMode ? "bg-indigo-600 shadow-indigo-500/20" : "bg-white/10 shadow-black/5"}`}>
+          <SiTimescale size={16} className="text-white" />
+        </div>
+        {!isCollapsed && (
+          <h1 className={`text-sm font-black tracking-tight leading-tight transition-colors duration-300 whitespace-nowrap text-white`}>
+            Productive <span className={`${isDarkMode ? 'text-indigo-400' : 'text-indigo-200'}`}>Timer</span>
+          </h1>
+        )}
+      </div>
+
+      {/* Menu */}
+      <nav className={`flex-1 space-y-2 overflow-y-auto custom-scrollbar mb-4 ${isCollapsed ? 'px-2' : 'pr-2'}`}>
+        {filteredMenu.map((item, index) => {
+          const isActive = location.pathname === item.path;
+
+          return (
+            <div
+              key={index}
+              onClick={() => {
+                navigate(item.path);
+                if (window.innerWidth < 1024) {
+                  setIsMobileMenuOpen(false);
+                }
+              }}
+              title={isCollapsed ? item.text : ""}
+              className={`py-2.5 rounded-xl cursor-pointer flex items-center transition-all duration-300 group relative overflow-hidden
+                ${isCollapsed ? 'justify-center px-0' : 'gap-1.5 px-3'}
+                ${isActive
+                  ? (isDarkMode ? "bg-indigo-600 text-white shadow-xl shadow-indigo-500/40" : "bg-indigo-600 text-white shadow-xl shadow-indigo-900/30")
+                  : (isDarkMode ? "text-slate-400 hover:bg-slate-900 hover:text-white" : "text-indigo-100 hover:bg-indigo-400 hover:text-white")
+                }
+              `}
+            >
+              <span
+                className={`transition-colors duration-300 flex-shrink-0 ${isActive ? "text-white" : (isDarkMode ? "text-slate-400 group-hover:text-white" : "text-indigo-100 group-hover:text-white")
+                  }`}
+              >
+                {React.cloneElement(item.icon, {
+                  size: 16,
+                  className: `${item.icon.props.className || ""} ${isActive ? "!text-white" : ""}`.trim()
+                })}
+              </span>
+
+              {!isCollapsed && (
+                <span className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">{item.text}</span>
+              )}
+
+              {!isActive && !isCollapsed && (
+                <div className={`absolute left-0 w-1 h-0 transition-all duration-300 rounded-r-full group-hover:h-6 ${isDarkMode ? 'bg-indigo-500' : 'bg-white'}`}></div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* Custom Styling for Scrollbar */}
+      <style dangerouslySetInnerHTML={{
+        __html: `
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255,255,255,0.2);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(255,255,255,0.4);
+        }
+      `}} />
+
+      {/* Footer - Developer Credit */}
+      <div className={`mt-auto pt-4 border-t transition-colors duration-300 ${isDarkMode ? 'border-slate-800' : 'border-indigo-400'} ${isCollapsed ? 'flex justify-center' : ''}`}>
+        {isCollapsed ? (
+          <div className="flex justify-center" title="Developed by Ten Bit Solutions">
+            <div className={`w-6 h-6 rounded-lg flex items-center justify-center font-black text-[8px] ${isDarkMode ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-500 shadow-sm shadow-indigo-900/10'}`}>
+              TB
+            </div>
+          </div>
+        ) : (
+          <p className={`text-center text-[10px] font-medium transition-colors duration-300 ${isDarkMode ? 'text-slate-500' : 'text-indigo-100'}`}>
+            Developed by <span className={`${isDarkMode ? 'text-indigo-400' : 'text-white'} font-bold`}>Ten Bit Solutions</span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Sidebar;

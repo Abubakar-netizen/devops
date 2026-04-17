@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --text-main: #0f172a;
+  --border-subtle: #f1f5f9;
+}
+
+.dark {
+  --bg-primary: #020617;
+  /* Deepest Navy */
+  --bg-secondary: #0f172a;
+  /* Card Navy */
+  --text-main: #f8fafc;
+  --border-subtle: #1e293b;
+}
+
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: "Poppins", "Gill SansMT", Calibri, "Trebuchet MS", sans-serif;
+}
+
+@layer utilities {
+  ::-webkit-scrollbar {
+    width: 2px;
+    height: 2px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #141843;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #5aa9ff;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4a8cdb;
+  }
+}
+
+@keyframes timerProgress {
+  from {
+    stroke-dashoffset: 565;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.active-timer-glow {
+  box-shadow: 0 0 20px rgba(90, 169, 255, 0.2);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+/* Premium Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromBottom {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-in {
+  animation-duration: 0.5s;
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  animation-name: fadeIn;
+}
+
+.slide-in-from-bottom-4 {
+  animation-name: slideInFromBottom;
+  --tw-translate-y: 1rem;
+}
+
+.slide-in-from-bottom-8 {
+  animation-name: slideInFromBottom;
+  --tw-translate-y: 2rem;
+}
+
+.zoom-in-95 {
+  animation-name: zoomIn;
+}
+
+.delay-200 {
+  animation-delay: 200ms;
+}
+
+.delay-500 {
+  animation-delay: 500ms;
+}
+
+.duration-700 {
+  animation-duration: 700ms;
+}
+
+.duration-1000 {
+  animation-duration: 1000ms;
+}
+/* Mobile Drag and Drop Polyfill Styles */
+.dnd-poly-drag-image {
+  opacity: 0.8 !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important;
+  transform: scale(1.05) !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}

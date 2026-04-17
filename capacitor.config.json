@@ -1,0 +1,19 @@
+{
+    "appId": "com.productivetimer.app",
+    "appName": "Productive Timer",
+    "webDir": "dist",
+    "bundledWebRuntime": false,
+    "server": {
+        "url": "http://192.168.1.231:5000",
+        "cleartext": true,
+        "allowNavigation": ["*"]
+    },
+    "plugins": {
+        "CapacitorHttp": {
+            "enabled": true
+        },
+        "PushNotifications": {
+            "presentationOptions": ["badge", "sound", "alert"]
+        }
+    }
+}

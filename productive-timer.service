@@ -1,0 +1,14 @@
+[Unit]
+Description=Productive Timer Service
+After=network.target
+
+[Service]
+User=mernhosting
+WorkingDirectory=/home/mernhosting/Desktop/Productive Timer/ProductiveTimer
+ExecStart=/home/mernhosting/.nvm/versions/node/v20.19.6/bin/node server/server.js
+Restart=always
+Environment=PORT=5000
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
