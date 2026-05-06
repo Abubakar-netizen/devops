@@ -255,6 +255,35 @@ app.get("/api/test-connection", (req, res) => {
   res.json({ message: "API is active and reachable", timestamp: new Date() });
 });
 
+// Manual endpoint to forcefully create the haris admin account and see any errors
+app.get("/api/admin/create-haris", async (req, res) => {
+  try {
+    const Employee = (await import("./Model/employee.js")).default;
+    let admin = await Employee.findOne({ username: "haris" });
+    if (admin) {
+      return res.json({ message: "Admin 'haris' already exists in the database.", admin });
+    }
+
+    admin = new Employee({
+      fullName: "Haris",
+      username: "haris",
+      password: "haris",
+      designation: "Admin",
+      role: "admin",
+      isActive: true,
+      permissions: [
+        "view_dashboard", "view_tasks", "view_task_pool", "view_projects",
+        "view_attendance", "view_reports", "view_leave", "view_settings",
+        "manage_employees", "manage_projects", "manage_departments"
+      ]
+    });
+    await admin.save();
+    res.json({ message: "Successfully created the 'haris' admin account!", admin });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to create admin", error: error.message, stack: error.stack });
+  }
+});
+
 // Health Check & Diagnostics
 app.get("/api/health", (req, res) => {
   const dbStatus = mongoose.connection.readyState;
