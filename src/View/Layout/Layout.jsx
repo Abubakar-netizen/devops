@@ -25,6 +25,28 @@ const Layout = () => {
     if (user?._id) {
       socket.emit("join", user._id);
     }
+
+    const handleMeetingInvite = (data) => {
+      showToast(`📅 Meeting invite: "${data.title}" — ${new Date(data.scheduledAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}`, "info");
+    };
+
+    const handleMeetingCancelled = (data) => {
+      showToast(`❌ Meeting cancelled: "${data.title}"`, "error");
+    };
+
+    const handleMeetingUpdated = (data) => {
+      showToast(`✏️ Meeting updated: "${data.title}"`, "info");
+    };
+
+    socket.on("meeting_invite", handleMeetingInvite);
+    socket.on("meeting_cancelled", handleMeetingCancelled);
+    socket.on("meeting_updated", handleMeetingUpdated);
+
+    return () => {
+      socket.off("meeting_invite", handleMeetingInvite);
+      socket.off("meeting_cancelled", handleMeetingCancelled);
+      socket.off("meeting_updated", handleMeetingUpdated);
+    };
   }, [user]);
 
   return (

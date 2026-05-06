@@ -304,6 +304,7 @@ export const createTask = async (req, res) => {
     } = req.body;
 
     if (projectId && !milestoneId) {
+      console.warn("[createTask] 400: Project task missing milestoneId");
       return res.status(400).json({ message: "Tasks within a project must be linked to a specific milestone." });
     }
 
@@ -364,9 +365,9 @@ export const createTask = async (req, res) => {
       const employees = await Employee.find({ _id: { $in: targetIds } });
 
       for (const emp of employees) {
-        // emp.department is ObjectId ref
-        // Only validate if the milestone HAS a department assigned
-        if (deptId && emp.department?.toString() !== deptId.toString()) {
+        // Only validate if BOTH the milestone AND the employee have a department assigned
+        if (deptId && emp.department && emp.department.toString() !== deptId.toString()) {
+          console.warn(`[createTask] 400: Employee ${emp.fullName} department mismatch. Expected ${deptId}, got ${emp.department}`);
           return res.status(400).json({
             message: `Employee ${emp.fullName} does not belong to the milestone's department.`
           });
@@ -383,12 +384,14 @@ export const createTask = async (req, res) => {
     }
 
     if (!title) {
+      console.warn("[createTask] 400: Missing title");
       return res
         .status(400)
         .json({ message: "Task title is required." });
     }
 
     if (!isTemplate && ids.length === 0) {
+      console.warn("[createTask] 400: No employees assigned");
       return res
         .status(400)
         .json({ message: "At least one employee is required for direct assignments." });
@@ -2192,6 +2195,7 @@ export const getTasksWaitingApproval = async (req, res) => {
     const tasks = await Task.find({ status: "Waiting Approval" })
       .populate("employee", "fullName department")
       .populate("project", "name")
+      .populate("client", "name")
       .sort({ createdAt: -1 });
     res.json(tasks);
   } catch (error) {

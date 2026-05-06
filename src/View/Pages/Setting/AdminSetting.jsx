@@ -118,8 +118,8 @@ const AdminSettings = () => {
                     </div>
                     <div className="w-px h-6 bg-gray-200/20 self-end mb-1"></div>
                     <div className="flex flex-col">
-                      <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest">Designation</span>
-                      <span className={`text-[11px] font-bold ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>{user?.designation || 'Master Admin'}</span>
+                      <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest">Role</span>
+                      <span className={`text-[11px] font-bold capitalize ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>{user?.role || 'Admin'}</span>
                     </div>
                   </div>
                 </div>

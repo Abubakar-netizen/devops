@@ -46,6 +46,11 @@ import ClientReport from "./View/Pages/Client/ClientReport";
 import ClientAnalytics from "./View/Pages/Client/ClientAnalytics";
 import ManageRequests from "./View/Pages/Request/ManageRequests";
 import PrintReport from "./View/Pages/Report/PrintReport";
+import Meetings from "./View/Pages/Meeting/Meetings";
+import MeetingRoom from "./View/Pages/Meeting/MeetingRoom";
+import KPIHub from "./View/Pages/Employee/KPIHub/KPIHub";
+import Permissions from "./View/Pages/Employee/Permissions";
+
 
 import PermissionGate from "./component/Auth/PermissionGate";
 
@@ -148,6 +153,10 @@ function AppRoutes() {
                     <AdminEmployee />
                   </PermissionGate>
                 }
+              />
+              <Route
+                path="permissions"
+                element={<Permissions />}
               />
               <Route
                 path="adminDepartment"
@@ -282,6 +291,10 @@ function AppRoutes() {
                 }
               />
 
+              {/* Meetings */}
+              <Route path="meetings" element={<Meetings />} />
+              <Route path="meetings/:id/room" element={<MeetingRoom />} />
+
               {/* Settings */}
               <Route path="settings" element={<Settings />} />
               <Route
@@ -298,6 +311,16 @@ function AppRoutes() {
                   <PermissionGate permissions={["view_admin_dashboard"]}>
                     <CompanyOverview />
                   </PermissionGate>
+                }
+              />
+              <Route
+                path="kpi-hub"
+                element={
+                  (user?.role === "superadmin" || user?.role === "admin") ? (
+                    <KPIHub />
+                  ) : (
+                    <Navigate to="/" replace />
+                  )
                 }
               />
               <Route

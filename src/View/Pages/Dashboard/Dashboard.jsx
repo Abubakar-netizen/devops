@@ -88,6 +88,8 @@ const Dashboard = ({ employeeId }) => {
   const [lastNamazTriggerMinute, setLastNamazTriggerMinute] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const tasksPerPage = 20;
+  const [editingApprovalTask, setEditingApprovalTask] = useState(null);
+  const [approvalChecklistInput, setApprovalChecklistInput] = useState("");
 
   const isRealAdmin = user?.role === "admin" || user?.role === "superadmin";
 
@@ -182,6 +184,46 @@ const Dashboard = ({ employeeId }) => {
     }
   };
 
+  const handleUpdateApprovalTask = async () => {
+    if (!editingApprovalTask) return;
+    try {
+      await axios.patch(`${API_BASE_URL}/tasks/admin/${editingApprovalTask._id}`, {
+        title: editingApprovalTask.title,
+        description: editingApprovalTask.description,
+        weightage: editingApprovalTask.weightage,
+        date: editingApprovalTask.date,
+        projectId: editingApprovalTask.projectId || editingApprovalTask.project?._id || editingApprovalTask.project,
+        milestoneId: editingApprovalTask.milestoneId,
+        client: editingApprovalTask.client?._id || editingApprovalTask.client,
+        checklist: editingApprovalTask.checklist,
+      });
+      
+      showToast("Task updated successfully!", "success");
+      setEditingApprovalTask(null);
+      // Refresh
+      fetchTaskApprovals();
+    } catch (err) {
+      console.error("Error updating task:", err);
+      showToast("Failed to update task", "error");
+    }
+  };
+
+  const addApprovalChecklistItem = () => {
+    if (!approvalChecklistInput.trim()) return;
+    setEditingApprovalTask({
+      ...editingApprovalTask,
+      checklist: [...(editingApprovalTask.checklist || []), { text: approvalChecklistInput.trim(), completed: false }]
+    });
+    setApprovalChecklistInput("");
+  };
+
+  const removeApprovalChecklistItem = (index) => {
+    setEditingApprovalTask({
+      ...editingApprovalTask,
+      checklist: editingApprovalTask.checklist.filter((_, i) => i !== index)
+    });
+  };
+
   const handleRejectTask = async (taskId) => {
     if (!window.confirm("Are you sure you want to reject this task request?")) return;
     try {
@@ -241,9 +283,10 @@ const Dashboard = ({ employeeId }) => {
     if (!user?._id) return; // Ensure user ID is available
     try {
       const res = await axios.get(`${API_BASE_URL}/tasks/${user._id}`);
-      setTasks(res.data);
+      const taskList = Array.isArray(res.data) ? res.data : [];
+      setTasks(taskList);
       // Check if any task is actually running for this user
-      const runningTask = res.data.find((t) => {
+      const runningTask = taskList.find((t) => {
         if (t.status !== "In Progress") return false;
         if (t.poolType === 'collaborative') {
           const myC = t.contributions?.find(c => (c.employee?._id || c.employee)?.toString() === user._id.toString());
@@ -443,7 +486,7 @@ const Dashboard = ({ employeeId }) => {
       const fetchProjects = async () => {
         try {
           const res = await axios.get(`${API_BASE_URL}/projects`);
-          setProjects(res.data);
+          setProjects(Array.isArray(res.data) ? res.data : []);
         } catch (err) {
           console.error("Error fetching projects:", err);
         }
@@ -451,7 +494,7 @@ const Dashboard = ({ employeeId }) => {
       const fetchClients = async () => {
         try {
           const res = await axios.get(`${API_BASE_URL}/clients`);
-          setClients(res.data);
+          setClients(Array.isArray(res.data) ? res.data : []);
         } catch (err) {
           console.error("Error fetching clients:", err);
         }
@@ -1645,13 +1688,19 @@ const Dashboard = ({ employeeId }) => {
                                 <div className="flex gap-2 justify-center">
                                   <button
                                     onClick={() => handleApproveTask(task._id)}
-                                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-900/20 transition-all active:scale-95 border-none cursor-pointer"
+                                    className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-900/20 transition-all active:scale-95 border-none cursor-pointer"
                                   >
                                     Approve
                                   </button>
                                   <button
+                                    onClick={() => setEditingApprovalTask({...task})}
+                                    className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-amber-900/20 transition-all active:scale-95 border-none cursor-pointer"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
                                     onClick={() => handleRejectTask(task._id)}
-                                    className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-rose-900/20 transition-all active:scale-95 border-none cursor-pointer"
+                                    className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-rose-900/20 transition-all active:scale-95 border-none cursor-pointer"
                                   >
                                     Reject
                                   </button>
@@ -1664,6 +1713,195 @@ const Dashboard = ({ employeeId }) => {
                     </table>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Edit Approval Task Modal */}
+        {editingApprovalTask && (
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[130] p-4 animate-fadeIn" onClick={() => setEditingApprovalTask(null)}>
+            <div className={`w-full max-w-4xl max-h-[95vh] rounded-3xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={e => e.stopPropagation()}>
+              <div className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white'}`}>
+                <div className="pl-2">
+                  <h2 className="text-xl font-black tracking-tighter">Edit Task Request</h2>
+                  <p className={`text-[7px] font-black uppercase tracking-[0.3em] ${isDarkMode ? 'text-blue-500' : 'text-white/70'}`}>MODIFY DETAILS BEFORE APPROVAL</p>
+                </div>
+                <button
+                  onClick={() => setEditingApprovalTask(null)}
+                  className={`p-2.5 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                >
+                  <FaTimes size={16} />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Left Section - Primary Details */}
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">TASK TITLE</label>
+                      <input
+                        type="text"
+                        placeholder="What needs to be done?"
+                        className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                        value={editingApprovalTask.title}
+                        onChange={(e) => setEditingApprovalTask({ ...editingApprovalTask, title: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">WEIGHTAGE (%)</label>
+                        <input
+                          type="number"
+                          className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                          value={editingApprovalTask.weightage}
+                          onChange={(e) => setEditingApprovalTask({ ...editingApprovalTask, weightage: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">CLIENT</label>
+                        <select
+                          className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                          value={editingApprovalTask.client?._id || editingApprovalTask.client || ""}
+                          onChange={(e) => setEditingApprovalTask({ ...editingApprovalTask, client: e.target.value })}
+                        >
+                          <option value="">No Client</option>
+                          {clients.map((c) => (
+                            <option key={c._id} value={c._id}>{c.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">DEADLINE</label>
+                      <input
+                        type="datetime-local"
+                        className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                        value={editingApprovalTask.date ? new Date(new Date(editingApprovalTask.date).getTime() - (new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 16) : ''}
+                        onChange={(e) => setEditingApprovalTask({ ...editingApprovalTask, date: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">PROJECT</label>
+                        <select
+                          className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                          value={editingApprovalTask.projectId || editingApprovalTask.project?._id || editingApprovalTask.project || ""}
+                          onChange={(e) => {
+                            const selectedProj = projects.find(p => p._id === e.target.value);
+                            setEditingApprovalTask({
+                              ...editingApprovalTask,
+                              projectId: e.target.value,
+                              milestoneId: "",
+                              client: selectedProj?.client?._id || selectedProj?.client || editingApprovalTask.client
+                            });
+                          }}
+                        >
+                          <option value="">Independent Task</option>
+                          {projects.map((p) => (
+                            <option key={p._id} value={p._id}>{p.name}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {editingApprovalTask.projectId || editingApprovalTask.project ? (
+                        <div className="space-y-1.5">
+                          <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">PROJECT MILESTONE</label>
+                          <select
+                            className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                            value={editingApprovalTask.milestoneId || ""}
+                            onChange={(e) => setEditingApprovalTask({ ...editingApprovalTask, milestoneId: e.target.value })}
+                          >
+                            <option value="">Select Milestone</option>
+                            {(projects.find(p => p._id === (editingApprovalTask.projectId || editingApprovalTask.project?._id || editingApprovalTask.project))?.milestones || []).map((m) => (
+                              <option key={m._id} value={m._id}>{m.title}</option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* Right Section - Description & Checklist */}
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">DESCRIPTION</label>
+                      <textarea
+                        rows={3}
+                        placeholder="Detailed instructions..."
+                        className={`w-full px-4 py-3 rounded-xl border outline-none transition-all resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent'}`}
+                        value={editingApprovalTask.description}
+                        onChange={(e) => setEditingApprovalTask({ ...editingApprovalTask, description: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 flex-1 flex flex-col">
+                      <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">CHECKLIST ITEMS</label>
+                      <div className={`flex-1 border rounded-xl p-3 flex flex-col min-h-[150px] ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                        <div className="flex gap-2 mb-3">
+                          <input
+                            type="text"
+                            placeholder="Add item..."
+                            className={`flex-1 px-3 py-2 rounded-lg border outline-none text-[10px] font-bold ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-gray-200 text-gray-800'}`}
+                            value={approvalChecklistInput}
+                            onChange={(e) => setApprovalChecklistInput(e.target.value)}
+                            onKeyPress={(e) => e.key === 'Enter' && addApprovalChecklistItem()}
+                          />
+                          <button
+                            onClick={addApprovalChecklistItem}
+                            className="p-2.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all shadow-md active:scale-95"
+                          >
+                            <FaPlus size={10} />
+                          </button>
+                        </div>
+
+                        <div className="space-y-2 overflow-y-auto max-h-[180px] custom-scrollbar pr-1">
+                          {(editingApprovalTask.checklist || []).map((item, idx) => (
+                            <div
+                              key={idx}
+                              className={`flex items-center justify-between p-2.5 rounded-lg border group animate-fadeIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}
+                            >
+                              <div className="flex items-center gap-2 overflow-hidden">
+                                <div className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0"></div>
+                                <span className="text-[10px] font-bold truncate">{item.text}</span>
+                              </div>
+                              <button
+                                onClick={() => removeApprovalChecklistItem(idx)}
+                                className="text-rose-500 opacity-0 group-hover:opacity-100 p-1 hover:bg-rose-500/10 rounded-md transition-all"
+                              >
+                                <FaTrash size={10} />
+                              </button>
+                            </div>
+                          ))}
+                          {(!editingApprovalTask.checklist || editingApprovalTask.checklist.length === 0) && (
+                            <div className="text-center py-6 opacity-40">
+                              <p className="text-[8px] font-black uppercase tracking-widest">No items added</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className={`p-4 border-t flex justify-end gap-3 transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50'}`}>
+                <button
+                  onClick={() => setEditingApprovalTask(null)}
+                  className={`px-6 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all active:scale-95 border ${isDarkMode ? 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white' : 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'}`}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleUpdateApprovalTask}
+                  className="px-8 py-2.5 rounded-xl bg-blue-600 text-white text-[9px] font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 hover:bg-blue-700 transition-all active:scale-95"
+                >
+                  Save Changes
+                </button>
               </div>
             </div>
           </div>

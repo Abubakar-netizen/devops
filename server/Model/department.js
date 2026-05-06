@@ -17,6 +17,10 @@ const departmentSchema = new mongoose.Schema(
             type: String,
             trim: true,
         },
+        designations: {
+            type: [String],
+            default: [],
+        },
         // Audit tracking fields
         createdBy: {
             userId: { type: mongoose.Schema.Types.ObjectId, ref: "Employee" },

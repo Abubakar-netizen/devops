@@ -37,6 +37,7 @@ const AdminDashboard = () => {
   const [submittingReject, setSubmittingReject] = useState(false);
   const [isNamazModalOpen, setIsNamazModalOpen] = useState(false);
   const [namazDuration, setNamazDuration] = useState(900);
+  const [editingApprovalTask, setEditingApprovalTask] = useState(null);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -188,6 +189,27 @@ const AdminDashboard = () => {
     } catch (err) {
       console.error("Error approving task:", err);
       showToast("Failed to approve task", "error");
+    }
+  };
+
+  const handleUpdateApprovalTask = async () => {
+    if (!editingApprovalTask) return;
+    try {
+      await axios.patch(`${API_BASE_URL}/tasks/admin/${editingApprovalTask._id}`, {
+        title: editingApprovalTask.title,
+        description: editingApprovalTask.description,
+        weightage: editingApprovalTask.weightage,
+        date: editingApprovalTask.date,
+      });
+      
+      showToast("Task updated successfully!", "success");
+      setEditingApprovalTask(null);
+      // Refresh
+      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks`);
+      setPendingTaskApprovals(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error("Error updating task:", err);
+      showToast("Failed to update task", "error");
     }
   };
 
@@ -755,13 +777,19 @@ const AdminDashboard = () => {
                             <div className="flex gap-2 justify-center">
                               <button
                                 onClick={() => handleApproveTask(task._id)}
-                                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-900/20 transition-all active:scale-95 border-none cursor-pointer"
+                                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-900/20 transition-all active:scale-95 border-none cursor-pointer"
                               >
                                 Approve
                               </button>
                               <button
+                                onClick={() => setEditingApprovalTask({...task})}
+                                className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-amber-900/20 transition-all active:scale-95 border-none cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
                                 onClick={() => handleRejectTask(task._id)}
-                                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-rose-900/20 transition-all active:scale-95 border-none cursor-pointer"
+                                className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[9px] uppercase tracking-widest shadow-lg shadow-rose-900/20 transition-all active:scale-95 border-none cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -828,12 +856,18 @@ const AdminDashboard = () => {
                         )}
                       </div>
 
-                      <div className="flex gap-3">
+                      <div className="flex gap-2">
                         <button
                           onClick={() => handleApproveTask(task._id)}
                           className="flex-1 py-3 bg-emerald-600 text-white rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all border-none"
                         >
                           Approve
+                        </button>
+                        <button
+                          onClick={() => setEditingApprovalTask({...task})}
+                          className="flex-1 py-3 bg-amber-600 text-white rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg shadow-amber-500/20 active:scale-95 transition-all border-none"
+                        >
+                          Edit
                         </button>
                         <button
                           onClick={() => handleRejectTask(task._id)}
@@ -851,6 +885,71 @@ const AdminDashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Edit Approval Task Modal */}
+      {editingApprovalTask && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in zoom-in duration-300" onClick={() => setEditingApprovalTask(null)}>
+          <div className={`w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={e => e.stopPropagation()}>
+            <div className={`p-6 border-b ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+              <h2 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Edit Task Request</h2>
+              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">Modify details before approval</p>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Title</label>
+                <input 
+                  type="text" 
+                  value={editingApprovalTask.title} 
+                  onChange={e => setEditingApprovalTask({...editingApprovalTask, title: e.target.value})}
+                  className={`w-full p-3 rounded-xl border outline-none font-bold transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800 text-white focus:border-blue-500' : 'bg-gray-50 border-gray-200 focus:border-blue-500'}`}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Description</label>
+                <textarea 
+                  value={editingApprovalTask.description} 
+                  onChange={e => setEditingApprovalTask({...editingApprovalTask, description: e.target.value})}
+                  className={`w-full p-3 rounded-xl border outline-none font-bold transition-all resize-none h-24 ${isDarkMode ? 'bg-slate-950/50 border-slate-800 text-white focus:border-blue-500' : 'bg-gray-50 border-gray-200 focus:border-blue-500'}`}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Weightage (%)</label>
+                  <input 
+                    type="number" 
+                    value={editingApprovalTask.weightage || 0} 
+                    onChange={e => setEditingApprovalTask({...editingApprovalTask, weightage: Number(e.target.value)})}
+                    className={`w-full p-3 rounded-xl border outline-none font-bold transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800 text-white focus:border-blue-500' : 'bg-gray-50 border-gray-200 focus:border-blue-500'}`}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Deadline</label>
+                  <input 
+                    type="datetime-local" 
+                    value={editingApprovalTask.date ? new Date(new Date(editingApprovalTask.date).getTime() - (new Date().getTimezoneOffset() * 60000)).toISOString().slice(0, 16) : ''} 
+                    onChange={e => setEditingApprovalTask({...editingApprovalTask, date: e.target.value})}
+                    className={`w-full p-3 rounded-xl border outline-none font-bold transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800 text-white focus:border-blue-500 invert-calendar' : 'bg-gray-50 border-gray-200 focus:border-blue-500'}`}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className={`p-6 border-t flex justify-end gap-3 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+              <button 
+                onClick={() => setEditingApprovalTask(null)}
+                className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${isDarkMode ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-white border text-gray-700 hover:bg-gray-50'}`}
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleUpdateApprovalTask}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-900/20"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Rejection Reason Modal */}
       {showRejectModal && (

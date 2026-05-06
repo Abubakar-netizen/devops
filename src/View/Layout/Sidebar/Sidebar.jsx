@@ -9,10 +9,11 @@ import {
   IoCalendarOutline,
   IoPieChartOutline,
   IoAirplaneOutline,
+  IoVideocamOutline,
 } from "react-icons/io5";
 import { SiTimescale } from "react-icons/si";
 import { IoPaperPlane } from "react-icons/io5";
-import { FaTasks } from "react-icons/fa";
+import { FaTasks, FaShieldAlt } from "react-icons/fa";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 
@@ -83,6 +84,12 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       show: true,
     },
     {
+      text: "Meetings",
+      icon: <IoVideocamOutline size={18} />,
+      path: "/meetings",
+      show: user?.role === "admin" || userPermissions.includes("manage_meetings"),
+    },
+    {
       text: "My Setting",
       icon: <IoSettingsOutline size={18} />,
       path: "/settings",
@@ -125,6 +132,12 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       icon: <IoPersonAddOutline size={18} />,
       path: "/adminEmployee",
       show: checkPermission("manage_employees"),
+    },
+    {
+      text: "Permissions",
+      icon: <FaShieldAlt size={18} />,
+      path: "/permissions",
+      show: checkPermission("manage_employees") || (user?.department && user._id === user.department.head),
     },
     {
       text: "Manage Attendance",
@@ -173,6 +186,12 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       icon: <IoPaperPlane size={18} />,
       path: "/manage-requests",
       show: checkPermission("manage_employees") || checkPermission("view_admin_dashboard"),
+    },
+    {
+      text: "KPI Hub",
+      icon: <IoPieChartOutline size={18} />,
+      path: "/kpi-hub",
+      show: user?.role === "superadmin" || user?.role === "admin",
     },
     {
       text: "Admin Setting",

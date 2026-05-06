@@ -23,7 +23,7 @@ import employeeRoutes from "./Routes/employeeRoutes.js";
 import attendanceRoutes from "./Routes/attendanceRoutes.js";
 import taskRoutes from "./Routes/taskRoutes.js";
 
-// import meetingRoutes from "./Routes/meetingRoutes.js";
+import meetingRoutes from "./Routes/meetingRoutes.js";
 import leaveRoutes from "./Routes/leaveRoutes.js";
 import settingsRoutes from "./Routes/settingsRoutes.js";
 import workHourRoutes from "./Routes/workHourRoutes.js";
@@ -35,6 +35,9 @@ import requestRoutes from "./Routes/requestRoutes.js";
 import kanbanRoutes from "./Routes/kanbanRoutes.js";
 import notificationRoutes from "./Routes/notificationRoutes.js";
 import companyOverviewRoutes from "./Routes/companyOverviewRoutes.js";
+import kpiRoutes from "./Routes/kpiRoutes.js";
+import permissionRoutes from "./Routes/permissionRoutes.js";
+
 import { initRealtimeService } from "./Services/zkRealtimeService.js";
 import { checkAndRunShiftResets } from "./Controller/attendanceController.js";
 import { initReportingCron, sendMonthlyReports, sendSingleReport } from "./Controller/mailController.js";
@@ -60,12 +63,66 @@ io.on("connection", (socket) => {
   socket.on("join", (userId) => {
     if (userId) {
       socket.join(userId.toString());
-      // console.log(`[Socket] User ${socket.id} joined room: ${userId}`);
+    }
+  });
+
+  socket.on("meeting_join", (data) => {
+    if (data.roomId) {
+      socket.join(data.roomId);
+      // Associate socket with user info for room tracking
+      socket.userInfo = {
+        userId: data.userId,
+        userName: data.userName,
+        socketId: socket.id
+      };
+
+      // Notify others in the room
+      socket.to(data.roomId).emit("participant_joined", {
+        userId: data.userId,
+        userName: data.userName,
+        socketId: socket.id
+      });
+
+      // Send the current list of participants to the new joiner
+      const clients = io.sockets.adapter.rooms.get(data.roomId);
+      const participants = [];
+      if (clients) {
+        for (const clientId of clients) {
+          if (clientId !== socket.id) {
+            const clientSocket = io.sockets.sockets.get(clientId);
+            if (clientSocket && clientSocket.userInfo) {
+              participants.push(clientSocket.userInfo);
+            }
+          }
+        }
+      }
+      socket.emit("room_participants", participants);
+    }
+  });
+
+  socket.on("webrtc_signal", (data) => {
+    // Relay signal to specific peer
+    if (data.to) {
+      io.to(data.to).emit("webrtc_signal", {
+        from: socket.id,
+        signal: data.signal,
+        userName: socket.userInfo?.userName
+      });
+    }
+  });
+
+  socket.on("leave_meeting", (roomId) => {
+    if (roomId) {
+      socket.leave(roomId);
+      socket.to(roomId).emit("participant_left", socket.id);
     }
   });
 
   socket.on("disconnect", () => {
-    // console.log(`[Socket] Disconnected: ${socket.id}`);
+    // Cleanup: notify any rooms this socket was in
+    socket.rooms.forEach(roomId => {
+      socket.to(roomId).emit("participant_left", socket.id);
+    });
   });
 });
 
@@ -150,7 +207,7 @@ app.use(employeeRoutes);
 app.use(attendanceRoutes);
 app.use(taskRoutes);
 
-// app.use('/meetings', meetingRoutes);
+app.use('/api/meetings', meetingRoutes);
 app.use(leaveRoutes);
 app.use(settingsRoutes);
 app.use(workHourRoutes);
@@ -162,6 +219,9 @@ app.use("/api/requests", requestRoutes);
 app.use("/api/kanban", kanbanRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/company-overview", companyOverviewRoutes);
+app.use(kpiRoutes);
+app.use("/api/permissions", permissionRoutes);
+
 
 // Test Trigger for Monthly Reporting
 app.get("/api/admin/test-monthly-report", async (req, res) => {

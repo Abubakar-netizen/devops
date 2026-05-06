@@ -29,6 +29,8 @@ const AVAILABLE_PERMISSIONS = [
   { id: "manage_reports", label: "Manage Reports" },
   { id: "view_clients", label: "View Clients" },
   { id: "manage_clients", label: "Manage Clients" },
+  { id: "manage_settings", label: "Manage Settings" },
+  { id: "manage_meetings", label: "Meetings Access" },
 ];
 
 const AdminEmployee = () => {
@@ -43,10 +45,8 @@ const AdminEmployee = () => {
   const [departments, setDepartments] = useState([]);
 
   const [showModal, setShowModal] = useState(false);
-  const [showPermissionModal, setShowPermissionModal] = useState(false);
   const [selectedEmployeeForReport, setSelectedEmployeeForReport] =
     useState(null);
-  const [selectedEmployeeForPermissions, setSelectedEmployeeForPermissions] =
     useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -57,6 +57,7 @@ const AdminEmployee = () => {
     fullName: "",
     username: "",
     password: "",
+    isActive: true,
     designation: "Employee",
     department: "",
     dailyRequiredHours: 8,
@@ -67,9 +68,22 @@ const AdminEmployee = () => {
     emergencyContactName: "",
     emergencyContactPhone: "",
     weeklyOffs: [0], // Default Sunday
+    level: "Junior",
+    codeQuality: 0,
+    problemSolving: 0,
+    communication: 0,
+    ownership: 0,
+    coreStrengths: "",
+    weakAreas: "",
+    techStack: "",
+    learningFocus: "",
+    promotionReady: false,
+    recommendedShift: "Morning",
+    riskLevel: "Low",
+    managerNotes: "",
+    overallScore: 0,
   });
 
-  const [selectedPermissions, setSelectedPermissions] = useState([]);
 
   const fetchEmployees = async () => {
     try {
@@ -128,6 +142,7 @@ const AdminEmployee = () => {
       fullName: "",
       username: "",
       password: "",
+      isActive: true,
       designation: "Employee",
       department: "",
       dailyRequiredHours: 8,
@@ -139,6 +154,20 @@ const AdminEmployee = () => {
       emergencyContactName: "",
       emergencyContactPhone: "",
       weeklyOffs: [0],
+      level: "Junior",
+      codeQuality: 0,
+      problemSolving: 0,
+      communication: 0,
+      ownership: 0,
+      coreStrengths: "",
+      weakAreas: "",
+      techStack: "",
+      learningFocus: "",
+      promotionReady: false,
+      recommendedShift: "Morning",
+      riskLevel: "Low",
+      managerNotes: "",
+      overallScore: 0,
     });
     setError("");
     setSuccess("");
@@ -150,6 +179,7 @@ const AdminEmployee = () => {
       fullName: emp.fullName,
       username: emp.username,
       password: "", // Leave blank to keep unchanged
+      isActive: emp.isActive !== undefined ? emp.isActive : true,
       designation: emp.designation || "Employee",
       department: emp.department?._id || emp.department || "",
       dailyRequiredHours: emp.currentDailyRequiredHours || 8,
@@ -161,44 +191,26 @@ const AdminEmployee = () => {
       emergencyContactName: emp.emergencyContact?.name || "",
       emergencyContactPhone: emp.emergencyContact?.phone || "",
       weeklyOffs: emp.rosterHistory?.length ? emp.rosterHistory[emp.rosterHistory.length - 1].daysOff : [0],
+      level: emp.level || "Junior",
+      codeQuality: emp.codeQuality || 0,
+      problemSolving: emp.problemSolving || 0,
+      communication: emp.communication || 0,
+      ownership: emp.ownership || 0,
+      coreStrengths: emp.coreStrengths || "",
+      weakAreas: emp.weakAreas || "",
+      techStack: (emp.techStack || []).join(", "),
+      learningFocus: emp.learningFocus || "",
+      promotionReady: emp.promotionReady || false,
+      recommendedShift: emp.recommendedShift || "Morning",
+      riskLevel: emp.riskLevel || "Low",
+      managerNotes: emp.managerNotes || "",
+      overallScore: emp.overallScore || 0,
     });
     setEditingId(emp._id);
     setIsEditMode(true);
     setError("");
     setSuccess("");
     setShowModal(true);
-  };
-
-  const openPermissionModal = (emp) => {
-    setSelectedEmployeeForPermissions(emp);
-    setSelectedPermissions(emp.permissions || []);
-    setShowPermissionModal(true);
-  };
-
-  const handlePermissionToggle = (permissionId) => {
-    setSelectedPermissions((prev) =>
-      prev.includes(permissionId)
-        ? prev.filter((p) => p !== permissionId)
-        : [...prev, permissionId]
-    );
-  };
-
-  const handleSavePermissions = async () => {
-    try {
-      const response = await axios.put(
-        `${API_BASE_URL}/employees/${selectedEmployeeForPermissions._id}`,
-        { permissions: selectedPermissions }
-      );
-
-      if (response.status === 200) {
-        showToast("Permissions updated successfully!", "success");
-        fetchEmployees();
-        setShowPermissionModal(false);
-      }
-    } catch (err) {
-      console.error("Error updating permissions:", err);
-      showToast("Failed to update permissions", "error");
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -215,7 +227,11 @@ const AdminEmployee = () => {
 
       if (isEditMode) {
         // UPDATE
-        const updateData = { ...formData, lastModifiedBy: auditInfo };
+        const updateData = { 
+          ...formData, 
+          lastModifiedBy: auditInfo,
+          techStack: formData.techStack.split(",").map(s => s.trim()).filter(Boolean)
+        };
         if (!updateData.password) delete updateData.password; // Don't send empty password
 
         const response = await axios.put(
@@ -236,7 +252,11 @@ const AdminEmployee = () => {
         // CREATE
         const response = await axios.post(
           `${API_BASE_URL}/employees`,
-          { ...formData, createdBy: auditInfo }
+          { 
+            ...formData, 
+            createdBy: auditInfo,
+            techStack: formData.techStack.split(",").map(s => s.trim()).filter(Boolean)
+          }
         );
 
         if (response.status === 201) {
@@ -338,7 +358,9 @@ const AdminEmployee = () => {
                 <th className="px-1 py-4 text-center">Username</th>
                 <th className="px-1 py-4 text-center">Department</th>
                 <th className="px-1 py-4 text-center">Designation</th>
+                <th className="px-1 py-4 text-center">Acc. Status</th>
                 <th className="px-1 py-4 text-center">Status</th>
+                <th className="px-1 py-4 text-center">KPI Score</th>
                 <th className="px-1 py-4 text-center">Actions</th>
               </tr>
             </thead>
@@ -378,14 +400,20 @@ const AdminEmployee = () => {
                       {emp.department?.name || (typeof emp.department === 'string' ? emp.department : "No Dept.")}
                     </span>
                   </td>
-                  <td className="px-1 py-4 text-center">
+                  <td className="px-4 py-4 text-center">
                     <span
-                      className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${emp.designation === "Admin"
-                        ? (isDarkMode ? "bg-purple-900/20 text-purple-400 border-purple-800" : "bg-purple-100 text-purple-700 border border-purple-200")
-                        : (isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-800" : "bg-blue-100 text-blue-700 border border-blue-200")
+                      className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${emp.designation === "Admin" || emp.designation === "Super Admin"
+                          ? "bg-indigo-50 border-indigo-200 text-indigo-700"
+                          : "bg-emerald-50 border-emerald-200 text-emerald-700"
                         }`}
                     >
                       {emp.designation || "Employee"}
+                    </span>
+                  </td>
+
+                  <td className="px-1 py-4 text-center">
+                    <span className={`px-2 py-1 rounded text-[8px] font-bold ${emp.isActive !== false ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-rose-100 text-rose-700 border border-rose-200"}`}>
+                      {emp.isActive !== false ? "ACTIVE" : "INACTIVE"}
                     </span>
                   </td>
 
@@ -437,14 +465,13 @@ const AdminEmployee = () => {
                   </td>
 
                   <td className="px-1 py-4 text-center">
+                    <span className={`text-[10px] font-black ${(emp.overallScore || 0) >= 8 ? 'text-emerald-500' : (emp.overallScore || 0) < 5 ? 'text-rose-500' : 'text-amber-500'}`}>
+                        {emp.overallScore || 0}/10
+                    </span>
+                  </td>
+
+                  <td className="px-1 py-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
-                      <button
-                        onClick={() => openPermissionModal(emp)}
-                        className="text-indigo-500 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 p-1.5 rounded-lg transition-colors cursor-pointer"
-                        title="Manage Permissions"
-                      >
-                        <FaShieldAlt size={14} />
-                      </button>
                       <button
                         onClick={() => openEditModal(emp)}
                         className="text-yellow-500 hover:text-yellow-700 bg-yellow-50 hover:bg-yellow-100 p-1.5 rounded-lg transition-colors cursor-pointer"
@@ -508,7 +535,7 @@ const AdminEmployee = () => {
                   </div>
                 </div>
                 <span
-                  className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${emp.designation === "Admin"
+                  className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${emp.designation === "Admin" || emp.designation === "Super Admin"
                     ? (isDarkMode ? "bg-purple-900/20 text-purple-400 border-purple-800" : "bg-purple-100 text-purple-700 border-purple-200")
                     : (isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-800" : "bg-blue-100 text-blue-700 border-blue-200")
                     }`}
@@ -519,52 +546,62 @@ const AdminEmployee = () => {
 
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-dashed border-gray-100 dark:border-slate-800 mb-4">
                 <div>
-                  <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Department</p>
+                  <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Sector & Role</p>
                   <p className={`text-xs font-bold italic ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>
                     {emp.department?.name || (typeof emp.department === 'string' ? emp.department : "No Dept.")}
                   </p>
+                  <p className={`text-[9px] font-bold mt-1 ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
+                    {emp.designation || "No Title"}
+                  </p>
+                  <p className="mt-1">
+                    <span className={`px-2 py-0.5 rounded text-[8px] font-bold ${emp.isActive !== false ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-rose-100 text-rose-700 border border-rose-200"}`}>
+                      {emp.isActive !== false ? "ACCOUNT ACTIVE" : "ACCOUNT INACTIVE"}
+                    </span>
+                  </p>
                 </div>
                 <div>
-                  <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1 text-right">Live Status</p>
-                  <div className="flex items-center justify-end gap-2">
-                    {(() => {
-                      const status = attendanceData[emp._id];
-                      let colorClass = "bg-gray-400";
-                      let textClass = "text-gray-500";
-                      let label = "Offline";
+                  <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1 text-right">Status & KPI</p>
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-center gap-1.5">
+                        {(() => {
+                        const status = attendanceData[emp._id];
+                        let colorClass = "bg-gray-400";
+                        let textClass = "text-gray-500";
+                        let label = "Offline";
 
-                      if (status === "working") {
-                        colorClass = "bg-green-500";
-                        textClass = "text-green-600";
-                        label = "Active";
-                      } else if (status === "break") {
-                        colorClass = "bg-yellow-500";
-                        textClass = "text-yellow-600";
-                        label = "Break";
-                      } else if (status === "leave") {
-                        colorClass = "bg-red-500";
-                        textClass = "text-red-600";
-                        label = "Leave";
-                      }
+                        if (status === "working") {
+                            colorClass = "bg-green-500";
+                            textClass = "text-green-600";
+                            label = "Active";
+                        } else if (status === "break") {
+                            colorClass = "bg-yellow-500";
+                            textClass = "text-yellow-600";
+                            label = "Break";
+                        } else if (status === "leave") {
+                            colorClass = "bg-red-500";
+                            textClass = "text-red-600";
+                            label = "Leave";
+                        }
 
-                      return (
-                        <>
-                          <span className={`w-1.5 h-1.5 rounded-full ${colorClass}`}></span>
-                          <span className={`text-[7.5px] font-black uppercase ${textClass}`}>{label}</span>
-                        </>
-                      );
-                    })()}
+                        return (
+                            <>
+                            <span className={`w-1.5 h-1.5 rounded-full ${colorClass}`}></span>
+                            <span className={`text-[7.5px] font-black uppercase ${textClass}`}>{label}</span>
+                            </>
+                        );
+                        })()}
+                    </div>
+                    <span className={`text-[10px] font-black ${(emp.overallScore || 0) >= 8 ? 'text-emerald-500' : (emp.overallScore || 0) < 5 ? 'text-rose-500' : 'text-amber-500'}`}>
+                        {emp.overallScore || 0}/10 Score
+                    </span>
+                    <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${emp.riskLevel === 'High' ? 'bg-rose-500/10 text-rose-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                        {emp.riskLevel} Risk
+                    </span>
                   </div>
                 </div>
               </div>
 
               <div className="flex gap-2">
-                <button
-                  onClick={() => openPermissionModal(emp)}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 text-white rounded-xl font-black uppercase text-[9px] tracking-widest active:scale-95 transition-all"
-                >
-                  <FaShieldAlt size={13} /> Permissions
-                </button>
                 <div className="flex gap-2">
                   <button
                     onClick={() => openEditModal(emp)}
@@ -593,77 +630,6 @@ const AdminEmployee = () => {
           )}
         </div>
       </div>
-
-      {/* Permission Modal */}
-      {showPermissionModal && (
-        <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center z-[100] animate-fadeIn p-0 sm:p-4">
-          <div className={`w-full h-full sm:h-auto sm:max-w-md sm:rounded-[32px] shadow-2xl p-0 overflow-hidden transform scale-100 transition-all flex flex-col sm:max-h-[85vh] border-none sm:border ${isDarkMode ? 'bg-slate-900 sm:border-slate-800' : 'bg-white sm:border-gray-100'
-            }`}>
-            <div className={`px-8 py-6 text-white flex justify-between items-center transition-all duration-500 ${isDarkMode ? 'bg-indigo-900/40 border-b border-indigo-900/30' : 'bg-indigo-600'}`}>
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60 mb-1">Access Protocol</p>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tighter">Permissions</h2>
-                <p className={`${isDarkMode ? 'text-indigo-400' : 'text-indigo-100'} text-[10px] font-bold uppercase tracking-widest mt-1`}>
-                  {selectedEmployeeForPermissions?.fullName}
-                </p>
-              </div>
-              <button
-                onClick={() => setShowPermissionModal(false)}
-                className="bg-white/10 hover:bg-white/20 p-3 rounded-2xl transition-all cursor-pointer active:scale-90"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="p-6 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
-              <div className="grid grid-cols-1 gap-3">
-                {AVAILABLE_PERMISSIONS.map((permission) => (
-                  <label
-                    key={permission.id}
-                    className={`flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer active:scale-[0.98] ${selectedPermissions.includes(permission.id)
-                      ? (isDarkMode ? "bg-indigo-900/20 border-indigo-500/50 text-indigo-400" : "bg-indigo-50 border-indigo-200 text-indigo-700")
-                      : (isDarkMode ? "bg-slate-950 border-slate-800/50 text-slate-500 hover:border-slate-700" : "bg-gray-50 border-gray-100 text-gray-500 hover:border-gray-300")
-                      }`}
-                  >
-                    <span className="text-xs font-black uppercase tracking-widest">
-                      {permission.label}
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={selectedPermissions.includes(permission.id)}
-                      onChange={() => handlePermissionToggle(permission.id)}
-                      className="hidden"
-                    />
-                    <div
-                      className={`w-6 h-6 rounded-xl border-2 flex items-center justify-center transition-all ${selectedPermissions.includes(permission.id)
-                        ? "bg-indigo-600 border-indigo-600 shadow-lg shadow-indigo-600/30"
-                        : isDarkMode ? "bg-slate-900 border-slate-700" : "bg-white border-gray-300"
-                        }`}
-                    >
-                      {selectedPermissions.includes(permission.id) && (
-                        <span className="text-white text-[10px] font-black">✓</span>
-                      )}
-                    </div>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className={`p-8 border-t flex gap-4 transition-all duration-500 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-              <button
-                onClick={() => setShowPermissionModal(false)}
-                className={`flex-1 px-4 py-4 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] transition-all cursor-pointer ${isDarkMode ? 'bg-slate-900 text-slate-500 hover:bg-slate-800 hover:text-slate-400' : 'text-gray-400 bg-white border border-gray-200 hover:bg-gray-50'}`}
-              >
-                DISMISS
-              </button>
-              <button
-                onClick={handleSavePermissions}
-                className="flex-1 px-4 py-4 bg-indigo-600 text-white rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] hover:bg-indigo-700 transition-all shadow-2xl shadow-indigo-900/40 active:scale-95 cursor-pointer border-none"
-              >
-                DEPLOY UPDATES
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Main Modal (Add/Edit) */}
       {showModal && (
@@ -750,37 +716,48 @@ const AdminEmployee = () => {
 
                   <div>
                     <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">
-                      Operational Rank
-                    </label>
-                    <select
-                      name="designation"
-                      value={formData.designation}
-                      onChange={handleChange}
-                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl cursor-pointer appearance-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                    >
-                      <option value="Employee">Specialist (Employee)</option>
-                      <option value="Team Lead">Commander (Team Lead)</option>
-                      <option value="Admin">Overlord (Admin)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">
-                      Functional Sector
+                      Department
                     </label>
                     <select
                       name="department"
                       value={formData.department}
                       onChange={handleChange}
-                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl cursor-pointer appearance-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                      required
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:border-indigo-400 focus:shadow-2xl'}`}
                     >
-                      <option value="">Select Sector</option>
+                      <option value="">No Department</option>
                       {departments.map((dept) => (
                         <option key={dept._id} value={dept._id}>
                           {dept.name}
                         </option>
                       ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">
+                      Designation
+                    </label>
+                    <input
+                      name="designation"
+                      value={formData.designation}
+                      onChange={handleChange}
+                      placeholder="e.g. Senior Developer"
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:border-indigo-400 focus:shadow-2xl'}`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">
+                      Account Status
+                    </label>
+                    <select
+                      name="isActive"
+                      value={formData.isActive !== false ? "true" : "false"}
+                      onChange={(e) => setFormData({ ...formData, isActive: e.target.value === "true" })}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:border-indigo-400 focus:shadow-2xl'}`}
+                    >
+                      <option value="true">Active (Can Login)</option>
+                      <option value="false">Inactive (Cannot Login)</option>
                     </select>
                   </div>
 
@@ -939,6 +916,131 @@ const AdminEmployee = () => {
                       onChange={handleChange}
                       placeholder="Contact Phone"
                       className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-rose-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-rose-50'}`}
+                    />
+                  </div>
+                  <div className="col-span-1 sm:col-span-2 pt-4">
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className="h-[1px] flex-1 bg-slate-800/50"></div>
+                      <p className="text-[10px] font-black text-indigo-500 uppercase tracking-[0.4em]">Performance Evaluation</p>
+                      <div className="h-[1px] flex-1 bg-slate-800/50"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Organizational Level</label>
+                    <select
+                      name="level"
+                      value={formData.level}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    >
+                      <option value="Junior">Junior</option>
+                      <option value="Associate">Associate</option>
+                      <option value="Mid-Level">Mid-Level</option>
+                      <option value="Senior">Senior</option>
+                      <option value="Lead">Team Lead</option>
+                      <option value="Principal">Principal</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Attrition Risk</label>
+                    <select
+                      name="riskLevel"
+                      value={formData.riskLevel}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    >
+                      <option value="Low">Low Risk</option>
+                      <option value="Medium">Medium Risk</option>
+                      <option value="High">High Risk</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-3 ml-2">Global Score (/10)</label>
+                    <input
+                      type="number" step="0.1" max="10" min="0"
+                      name="overallScore"
+                      value={formData.overallScore}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Recommended Shift</label>
+                    <input
+                      name="recommendedShift"
+                      value={formData.recommendedShift}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    />
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Tech Stack (Comma Separated)</label>
+                    <input
+                      name="techStack"
+                      value={formData.techStack}
+                      onChange={handleChange}
+                      placeholder="React, Node.js, AWS..."
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    />
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Core Strengths</label>
+                    <textarea
+                      name="coreStrengths"
+                      value={formData.coreStrengths}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    />
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Weak Areas</label>
+                    <textarea
+                      name="weakAreas"
+                      value={formData.weakAreas}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    />
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Learning Focus</label>
+                    <textarea
+                      name="learningFocus"
+                      value={formData.learningFocus}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                    />
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <div className={`flex items-center justify-between p-6 rounded-[24px] border ${isDarkMode ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-indigo-50 border-indigo-100'}`}>
+                        <div>
+                            <p className={`text-sm font-black ${isDarkMode ? 'text-white' : 'text-indigo-900'}`}>Mark as Promotion Ready</p>
+                            <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Priority candidate for next cycle</p>
+                        </div>
+                        <input
+                            type="checkbox"
+                            checked={formData.promotionReady}
+                            onChange={(e) => setFormData({...formData, promotionReady: e.target.checked})}
+                            className="w-6 h-6 accent-indigo-600 cursor-pointer"
+                        />
+                    </div>
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">Manager Notes (Confidential)</label>
+                    <textarea
+                      name="managerNotes"
+                      value={formData.managerNotes}
+                      onChange={handleChange}
+                      className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
                     />
                   </div>
                 </div>

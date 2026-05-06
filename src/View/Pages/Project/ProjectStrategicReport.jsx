@@ -75,11 +75,14 @@ const ProjectStrategicReport = () => {
 
     const { projectIdentity, vitals, milestones, teamContribution } = report;
 
+    const safeTeamContribution = Array.isArray(teamContribution) ? teamContribution : [];
+    const safeMilestones = Array.isArray(milestones) ? milestones : [];
+
     const memberData = {
-        labels: teamContribution.map(m => m.name.split(" ")[0]),
+        labels: safeTeamContribution.map(m => m.name.split(" ")[0]),
         datasets: [{
             label: "Hours Contributed",
-            data: teamContribution.map(m => m.hours.toFixed(1)),
+            data: safeTeamContribution.map(m => m.hours.toFixed(1)),
             backgroundColor: "#2563eb",
             borderRadius: 8,
             barThickness: 30,
@@ -150,7 +153,7 @@ const ProjectStrategicReport = () => {
                     <div className={`lg:col-span-4 p-10 rounded-[48px] border flex flex-col ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-xl'}`}>
                         <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500 mb-8">Node Contribution</h3>
                         <div className="space-y-4 overflow-y-auto max-h-[250px] custom-scrollbar pr-2">
-                            {teamContribution.map(member => (
+                            {safeTeamContribution.map(member => (
                                 <div key={member._id} className="flex items-center justify-between p-4 rounded-2xl bg-slate-950/40 border border-slate-800/50">
                                     <div className="flex items-center gap-4">
                                         <div className="w-10 h-10 rounded-xl bg-blue-600/10 flex items-center justify-center text-blue-500 font-black text-xs border border-blue-500/20">
@@ -178,7 +181,7 @@ const ProjectStrategicReport = () => {
                         Established Phase Timeline & Protocol Hierarchy
                     </h3>
                     <div className="space-y-6">
-                        {milestones.map((m) => (
+                        {safeMilestones.map((m) => (
                             <div key={m._id} className={`p-8 rounded-[40px] border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-xl'}`}>
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
                                     <div className="flex-1">

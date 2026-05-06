@@ -24,6 +24,7 @@ const employeeSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Department",
     },
+
     joiningDate: {
       type: Date,
     },
@@ -48,14 +49,15 @@ const employeeSchema = new mongoose.Schema(
       unique: true,
       sparse: true, // Allows null/undefined to not clash
     },
-    role: {
-      type: String,
-      default: "employee",
-    },
+
     email: {
       type: String,
       lowercase: true,
       trim: true,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
     phoneNumber: {
       type: String,
@@ -102,6 +104,74 @@ const employeeSchema = new mongoose.Schema(
     tokenVersion: {
       type: Number,
       default: 0,
+    },
+    // ================= KPI / PERFORMANCE FIELDS =================
+    level: {
+      type: String, // e.g., "Junior", "Senior", "Lead"
+      default: "Junior",
+    },
+    codeQuality: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 10,
+    },
+    problemSolving: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 10,
+    },
+    communication: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 10,
+    },
+    ownership: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 10,
+    },
+    coreStrengths: {
+      type: String,
+      default: "",
+    },
+    weakAreas: {
+      type: String,
+      default: "",
+    },
+    techStack: {
+      type: [String],
+      default: [],
+    },
+    learningFocus: {
+      type: String,
+      default: "",
+    },
+    promotionReady: {
+      type: Boolean,
+      default: false,
+    },
+    recommendedShift: {
+      type: String,
+      default: "Morning",
+    },
+    riskLevel: {
+      type: String,
+      enum: ["Low", "Medium", "High"],
+      default: "Low",
+    },
+    managerNotes: {
+      type: String,
+      default: "",
+    },
+    overallScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 10,
     },
   },
   { timestamps: true }

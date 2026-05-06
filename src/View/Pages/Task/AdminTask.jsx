@@ -115,6 +115,8 @@ const AdminTask = () => {
     selectedTaskIdRef.current = selectedTask?._id;
   }, [selectedTask]);
 
+
+
   const fetchData = React.useCallback(async () => {
     try {
       const [empRes, projRes, clientRes] = await Promise.all([
@@ -253,6 +255,31 @@ const AdminTask = () => {
 
   const [newTask, setNewTask] = useState(initialNewTaskState);
 
+  // Filter employee selection when milestone changes to ensure only valid employees remain selected
+  useEffect(() => {
+    if (newTask.projectId && newTask.milestoneId) {
+      const selectedProject = projects.find(p => p._id === newTask.projectId);
+      const selectedMilestone = selectedProject?.milestones?.find(m => m._id === newTask.milestoneId);
+      const milestoneDeptId = selectedMilestone?.departmentId;
+
+      if (milestoneDeptId) {
+        setNewTask(prev => {
+          const validEmployeeIds = prev.employeeIds.filter(empId => {
+            const emp = employees.find(e => e.id === empId);
+            const empDeptId = emp?.department?._id || emp?.department;
+            // Allow if employee has no department (optional) or if it matches
+            return !empDeptId || empDeptId.toString() === milestoneDeptId.toString();
+          });
+
+          if (validEmployeeIds.length !== prev.employeeIds.length) {
+            return { ...prev, employeeIds: validEmployeeIds };
+          }
+          return prev;
+        });
+      }
+    }
+  }, [newTask.milestoneId, newTask.projectId, projects, employees]);
+
   // Reset form when modal closes
   useEffect(() => {
     if (!assignModalOpen) {
@@ -337,8 +364,8 @@ const AdminTask = () => {
       // State reset handled by useEffect on assignModalOpen change
       showToast("Directive deployed to selected personnel!", "success");
     } catch (err) {
-      console.error("Error adding task:", err);
-      showToast("Failed to deploy directive.", "error");
+      console.error("Error adding task:", err.response?.data?.message || err.message);
+      showToast(err.response?.data?.message || "Failed to deploy directive.", "error");
     }
   };
 
@@ -850,7 +877,7 @@ const AdminTask = () => {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => {
-                    setNewTask({ ...newTask, employeeId: selectedEmployee.id });
+                    setNewTask({ ...newTask, employeeIds: [selectedEmployee.id] });
                     setAssignModalOpen(true);
                   }}
                   className={`px-4 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] transition-all shadow-lg active:scale-95 flex items-center gap-2 ${isDarkMode ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'bg-emerald-500 text-white hover:bg-emerald-400'}`}
@@ -1728,7 +1755,22 @@ const AdminTask = () => {
                   </div>
                   <div className={`border rounded-xl p-3 flex-1 overflow-y-auto custom-scrollbar transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100 shadow-inner'}`}>
                     <div className="grid grid-cols-1 gap-2">
-                      {employees.map((emp) => {
+                      {(() => {
+                        let filteredEmps = employees;
+                        if (newTask.projectId && newTask.milestoneId) {
+                          const selectedProject = projects.find(p => p._id === newTask.projectId);
+                          const selectedMilestone = selectedProject?.milestones?.find(m => m._id === newTask.milestoneId);
+                          const milestoneDeptId = selectedMilestone?.departmentId;
+
+                          if (milestoneDeptId) {
+                            filteredEmps = employees.filter(emp => {
+                              const empDeptId = emp.department?._id || emp.department;
+                              return empDeptId && empDeptId.toString() === milestoneDeptId.toString();
+                            });
+                          }
+                        }
+                        return filteredEmps;
+                      })().map((emp) => {
                         const isSelected = newTask.employeeIds.includes(emp.id);
                         return (
                           <div

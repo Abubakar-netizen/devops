@@ -1,6 +1,10 @@
 const { app, BrowserWindow, ipcMain, powerMonitor, Notification, Tray, Menu, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
+ 
+// Bypass HTTP restriction for camera/mic access in the PC App
+app.commandLine.appendSwitch('unsafely-treat-insecure-origin-as-secure', 'http://192.168.1.231:5000');
+
 
 // Handle native file saving
 ipcMain.handle("save-file", async (event, { fileName, base64Data }) => {
@@ -57,14 +61,16 @@ function createWindow() {
   });
 
   // Load the React app
-  const startUrl =
-    process.env.ELECTRON_START_URL || "http://192.168.1.231:5000";
+  const isDev = !!process.env.ELECTRON_START_URL;
+  const startUrl = isDev
+    ? process.env.ELECTRON_START_URL
+    : `file://${path.join(__dirname, "../dist/index.html")}`;
 
-  mainWindow.loadURL(startUrl);
-
-  // Open DevTools in dev mode
-  if (process.env.ELECTRON_START_URL) {
+  if (isDev) {
+    mainWindow.loadURL(startUrl);
     mainWindow.webContents.openDevTools();
+  } else {
+    mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
   }
 
   // Intercept close event to hide window instead of quitting

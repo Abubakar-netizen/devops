@@ -20,6 +20,11 @@ export const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
+    if (employee.isActive === false) {
+      console.log(`[Login Failed] Inactive user: ${username}`);
+      return res.status(403).json({ message: "Your account is inactive. Please contact administration." });
+    }
+
     const { password: _, ...userData } = employee.toObject();
     console.log(`[Login Success] User: ${username}, Role: ${employee.role}`);
     res.status(200).json({ employee: userData, tokenVersion: employee.tokenVersion });
@@ -52,9 +57,10 @@ export const createEmployee = async (req, res) => {
       username,
       password,
       designation,
-      department: req.body.department,
+      department: req.body.department === "" ? null : req.body.department,
       currentDailyRequiredHours: req.body.dailyRequiredHours || 8,
       machineId: machineId,
+      isActive: req.body.isActive !== undefined ? req.body.isActive : true,
       permissions: req.body.permissions || [
         "view_dashboard",
         "view_tasks",
@@ -145,11 +151,13 @@ export const updateProfile = async (req, res) => {
         });
       }
     }
-    if (req.body.department) employee.department = req.body.department;
+    if (req.body.department !== undefined) {
+      employee.department = req.body.department === "" ? null : req.body.department;
+    }
     if (req.body.joiningDate) employee.joiningDate = req.body.joiningDate;
     if (req.body.machineId) employee.machineId = req.body.machineId;
     if (req.body.permissions) employee.permissions = req.body.permissions;
-    if (req.body.role) employee.role = req.body.role;
+    if (req.body.isActive !== undefined) employee.isActive = req.body.isActive;
 
     // Admin-only fields (Assuming the caller is admin, which middleware ensures usually,
     // but here we trust the endpoint usage for now or check user role if available in req)
@@ -210,9 +218,7 @@ export const updateProfile = async (req, res) => {
     if (io) {
       io.emit("permissions_updated", {
         employeeId: employee._id,
-        permissions: employee.permissions,
-        designation: employee.designation,
-        role: employee.role
+        permissions: employee.permissions
       });
     }
 

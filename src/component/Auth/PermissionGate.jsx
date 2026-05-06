@@ -27,11 +27,25 @@ const PermissionGate = ({ children, permissions = [], requireAll = false }) => {
 
     const userPermissions = user.permissions || [];
 
-    const hasPermission = requireAll
-        ? permissions.every((p) => userPermissions.includes(p))
-        : permissions.some((p) => userPermissions.includes(p));
+    const hasPermission = (required) => {
+        if (userPermissions.includes(required)) return true;
+        
+        // Handle hierarchical permissions (e.g., tasks:full_access implies tasks:view, tasks:edit)
+        if (required.includes(':')) {
+            const [page, action] = required.split(':');
+            if (userPermissions.includes(`${page}:full_access`)) return true;
+            if (action === 'view' && userPermissions.includes(`${page}:team_access`)) return true;
+        }
+        
+        // Backward compatibility for old simple permissions
+        return userPermissions.includes(required);
+    };
 
-    if (!hasPermission) return null;
+    const isAllowed = requireAll
+        ? permissions.every(hasPermission)
+        : permissions.some(hasPermission);
+
+    if (!isAllowed) return null;
 
     return <>{children}</>;
 };
