@@ -4,7 +4,7 @@
     "webDir": "dist",
     "bundledWebRuntime": false,
     "server": {
-        "url": "http://192.168.1.231:5000",
+        "url": "https://lightgray-falcon-903686.hostingersite.com",
         "cleartext": true,
         "allowNavigation": ["*"]
     },

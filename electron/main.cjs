@@ -3,7 +3,8 @@ const path = require("path");
 const fs = require("fs");
  
 // Bypass HTTP restriction for camera/mic access in the PC App
-app.commandLine.appendSwitch('unsafely-treat-insecure-origin-as-secure', 'http://192.168.1.231:5000');
+// Bypass HTTP restriction for camera/mic access (Not needed for HTTPS)
+// app.commandLine.appendSwitch('unsafely-treat-insecure-origin-as-secure', 'https://lightgray-falcon-903686.hostingersite.com');
 
 
 // Handle native file saving
