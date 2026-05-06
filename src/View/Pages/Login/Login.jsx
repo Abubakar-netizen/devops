@@ -11,7 +11,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showApiSettings, setShowApiSettings] = useState(false);
-  const [tempApiUrl, setTempApiUrl] = useState(localStorage.getItem("API_BASE_URL") || "http://192.168.1.231:5000");
+  const [tempApiUrl, setTempApiUrl] = useState(localStorage.getItem("API_BASE_URL") || "https://lightgray-falcon-903686.hostingersite.com");
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -36,7 +36,7 @@ const Login = () => {
         setError(result.message || "Invalid credentials. Please try again.");
       }
     } catch (err) {
-      const currentApiUrl = localStorage.getItem("API_BASE_URL") || "http://192.168.1.231:5000";
+      const currentApiUrl = localStorage.getItem("API_BASE_URL") || "https://lightgray-falcon-903686.hostingersite.com";
       setError(err.message || "Invalid credentials. Please try again.");
     } finally {
       setLoading(false);
