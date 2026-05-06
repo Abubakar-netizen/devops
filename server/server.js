@@ -177,7 +177,7 @@ app.get("/download/app", (req, res) => {
 console.log("📡 Attempting to connect to MongoDB...");
 mongoose
   .connect(process.env.DATABASE_URL, {
-    dbName: "ProductiveTimer", // Explicitly force the correct database
+    dbName: "productiveTimer", // Explicitly force the correct database
     serverSelectionTimeoutMS: 5000, 
     socketTimeoutMS: 45000,
   })
