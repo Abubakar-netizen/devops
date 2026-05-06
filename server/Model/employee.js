@@ -24,6 +24,11 @@ const employeeSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Department",
     },
+    role: {
+      type: String,
+      enum: ["admin", "employee", "superadmin"],
+      default: "employee",
+    },
 
     joiningDate: {
       type: Date,
