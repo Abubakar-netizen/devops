@@ -208,10 +208,10 @@ const ProjectDetails = () => {
       if (isAdmin || isLead) {
         const empRes = await axios.get(`${API_BASE_URL}/employees`);
         const clientRes = await axios.get(`${API_BASE_URL}/clients`);
-        const deptRes = await axios.get(`${API_BASE_URL}/api/departments`);
-        setEmployees(empRes.data);
-        setClients(clientRes.data);
-        setDepartments(deptRes.data);
+        const deptRes = await axios.get(`${API_BASE_URL}/departments`);
+        setEmployees(Array.isArray(empRes.data) ? empRes.data : []);
+        setClients(Array.isArray(clientRes.data) ? clientRes.data : []);
+        setDepartments(Array.isArray(deptRes.data) ? deptRes.data : []);
       }
       setLoading(false);
     } catch (err) {

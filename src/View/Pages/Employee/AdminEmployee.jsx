@@ -88,7 +88,7 @@ const AdminEmployee = () => {
   const fetchEmployees = async () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/employees`);
-      setEmployees(response.data);
+      setEmployees(Array.isArray(response.data) ? response.data : []);
 
       try {
         const attResponse = await axios.get(`${API_BASE_URL}/attendance/all`);
@@ -107,16 +107,18 @@ const AdminEmployee = () => {
       setLoading(false);
     } catch (err) {
       console.error("Error fetching employees:", err);
+      setEmployees([]);
       setLoading(false);
     }
   };
 
   const fetchDepartments = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/departments`);
-      setDepartments(response.data);
+      const response = await axios.get(`${API_BASE_URL}/departments`);
+      setDepartments(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Error fetching departments:", error);
+      setDepartments([]);
     }
   };
 

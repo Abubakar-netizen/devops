@@ -21,7 +21,7 @@ const DepartmentBreakdown = ({ departments, tiers, isDarkMode }) => {
                             </tr>
                         </thead>
                         <tbody className={`divide-y ${isDarkMode ? "divide-slate-800" : "divide-slate-100"}`}>
-                            {departments.map((dept, index) => (
+                            {Array.isArray(departments) && departments.map((dept, index) => (
                                 <tr key={index} className="transition-colors hover:bg-indigo-500/5 group">
                                     <td className={`px-6 py-4 text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-700"}`}>{dept.name}</td>
                                     <td className={`px-6 py-4 text-xs ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>{dept.headcount}</td>
@@ -68,7 +68,7 @@ const DepartmentBreakdown = ({ departments, tiers, isDarkMode }) => {
                             </tr>
                         </thead>
                         <tbody className={`divide-y ${isDarkMode ? "divide-slate-800" : "divide-slate-100"}`}>
-                            {tiers.map((tier, index) => (
+                            {Array.isArray(tiers) && tiers.map((tier, index) => (
                                 <tr key={index} className="transition-colors hover:bg-indigo-500/5">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-2">

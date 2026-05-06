@@ -75,7 +75,7 @@ const AdminProject = () => {
 
       const empRes = await axios.get(`${API_BASE_URL}/employees`);
       const clientRes = await axios.get(`${API_BASE_URL}/clients`);
-      const deptRes = await axios.get(`${API_BASE_URL}/api/departments`);
+      const deptRes = await axios.get(`${API_BASE_URL}/departments`);
 
       console.log("Departments fetched:", deptRes.data);
 

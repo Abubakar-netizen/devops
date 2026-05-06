@@ -22,10 +22,11 @@ const DepartmentManagement = () => {
 
     const fetchDepartments = async () => {
         try {
-            const response = await axios.get(`${API_BASE_URL}/api/departments`);
-            setDepartments(response.data);
+            const response = await axios.get(`${API_BASE_URL}/departments`);
+            setDepartments(Array.isArray(response.data) ? response.data : []);
         } catch (error) {
             console.error("Error fetching departments:", error);
+            setDepartments([]);
             toast.error("Failed to fetch departments");
         }
     };
@@ -33,9 +34,10 @@ const DepartmentManagement = () => {
     const fetchEmployees = async () => {
         try {
             const response = await axios.get(`${API_BASE_URL}/employees`);
-            setEmployees(response.data);
+            setEmployees(Array.isArray(response.data) ? response.data : []);
         } catch (error) {
             console.error("Error fetching employees:", error);
+            setEmployees([]);
         }
     };
 
@@ -76,12 +78,12 @@ const DepartmentManagement = () => {
 
             if (currentDepartment) {
                 await axios.put(
-                    `${API_BASE_URL}/api/departments/${currentDepartment._id}`,
+                    `${API_BASE_URL}/departments/${currentDepartment._id}`,
                     payload
                 );
                 toast.success("Department updated successfully");
             } else {
-                await axios.post(`${API_BASE_URL}/api/departments`, payload);
+                await axios.post(`${API_BASE_URL}/departments`, payload);
                 toast.success("Department created successfully");
             }
             fetchDepartments();
@@ -95,7 +97,7 @@ const DepartmentManagement = () => {
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this department?")) return;
         try {
-            await axios.delete(`${API_BASE_URL}/api/departments/${id}`);
+            await axios.delete(`${API_BASE_URL}/departments/${id}`);
             toast.success("Department deleted successfully");
             fetchDepartments();
         } catch (error) {
@@ -117,7 +119,7 @@ const DepartmentManagement = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {departments.map((dept) => (
+                {Array.isArray(departments) && departments.map((dept) => (
                     <div key={dept._id} className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition">
                         <div className="flex justify-between items-start mb-4">
                             <h3 className="text-xl font-semibold text-slate-800">{dept.name}</h3>
@@ -185,7 +187,7 @@ const DepartmentManagement = () => {
                                     className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
                                 >
                                     <option value="">Select Head</option>
-                                    {employees.map((emp) => (
+                                    {Array.isArray(employees) && employees.map((emp) => (
                                         <option key={emp._id} value={emp._id}>
                                             {emp.fullName}
                                         </option>

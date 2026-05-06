@@ -37,7 +37,7 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                 ...editData,
                 techStack: editData.techStack.split(",").map(s => s.trim()).filter(s => s !== "")
             };
-            const res = await axios.patch(`${API_BASE_URL}/api/kpi/employee/${editingEmp._id}`, formattedData);
+            const res = await axios.patch(`${API_BASE_URL}/kpi/employee/${editingEmp._id}`, formattedData);
             if (res.data.success) {
                 showToast("Performance updated", "success");
                 setEditingEmp(null);
@@ -64,7 +64,7 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
         return <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${colors[level] || ""}`}>{level}</span>;
     };
 
-    const departments = ["All", ...new Set(employees.map(e => e.department?.name).filter(Boolean))];
+    const departments = ["All", ...new Set((Array.isArray(employees) ? employees : []).map(e => e.department?.name).filter(Boolean))];
 
     const filteredEmployees = employees.filter(emp => {
         const matchesSearch = emp.fullName.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -203,7 +203,7 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                         </tr>
                     </thead>
                     <tbody className={`divide-y ${isDarkMode ? "divide-slate-800" : "divide-slate-100"}`}>
-                        {filteredEmployees.map((emp) => (
+                        {Array.isArray(filteredEmployees) && filteredEmployees.map((emp) => (
                             <tr key={emp._id} className="transition-colors hover:bg-indigo-500/5 group text-xs">
                                 <td className={`px-4 py-4 sticky left-0 z-10 bg-inherit border-r border-slate-800/10 font-bold ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                                     {emp.machineId || "—"}
@@ -240,7 +240,7 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                                 </td>
                                 <td className="px-6 py-4">
                                     <div className="flex flex-wrap gap-1 max-w-[200px]">
-                                        {emp.techStack?.map((skill, i) => (
+                                        {Array.isArray(emp.techStack) && emp.techStack.map((skill, i) => (
                                             <span key={i} className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isDarkMode ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500"}`}>
                                                 {skill}
                                             </span>
