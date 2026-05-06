@@ -230,6 +230,28 @@ app.use("/api/company-overview", companyOverviewRoutes);
 app.use(kpiRoutes);
 app.use("/api/permissions", permissionRoutes);
 
+// Health Check & Diagnostics
+app.get("/api/health", (req, res) => {
+  const dbStatus = mongoose.connection.readyState;
+  const statusMap = {
+    0: "disconnected",
+    1: "connected",
+    2: "connecting",
+    3: "disconnecting",
+  };
+
+  res.json({
+    status: "online",
+    database: {
+      connection: statusMap[dbStatus] || "unknown",
+      dbName: mongoose.connection.name,
+      host: mongoose.connection.host,
+    },
+    environment: process.env.NODE_ENV,
+    timestamp: new Date(),
+  });
+});
+
 
 // Test Trigger for Monthly Reporting
 app.get("/api/admin/test-monthly-report", async (req, res) => {
