@@ -1,2 +1,2 @@
 const storedUrl = localStorage.getItem("API_BASE_URL");
-export const API_BASE_URL = storedUrl || "http://192.168.1.231:5000";
+export const API_BASE_URL = storedUrl || "https://lightgray-falcon-903686.hostingersite.com";
