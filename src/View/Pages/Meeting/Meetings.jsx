@@ -44,16 +44,25 @@ const canJoin = (meeting) => {
 // ────────── Avatar Stack ──────────────────────────────────────────────────────
 const AvatarStack = ({ attendees = [] }) => (
   <div className="flex -space-x-2">
-    {attendees.slice(0, 4).map((a, i) => (
-      <img
-        key={i}
-        src={a.profilePicture ? `${API_BASE_URL}${a.profilePicture}` : `https://i.pravatar.cc/40?u=${a._id}`}
-        alt={a.fullName}
-        title={a.fullName}
-        className="w-7 h-7 rounded-full border-2 border-white object-cover"
-        onError={(e) => { e.target.src = `https://i.pravatar.cc/40?u=${a._id}`; }}
-      />
-    ))}
+    {attendees.slice(0, 4).map((a, i) =>
+      a.profilePicture ? (
+        <img
+          key={i}
+          src={`${API_BASE_URL}${a.profilePicture}`}
+          alt={a.fullName}
+          title={a.fullName}
+          className="w-7 h-7 rounded-full border-2 border-white object-cover"
+        />
+      ) : (
+        <div
+          key={i}
+          title={a.fullName}
+          className="w-7 h-7 rounded-full border-2 border-white bg-indigo-500 text-white flex items-center justify-center font-bold text-[10px] uppercase"
+        >
+          {(a.fullName || "U").charAt(0)}
+        </div>
+      )
+    )}
     {attendees.length > 4 && (
       <div className="w-7 h-7 rounded-full border-2 border-white bg-indigo-100 text-indigo-600 text-[10px] font-bold flex items-center justify-center">
         +{attendees.length - 4}
@@ -282,12 +291,17 @@ const ScheduleModal = ({ onClose, onCreated, organizerId, isDarkMode }) => {
                     }`}>
                       {selected && <IoCheckmarkCircleOutline size={12} className="text-white" />}
                     </div>
-                    <img
-                      src={emp.profilePicture ? `${API_BASE_URL}${emp.profilePicture}` : `https://i.pravatar.cc/32?u=${emp._id}`}
-                      alt={emp.fullName}
-                      className="w-7 h-7 rounded-full object-cover"
-                      onError={(e) => { e.target.src = `https://i.pravatar.cc/32?u=${emp._id}`; }}
-                    />
+                    {emp.profilePicture ? (
+                      <img
+                        src={`${API_BASE_URL}${emp.profilePicture}`}
+                        alt={emp.fullName}
+                        className="w-7 h-7 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold text-[10px] uppercase">
+                        {(emp.fullName || "U").charAt(0)}
+                      </div>
+                    )}
                     <div>
                       <p className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-800"}`}>{emp.fullName}</p>
                       <p className={`text-[10px] capitalize ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>{emp.role || "Employee"}</p>

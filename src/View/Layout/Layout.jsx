@@ -179,16 +179,17 @@ const Layout = () => {
               >
                 {isDarkMode ? <IoSunnyOutline size={18} /> : <IoMoonOutline size={18} />}
               </button>
-              <img
-                src={
-                  user?.profilePicture
-                    ? `${API_BASE_URL}${user.profilePicture}`
-                    : "https://i.pravatar.cc/150?u=a042581f4e29026024d"
-                }
-                alt="Profile"
-                className="w-8 h-8 rounded-full border-2 border-white/30 object-cover"
-                onError={e => { e.target.src = "https://i.pravatar.cc/150?u=a042581f4e29026024d"; }}
-              />
+              {user?.profilePicture ? (
+                <img
+                  src={`${API_BASE_URL}${user.profilePicture}`}
+                  alt="Profile"
+                  className="w-8 h-8 rounded-full border-2 border-white/30 object-cover"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full border-2 border-white/30 flex items-center justify-center bg-indigo-500 text-white font-bold text-xs uppercase shadow-sm">
+                  {(user?.fullName || "U").charAt(0)}
+                </div>
+              )}
             </div>
           </div>
 

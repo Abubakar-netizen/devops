@@ -237,16 +237,21 @@ const Header = ({ onMenuToggle }) => {
               accept="image/*"
               onChange={handleFileChange}
             />
-            <img
-              src={
-                user?.profilePicture
-                  ? `${API_BASE_URL}${user.profilePicture}`
-                  : "https://i.pravatar.cc/150?u=a042581f4e29026024d"
-              }
-              alt="Profile"
-              className="w-9 h-9 rounded-full border-2 border-white object-cover shadow-sm transition-transform active:scale-95"
-              onClick={() => fileInputRef.current.click()}
-            />
+            {user?.profilePicture ? (
+              <img
+                src={`${API_BASE_URL}${user.profilePicture}`}
+                alt="Profile"
+                className="w-9 h-9 rounded-full border-2 border-white object-cover shadow-sm transition-transform active:scale-95"
+                onClick={() => fileInputRef.current.click()}
+              />
+            ) : (
+              <div
+                className="w-9 h-9 rounded-full border-2 border-white shadow-sm flex items-center justify-center bg-indigo-500 text-white font-bold text-sm uppercase transition-transform active:scale-95"
+                onClick={() => fileInputRef.current.click()}
+              >
+                {(user?.fullName || "U").charAt(0)}
+              </div>
+            )}
             <div
               className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
               onClick={() => fileInputRef.current.click()}
