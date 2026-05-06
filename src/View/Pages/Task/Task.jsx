@@ -54,10 +54,11 @@ const Task = () => {
       ]);
 
       // Show non-templates OR collaborative templates where the user is assigned
-      setTasks(taskRes.data.filter(t => !t.isTemplate || (t.isTemplate && t.poolType === 'collaborative')));
-      setProjects(projRes.data);
+      const taskData = Array.isArray(taskRes.data) ? taskRes.data : [];
+      setTasks(taskData.filter(t => !t.isTemplate || (t.isTemplate && t.poolType === 'collaborative')));
+      setProjects(Array.isArray(projRes.data) ? projRes.data : []);
 
-      const stats = taskRes.data.reduce(
+      const stats = taskData.reduce(
         (acc, t) => {
           if (t.status === "Completed") acc.complete++;
           else if (

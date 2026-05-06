@@ -43,7 +43,7 @@ const AdminDashboard = () => {
     const fetchStats = async () => {
       try {
         const res = await axios.get(`${API_BASE_URL}/admin/stats`);
-        setStatsData(res.data);
+        setStatsData(res.data || {});
         setLoading(false);
       } catch (err) {
         console.error("Error fetching admin stats:", err);

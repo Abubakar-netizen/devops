@@ -166,17 +166,15 @@ app.get("/download/app", (req, res) => {
 
 
 // Database Connection & Admin Initialization
+console.log("📡 Attempting to connect to MongoDB...");
 mongoose
-  .connect(
-    process.env.DATABASE_URL,
-    {
-      serverSelectionTimeoutMS: 15000, // Wait 15s before failing
-      heartbeatFrequencyMS: 10000,    // Check connection every 10s
-      socketTimeoutMS: 45000,         // Close sockets after 45s of inactivity
-    }
-  )
+  .connect(process.env.DATABASE_URL, {
+    // These are often needed for stable Atlas connections in some environments
+    serverSelectionTimeoutMS: 5000, 
+    socketTimeoutMS: 45000,
+  })
   .then(async () => {
-    console.log("✅ MongoDB Connected");
+    console.log("✅ MongoDB connected successfully to Atlas");
 
     // Initialize ZKTeco Realtime Service with Socket.IO
     initRealtimeService(io);
@@ -203,7 +201,14 @@ mongoose
     // Initialize Monthly Reporting Cron
     initReportingCron();
   })
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
+  .catch((err) => {
+    console.error("❌ MongoDB connection error details:");
+    console.error("Error Name:", err.name);
+    console.error("Error Message:", err.message);
+    if (err.message.includes("IP not whitelisted") || err.name.includes("MongooseServerSelectionError")) {
+      console.error("👉 ACTION REQUIRED: Ensure Hostinger's IP is whitelisted in MongoDB Atlas (or set to 0.0.0.0/0)");
+    }
+  });
 
 // Routes
 app.use("/api", employeeRoutes);
