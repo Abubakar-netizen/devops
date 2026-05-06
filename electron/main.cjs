@@ -27,21 +27,78 @@ let mainWindow;
 let tray;
 let isQuitting = false;
 
+// 1. Resolve the Application URL (External Config support)
+function getAppUrl() {
+  // Default URL
+  let targetUrl = "https://lightgray-falcon-903686.hostingersite.com";
+  
+  try {
+    // Look for server-config.json next to the executable
+    const exeDir = path.dirname(app.getPath("exe"));
+    const configPath = path.join(exeDir, "server-config.json");
+    
+    // Also check the project root for development
+    const devConfigPath = path.join(__dirname, "..", "server-config.json");
+    
+    const finalPath = fs.existsSync(configPath) ? configPath : (fs.existsSync(devConfigPath) ? devConfigPath : null);
+    
+    if (finalPath) {
+      const config = JSON.parse(fs.readFileSync(finalPath, "utf8"));
+      if (config.appUrl) {
+        targetUrl = config.appUrl;
+        console.log("[Config] Loading URL from external config:", targetUrl);
+      }
+    }
+  } catch (err) {
+    console.error("[Config] Error reading external config:", err.message);
+  }
+  
+  return targetUrl;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    icon: path.join(__dirname, "icon.png"), // Optional: sets window icon
+    icon: path.join(__dirname, "icon.png"),
     title: "Productive Timer",
-    frame: true, // Native window frame - Forces OS title bar
-    autoHideMenuBar: false, // Ensure menu bar is visible
-    thickFrame: true, // Ensure resize handles are present
+    frame: true,
+    autoHideMenuBar: false,
+    thickFrame: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
-      backgroundThrottling: false, // PREVENT APP FROM SLEEPING IN BACKGROUND
+      backgroundThrottling: false, 
+      spellcheck: true
     },
+  });
+
+  // 2. Handle Permissions (Camera, Mic, Notifications)
+  const session = mainWindow.webContents.session;
+  
+  session.setPermissionRequestHandler((webContents, permission, callback) => {
+    const allowedPermissions = ["media", "audioCapture", "videoCapture", "notifications", "mediaKeySystem", "display-capture"];
+    if (allowedPermissions.includes(permission)) {
+      console.log(`[Permissions] Auto-granting: ${permission}`);
+      callback(true);
+    } else {
+      callback(false);
+    }
+  });
+
+  session.setPermissionCheckHandler((webContents, permission, origin) => {
+    return ["media", "audioCapture", "videoCapture", "notifications", "display-capture"].includes(permission);
+  });
+
+  // 3. Load the Application
+  const startUrl = getAppUrl();
+  console.log(`[Electron] Launching application at: ${startUrl}`);
+  
+  mainWindow.loadURL(startUrl).catch(err => {
+    console.error("[Electron] Failed to load URL:", err.message);
+    // Fallback to local file if the remote URL fails
+    mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
   });
 
   // Window control IPC handlers
@@ -61,20 +118,7 @@ function createWindow() {
     }
   });
 
-  // Load the React app
-  const isDev = !!process.env.ELECTRON_START_URL;
-  const startUrl = isDev
-    ? process.env.ELECTRON_START_URL
-    : `file://${path.join(__dirname, "../dist/index.html")}`;
-
-  if (isDev) {
-    mainWindow.loadURL(startUrl);
-    mainWindow.webContents.openDevTools();
-  } else {
-    mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
-  }
-
-  // Intercept close event to hide window instead of quitting
+  // Intercept close event
   mainWindow.on("close", function (event) {
     if (!isQuitting) {
       event.preventDefault();
