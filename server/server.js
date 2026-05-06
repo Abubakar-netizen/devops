@@ -245,7 +245,7 @@ app.use("/api", employeeRoutes);
 app.use("/api", attendanceRoutes);
 app.use("/api", taskRoutes);
 
-app.use('/api/meetings', meetingRoutes);
+app.use("/api", meetingRoutes);
 app.use("/api", leaveRoutes);
 app.use("/api", settingsRoutes);
 app.use("/api", workHourRoutes);
