@@ -265,6 +265,16 @@ app.get("/api/test-connection", (req, res) => {
   res.json({ message: "API is active and reachable", timestamp: new Date() });
 });
 
+app.get("/api/debug-meetings", async (req, res) => {
+  try {
+    const Meeting = (await import("./Model/meeting.js")).default;
+    const meetings = await Meeting.find();
+    res.json({ count: meetings.length, meetings });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Manual endpoint to forcefully create the haris admin account and see any errors
 app.get("/api/admin/create-haris", async (req, res) => {
   try {
