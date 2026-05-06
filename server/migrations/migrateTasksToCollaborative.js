@@ -56,7 +56,7 @@ export async function migrateTasksToCollaborative() {
 
 // Run migration if called directly
 if (import.meta.url === `file://${process.argv[1]}`) {
-    const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/productive-timer';
+    const MONGODB_URI = process.env.DATABASE_URL || process.env.MONGODB_URI || 'mongodb://localhost:27017/productive-timer';
 
     mongoose.connect(MONGODB_URI)
         .then(async () => {

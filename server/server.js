@@ -165,7 +165,7 @@ app.use(express.static(path.join(__dirname, "../dist")));
 // Database Connection & Admin Initialization
 mongoose
   .connect(
-    "mongodb://127.0.0.1:27017/productiveTimer",
+    process.env.DATABASE_URL,
     {
       serverSelectionTimeoutMS: 15000, // Wait 15s before failing
       heartbeatFrequencyMS: 10000,    // Check connection every 10s
