@@ -49,20 +49,16 @@ const app = express();
 const httpServer = createServer(app);
 export const API_BASE_URL = (process.env.API_BASE_URL || "https://lightgray-falcon-903686.hostingersite.com").replace(/\/$/, "") + "/api";
 
-app.use(cors({
-  origin: "*", // Allow all origins during stabilization
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
-app.use(express.json());
-
+// Initialize Socket.IO with unified CORS
 const io = new Server(httpServer, {
   cors: {
     origin: (origin, callback) => {
       callback(null, origin || true);
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
   },
+  transports: ["websocket", "polling"]
 });
 app.set("io", io);
 
@@ -142,20 +138,33 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps or curl)
-      if (!origin) return callback(null, true);
-      callback(null, true);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-  })
-);
+// Unified Middleware Stack
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    callback(null, true);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 app.use(express.json());
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// Optimized Static Asset Serving
+const staticOptions = {
+  maxAge: '1d',
+  etag: true,
+  lastModified: true,
+  setHeaders: (res, path) => {
+    if (path.endsWith('.js') || path.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  }
+};
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: '1d' }));
+app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
 
 // APK Download Route
 app.get("/download/app", (req, res) => {
@@ -393,7 +402,8 @@ cron.schedule("* * * * *", async () => {
 });
 
 // Serve static files from the React app
-app.use(express.static(path.join(__dirname, "../dist")));
+// Static serving moved to top
+
 
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
