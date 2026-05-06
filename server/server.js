@@ -164,6 +164,7 @@ const staticOptions = {
 };
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: '1d' }));
+app.use("/api/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: '1d' }));
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
 
 // APK Download Route
