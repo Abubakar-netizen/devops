@@ -8,7 +8,7 @@
     "email": "support@mernhosting.com"
   },
   "type": "module",
-  "main": "electron/main.cjs",
+  "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
