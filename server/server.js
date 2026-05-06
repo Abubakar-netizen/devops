@@ -48,6 +48,14 @@ import { Server } from "socket.io";
 const app = express();
 const httpServer = createServer(app);
 export const API_BASE_URL = (process.env.API_BASE_URL || "https://lightgray-falcon-903686.hostingersite.com").replace(/\/$/, "") + "/api";
+
+app.use(cors({
+  origin: "*", // Allow all origins during stabilization
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+app.use(express.json());
+
 const io = new Server(httpServer, {
   cors: {
     origin: (origin, callback) => {
@@ -179,24 +187,36 @@ mongoose
     // Initialize ZKTeco Realtime Service with Socket.IO
     initRealtimeService(io);
 
-    const defaultAdmin = await Employee.findOne({ username: "haris" });
-    if (!defaultAdmin) {
-      const adminEmployee = new Employee({
-        fullName: "Haris",
-        username: "haris",
-        password: "haris",
-        designation: "Admin",
-        role: "admin",
-      });
-      await adminEmployee.save();
-      console.log("✅ Admin created");
-    } else {
-      if (defaultAdmin.role !== "admin") {
-        defaultAdmin.role = "admin";
-        await defaultAdmin.save();
-        console.log("✅ Admin role updated to admin");
+    console.log("🛠 Checking for default admin 'haris'...");
+    try {
+      const defaultAdmin = await Employee.findOne({ username: "haris" });
+      if (!defaultAdmin) {
+        console.log("🆕 Admin 'haris' not found. Creating now...");
+        const adminEmployee = new Employee({
+          fullName: "Haris",
+          username: "haris",
+          password: "haris",
+          designation: "Admin",
+          role: "admin",
+          isActive: true,
+          permissions: [
+            "view_dashboard", "view_tasks", "view_task_pool", "view_projects",
+            "view_attendance", "view_reports", "view_leave", "view_settings",
+            "manage_employees", "manage_projects", "manage_departments"
+          ]
+        });
+        await adminEmployee.save();
+        console.log("✅ Default admin 'haris' created successfully.");
+      } else {
+        console.log("✅ Admin 'haris' already exists in the database.");
+        if (defaultAdmin.role !== "admin") {
+          defaultAdmin.role = "admin";
+          await defaultAdmin.save();
+          console.log("✅ Admin role verified.");
+        }
       }
-      console.log("✅ Admin already exists");
+    } catch (initErr) {
+      console.error("❌ Error during admin initialization:", initErr.message);
     }
     // Initialize Monthly Reporting Cron
     initReportingCron();
@@ -227,8 +247,13 @@ app.use("/api/requests", requestRoutes);
 app.use("/api/kanban", kanbanRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/company-overview", companyOverviewRoutes);
-app.use(kpiRoutes);
+app.use("/api", kpiRoutes);
 app.use("/api/permissions", permissionRoutes);
+
+// Simple debug route to confirm the API is working
+app.get("/api/test-connection", (req, res) => {
+  res.json({ message: "API is active and reachable", timestamp: new Date() });
+});
 
 // Health Check & Diagnostics
 app.get("/api/health", (req, res) => {
@@ -343,7 +368,7 @@ app.use(express.static(path.join(__dirname, "../dist")));
 
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
-app.get(/(.*)/, (req, res) => {
+app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "../dist/index.html"));
 });
 

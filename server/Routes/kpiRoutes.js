@@ -4,7 +4,7 @@ import { getKPIOverview, updateEmployeeKPI } from "../Controller/kpiController.j
 const router = express.Router();
 
 // KPI Hub Endpoints
-router.get("/api/kpi/overview", getKPIOverview);
-router.patch("/api/kpi/employee/:employeeId", updateEmployeeKPI);
+router.get("/kpi/overview", getKPIOverview);
+router.patch("/kpi/employee/:employeeId", updateEmployeeKPI);
 
 export default router;
