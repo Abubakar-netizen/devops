@@ -194,7 +194,7 @@ export const approveIdleRequest = async (req, res) => {
   try {
     const Idle = (await import("../Model/idle.js")).default;
     const Attendance = (await import("../Model/attendance.js")).default;
-    const { getTodayStart } = await import("../Utils/dateUtils.js");
+    const { getTodayStart } = await import("../utils/dateUtils.js");
 
     const { idleId } = req.params;
     const { approved, reviewNote, adminId } = req.body;

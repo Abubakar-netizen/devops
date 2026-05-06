@@ -2244,7 +2244,7 @@ export const checkSubscriptionProgressions = async (app) => {
   try {
     const io = app.get("io");
     const now = new Date();
-    const { sendPushToEmployee } = await import("../utils/pushNotification.js");
+    const { sendPushToEmployee } = await import("../Services/pushService.js");
     
     // Find all tasks that are part of a subscription, currently active, and overdue
     const overdueSubscriptionTasks = await Task.find({

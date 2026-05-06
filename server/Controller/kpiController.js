@@ -3,7 +3,7 @@ import Task from "../Model/task.js";
 import Project from "../Model/project.js";
 import Department from "../Model/department.js";
 import Attendance from "../Model/attendance.js";
-import { getTodayStart } from "../Utils/dateUtils.js";
+import { getTodayStart } from "../utils/dateUtils.js";
 
 export const getKPIOverview = async (req, res) => {
     try {

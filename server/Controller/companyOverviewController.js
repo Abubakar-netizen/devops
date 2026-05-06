@@ -5,7 +5,7 @@ import Client from "../Model/client.js";
 import Department from "../Model/department.js";
 import Attendance from "../Model/attendance.js";
 import Leave from "../Model/leave.js";
-import { getTodayStart, getLastDaysStart } from "../Utils/dateUtils.js";
+import { getTodayStart, getLastDaysStart } from "../utils/dateUtils.js";
 import mongoose from "mongoose";
 import { calculateLiveAttendanceStats } from "./attendanceController.js";
 import Idle from "../Model/idle.js";

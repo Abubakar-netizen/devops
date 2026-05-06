@@ -47,6 +47,7 @@ import { Server } from "socket.io";
 
 const app = express();
 const httpServer = createServer(app);
+export const API_BASE_URL = (process.env.API_BASE_URL || "https://lightgray-falcon-903686.hostingersite.com").replace(/\/$/, "") + "/api";
 const io = new Server(httpServer, {
   cors: {
     origin: (origin, callback) => {
@@ -159,7 +160,9 @@ app.get("/download/app", (req, res) => {
   });
 });
 
-app.use(express.static(path.join(__dirname, "../dist")));
+// Static files moved after routes to avoid 404s on API calls
+// app.use(express.static(path.join(__dirname, "../dist")));
+
 
 
 // Database Connection & Admin Initialization
@@ -203,17 +206,17 @@ mongoose
   .catch((err) => console.error("❌ MongoDB connection error:", err));
 
 // Routes
-app.use(employeeRoutes);
-app.use(attendanceRoutes);
-app.use(taskRoutes);
+app.use("/api", employeeRoutes);
+app.use("/api", attendanceRoutes);
+app.use("/api", taskRoutes);
 
 app.use('/api/meetings', meetingRoutes);
-app.use(leaveRoutes);
-app.use(settingsRoutes);
-app.use(workHourRoutes);
-app.use(projectRoutes);
-app.use(adminRoutes);
-app.use(clientRoutes);
+app.use("/api", leaveRoutes);
+app.use("/api", settingsRoutes);
+app.use("/api", workHourRoutes);
+app.use("/api", projectRoutes);
+app.use("/api", adminRoutes);
+app.use("/api", clientRoutes);
 app.use("/api/departments", departmentRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/kanban", kanbanRoutes);
@@ -307,6 +310,9 @@ cron.schedule("* * * * *", async () => {
     console.error("[Cron] Error in Namaz trigger:", err);
   }
 });
+
+// Serve static files from the React app
+app.use(express.static(path.join(__dirname, "../dist")));
 
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.

@@ -8,7 +8,7 @@ import Holiday from "../Model/holiday.js";
 import Idle from "../Model/idle.js";
 import Client from "../Model/client.js";
 import Project from "../Model/project.js";
-import { getTodayStart } from "../Utils/dateUtils.js";
+import { getTodayStart } from "../utils/dateUtils.js";
 import AssignmentRequest from "../Model/AssignmentRequest.js";
 import { stopActiveTask } from "./taskController.js";
 import KanbanItem from "../Model/KanbanItem.js";
@@ -2674,7 +2674,7 @@ export const pollMachineAttendance = async (app) => {
   }
 };
 
-import { getAttendanceLogs } from "../Utils/zkTecoManager.js";
+import { getAttendanceLogs } from "../utils/zkTecoManager.js";
 
 export const syncMachineAttendance = async (req, res) => {
   try {

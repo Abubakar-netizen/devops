@@ -1,6 +1,6 @@
 import Settings from "../Model/settings.js";
 import Holiday from "../Model/holiday.js";
-import { getTodayStart } from "../Utils/dateUtils.js";
+import { getTodayStart } from "../utils/dateUtils.js";
 
 export const getSettings = async (req, res) => {
   try {

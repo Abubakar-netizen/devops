@@ -1,6 +1,6 @@
 import WorkHourRequirement from "../Model/workHourRequirement.js";
 import Employee from "../Model/employee.js";
-import { getTodayStart } from "../Utils/dateUtils.js";
+import { getTodayStart } from "../utils/dateUtils.js";
 
 // Set new required hours for an employee
 // This effectively creates a new requirement version starting from today

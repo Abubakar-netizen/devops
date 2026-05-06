@@ -1,7 +1,7 @@
 import Employee from "../Model/employee.js";
 import Task from "../Model/task.js";
 import WorkHourRequirement from "../Model/workHourRequirement.js";
-import { getTodayStart } from "../Utils/dateUtils.js";
+import { getTodayStart } from "../utils/dateUtils.js";
 
 export const login = async (req, res) => {
   const { username, password } = req.body;
