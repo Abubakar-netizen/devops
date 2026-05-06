@@ -197,7 +197,7 @@ const ScheduleModal = ({ onClose, onCreated, organizerId, isDarkMode }) => {
     if (!form.title || !form.scheduledAt) return;
     setLoading(true);
     try {
-      await axios.post(`${API_BASE_URL}/api/meetings`, {
+      await axios.post(`${API_BASE_URL}/meetings`, {
         ...form,
         organizerId,
         adminId: organizerId,
@@ -338,7 +338,7 @@ const NotesModal = ({ meeting, onClose, onSaved, isDarkMode, adminId }) => {
   const handleSave = async () => {
     setLoading(true);
     try {
-      await axios.patch(`${API_BASE_URL}/api/meetings/${meeting._id}/notes`, { notes, adminId });
+      await axios.patch(`${API_BASE_URL}/meetings/${meeting._id}/notes`, { notes, adminId });
       onSaved();
       onClose();
     } catch (err) {
@@ -407,8 +407,8 @@ export default function Meetings() {
     try {
       setLoading(true);
       const endpoint = canAccess
-        ? `${API_BASE_URL}/api/meetings?adminId=${user._id}`
-        : `${API_BASE_URL}/api/meetings/mine/${user._id}`;
+        ? `${API_BASE_URL}/meetings?adminId=${user._id}`
+        : `${API_BASE_URL}/meetings/mine/${user._id}`;
       const res = await axios.get(endpoint);
       setMeetings(res.data.meetings || []);
     } catch (err) {
@@ -431,7 +431,7 @@ export default function Meetings() {
   const handleCancel = async (id) => {
     if (confirm("Are you sure you want to cancel this meeting?")) {
       try {
-        await axios.patch(`${API_BASE_URL}/api/meetings/${id}/cancel`, { adminId: user._id });
+        await axios.patch(`${API_BASE_URL}/meetings/${id}/cancel`, { adminId: user._id });
         showToast("Meeting cancelled", "success");
         fetchMeetings();
       } catch { showToast("Failed to cancel meeting", "error"); }
@@ -441,7 +441,7 @@ export default function Meetings() {
   const handleDelete = async (id) => {
     if (confirm("Are you sure you want to permanently delete this meeting?")) {
       try {
-        await axios.delete(`${API_BASE_URL}/api/meetings/${id}?adminId=${user._id}`);
+        await axios.delete(`${API_BASE_URL}/meetings/${id}?adminId=${user._id}`);
         showToast("Meeting deleted", "success");
         fetchMeetings();
       } catch { showToast("Failed to delete meeting", "error"); }
