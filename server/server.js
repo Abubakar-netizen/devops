@@ -164,7 +164,20 @@ const staticOptions = {
 };
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: '1d' }));
-app.use("/api/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: '1d' }));
+
+// Manual image serving to bypass potential 422 errors
+app.get("/api/uploads/:filename", (req, res) => {
+  const filePath = path.join(__dirname, "uploads", req.params.filename);
+  res.sendFile(filePath, (err) => {
+    if (err) {
+      if (err.status === 404) {
+        res.status(404).send("File not found");
+      } else {
+        res.status(err.status || 500).send(err.message);
+      }
+    }
+  });
+});
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
 
 // APK Download Route
