@@ -197,12 +197,12 @@ const ScheduleModal = ({ onClose, onCreated, organizerId, isDarkMode }) => {
     if (!form.title || !form.scheduledAt) return;
     setLoading(true);
     try {
-      await axios.post(`${API_BASE_URL}/meetings`, {
+      const res = await axios.post(`${API_BASE_URL}/meetings`, {
         ...form,
         organizerId,
         adminId: organizerId,
       });
-      onCreated();
+      onCreated(res.data.message);
       onClose();
     } catch (err) {
       console.error(err);
@@ -568,7 +568,7 @@ export default function Meetings() {
           organizerId={user._id}
           adminId={user._id}
           onClose={() => setShowSchedule(false)}
-          onCreated={() => { fetchMeetings(); showToast("Meeting scheduled!", "success"); }}
+          onCreated={(msg) => { fetchMeetings(); showToast(msg || "Meeting scheduled!", "success"); }}
         />
       )}
       {notesTarget && (

@@ -72,7 +72,10 @@ export const createMeeting = async (req, res) => {
       organizer: populated.organizer?.fullName || "Admin",
     });
 
-    res.status(201).json({ message: "Meeting created successfully.", meeting: populated });
+    res.status(201).json({ 
+      message: "Meeting created successfully. [VERIFIED-HOSTINGER-BACKEND]", 
+      meeting: populated 
+    });
   } catch (err) {
     console.error("[Meeting] Create error:", err);
     res.status(500).json({ message: "Failed to create meeting.", error: err.message });
