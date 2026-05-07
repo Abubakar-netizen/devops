@@ -286,10 +286,23 @@ app.get("/api/debug-meetings", async (req, res) => {
     const tasks = await Task.find();
     const employees = await Employee.find({}, "fullName role email");
     const collections = await mongoose.connection.db.listCollections().toArray();
+    
+    const fs = (await import("fs")).default;
+    const path = (await import("path")).default;
+    const uploadPath = path.join(process.cwd(), "server", "uploads");
+    const uploadExists = fs.existsSync(uploadPath);
+    const uploadFiles = uploadExists ? fs.readdirSync(uploadPath) : [];
+
     res.json({ 
       count: meetings.length, 
       taskCount: tasks.length,
       employees,
+      uploadDir: {
+        path: uploadPath,
+        exists: uploadExists,
+        count: uploadFiles.length,
+        files: uploadFiles.slice(0, 10)
+      },
       database: mongoose.connection.name,
       host: mongoose.connection.host,
       collections: collections.map(c => c.name),
