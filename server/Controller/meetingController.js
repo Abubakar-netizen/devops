@@ -9,9 +9,11 @@ const checkMeetingPermission = async (userId) => {
     const employee = await Employee.findById(userId);
     if (!employee) return false;
     
-    // Super Admin role or explicit manage_meetings permission
+    // Admin role, Super Admin, or Admin designation
     return (
       employee.role === "admin" || 
+      employee.role === "superadmin" ||
+      (employee.designation || "").toLowerCase().includes("admin") ||
       (employee.permissions || []).includes("manage_meetings")
     );
   } catch (err) {

@@ -401,7 +401,10 @@ export default function Meetings() {
     (user?.permissions || []).includes("view_admin_dashboard");
 
   const canAccess =
-    user?.role === "admin" || (user?.permissions || []).includes("manage_meetings");
+    user?.role === "admin" || 
+    user?.role === "superadmin" ||
+    (user?.designation || "").toLowerCase().includes("admin") ||
+    (user?.permissions || []).includes("manage_meetings");
 
   const fetchMeetings = useCallback(async () => {
     try {
