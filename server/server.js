@@ -280,6 +280,11 @@ app.get("/api/debug-meetings", async (req, res) => {
       collections: collections.map(c => c.name),
       meetings 
     });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get("/api/create-test-meeting", async (req, res) => {
   try {
     const Meeting = (await import("./Model/meeting.js")).default;
