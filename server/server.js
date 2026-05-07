@@ -186,7 +186,7 @@ app.get("/download/app", (req, res) => {
 // Database Connection & Admin Initialization
 console.log("📡 Attempting to connect to MongoDB...");
 mongoose
-  .connect(process.env.DATABASE_URL, {
+  .connect(process.env.DATABASE_URL || process.env.MONGODB_URL, {
     dbName: "productiveTimer", // Explicitly force the correct database
     serverSelectionTimeoutMS: 5000, 
     socketTimeoutMS: 45000,
@@ -269,7 +269,14 @@ app.get("/api/debug-meetings", async (req, res) => {
   try {
     const Meeting = (await import("./Model/meeting.js")).default;
     const meetings = await Meeting.find();
-    res.json({ count: meetings.length, meetings });
+    const collections = await mongoose.connection.db.listCollections().toArray();
+    res.json({ 
+      count: meetings.length, 
+      database: mongoose.connection.name,
+      host: mongoose.connection.host,
+      collections: collections.map(c => c.name),
+      meetings 
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
