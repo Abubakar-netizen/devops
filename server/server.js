@@ -268,10 +268,13 @@ app.get("/api/test-connection", (req, res) => {
 app.get("/api/debug-meetings", async (req, res) => {
   try {
     const Meeting = (await import("./Model/meeting.js")).default;
+    const Task = (await import("./Model/task.js")).default;
     const meetings = await Meeting.find();
+    const tasks = await Task.find();
     const collections = await mongoose.connection.db.listCollections().toArray();
     res.json({ 
       count: meetings.length, 
+      taskCount: tasks.length,
       database: mongoose.connection.name,
       host: mongoose.connection.host,
       collections: collections.map(c => c.name),
