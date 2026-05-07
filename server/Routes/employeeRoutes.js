@@ -7,6 +7,7 @@ import {
   getEmployeeById,
   deleteEmployee,
   uploadProfilePicture,
+  uploadTimeTablePicture,
   getEmployeeNotifications,
 } from "../Controller/employeeController.js";
 
@@ -53,6 +54,11 @@ router.post(
   "/employees/:employeeId/profile-picture",
   upload.single("image"),
   uploadProfilePicture
+);
+router.post(
+  "/employees/:employeeId/timetable-picture",
+  upload.single("image"),
+  uploadTimeTablePicture
 );
 
 router.get("/notifications/employee/:employeeId", getEmployeeNotifications);

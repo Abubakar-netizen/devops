@@ -49,6 +49,10 @@ const employeeSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    timeTablePicture: {
+      type: String,
+      default: "",
+    },
     machineId: {
       type: Number,
       unique: true,

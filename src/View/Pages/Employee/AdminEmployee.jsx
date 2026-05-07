@@ -83,6 +83,7 @@ const AdminEmployee = () => {
     managerNotes: "",
     overallScore: 0,
   });
+  const [timeTableFile, setTimeTableFile] = useState(null);
 
 
   const fetchEmployees = async () => {
@@ -171,6 +172,7 @@ const AdminEmployee = () => {
       managerNotes: "",
       overallScore: 0,
     });
+    setTimeTableFile(null);
     setError("");
     setSuccess("");
     setShowModal(true);
@@ -207,7 +209,9 @@ const AdminEmployee = () => {
       riskLevel: emp.riskLevel || "Low",
       managerNotes: emp.managerNotes || "",
       overallScore: emp.overallScore || 0,
+      timeTablePicture: emp.timeTablePicture || "",
     });
+    setTimeTableFile(null);
     setEditingId(emp._id);
     setIsEditMode(true);
     setError("");
@@ -262,12 +266,26 @@ const AdminEmployee = () => {
         );
 
         if (response.status === 201) {
+          const newEmpId = response.data.employeeId || response.data.employee?._id;
+          if (timeTableFile && newEmpId) {
+            const fileData = new FormData();
+            fileData.append("image", timeTableFile);
+            await axios.post(`${API_BASE_URL}/employees/${newEmpId}/timetable-picture`, fileData);
+          }
           showToast("Employee added successfully!", "success");
           fetchEmployees();
           setTimeout(() => {
             setShowModal(false);
           }, 1500);
         }
+      }
+
+      // If editing and has file, upload it too
+      if (isEditMode && timeTableFile && editingId) {
+        const fileData = new FormData();
+        fileData.append("image", timeTableFile);
+        await axios.post(`${API_BASE_URL}/employees/${editingId}/timetable-picture`, fileData);
+        fetchEmployees();
       }
     } catch (err) {
       console.error("Submit Error:", err);
@@ -361,6 +379,7 @@ const AdminEmployee = () => {
                 <th className="px-1 py-4 text-center">Department</th>
                 <th className="px-1 py-4 text-center">Designation</th>
                 <th className="px-1 py-4 text-center">Acc. Status</th>
+                <th className="px-1 py-4 text-center">Time Table</th>
                 <th className="px-1 py-4 text-center">Status</th>
                 <th className="px-1 py-4 text-center">KPI Score</th>
                 <th className="px-1 py-4 text-center">Actions</th>
@@ -417,6 +436,24 @@ const AdminEmployee = () => {
                     <span className={`px-2 py-1 rounded text-[8px] font-bold ${emp.isActive !== false ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-rose-100 text-rose-700 border border-rose-200"}`}>
                       {emp.isActive !== false ? "ACTIVE" : "INACTIVE"}
                     </span>
+                  </td>
+                  <td className="px-1 py-4 text-center">
+                    {emp.timeTablePicture ? (
+                      <a
+                        href={`${API_BASE_URL}${emp.timeTablePicture}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block w-8 h-8 rounded border border-slate-200 overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                      >
+                        <img
+                          src={`${API_BASE_URL}${emp.timeTablePicture}`}
+                          alt="Time Table"
+                          className="w-full h-full object-cover"
+                        />
+                      </a>
+                    ) : (
+                      <span className="text-[9px] text-gray-400 italic">No Table</span>
+                    )}
                   </td>
 
                   <td className="px-1 py-4 text-center text-gray-500 font-medium">
@@ -820,6 +857,29 @@ const AdminEmployee = () => {
                       className={`w-full px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                       required
                     />
+                  </div>
+
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3 ml-2">
+                      Time Table Picture
+                    </label>
+                    <div className="flex items-center gap-4">
+                      <input
+                        type="file"
+                        onChange={(e) => setTimeTableFile(e.target.files[0])}
+                        className={`flex-1 px-6 py-4 rounded-[20px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                      />
+                      {isEditMode && formData.timeTablePicture && (
+                        <a
+                          href={`${API_BASE_URL}${formData.timeTablePicture}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] text-blue-500 font-bold hover:underline"
+                        >
+                          View Current
+                        </a>
+                      )}
+                    </div>
                   </div>
 
                   <div className="col-span-1 sm:col-span-2">

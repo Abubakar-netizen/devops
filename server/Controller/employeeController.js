@@ -292,6 +292,34 @@ export const uploadProfilePicture = async (req, res) => {
   }
 };
 
+export const uploadTimeTablePicture = async (req, res) => {
+  try {
+    const { employeeId } = req.params;
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    const imagePath = `/uploads/${req.file.filename}`;
+    const employee = await Employee.findByIdAndUpdate(
+      employeeId,
+      { timeTablePicture: imagePath },
+      { new: true }
+    );
+
+    if (!employee) {
+      return res.status(404).json({ message: "Employee not found" });
+    }
+
+    res.status(200).json({
+      message: "Time table picture updated",
+      timeTablePicture: imagePath,
+    });
+  } catch (error) {
+    console.error("Time table picture upload error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 export const getEmployeeNotifications = async (req, res) => {
   try {
     const { employeeId } = req.params;
