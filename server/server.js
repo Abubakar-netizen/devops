@@ -303,6 +303,11 @@ app.get("/api/debug-meetings", async (req, res) => {
         count: uploadFiles.length,
         files: uploadFiles.slice(0, 10)
       },
+      distDir: {
+        path: path.join(process.cwd(), "dist"),
+        exists: fs.existsSync(path.join(process.cwd(), "dist")),
+        files: fs.existsSync(path.join(process.cwd(), "dist")) ? fs.readdirSync(path.join(process.cwd(), "dist")) : []
+      },
       database: mongoose.connection.name,
       host: mongoose.connection.host,
       collections: collections.map(c => c.name),
@@ -501,6 +506,10 @@ cron.schedule("* * * * *", async () => {
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
 app.use((req, res) => {
+  // If the request looks like a file (has an extension) or is an API call, return 404
+  if (req.path.includes(".") || req.path.startsWith("/api")) {
+    return res.status(404).send("Not found");
+  }
   res.sendFile(path.join(__dirname, "../dist/index.html"));
 });
 
