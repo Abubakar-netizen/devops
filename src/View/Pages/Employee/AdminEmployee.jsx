@@ -597,6 +597,21 @@ const AdminEmployee = () => {
                       {emp.isActive !== false ? "ACCOUNT ACTIVE" : "ACCOUNT INACTIVE"}
                     </span>
                   </p>
+                  <p className="mt-2">
+                    {emp.timeTablePicture ? (
+                      <a
+                        href={`${API_BASE_URL}${emp.timeTablePicture}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-500 text-[9px] font-black uppercase tracking-widest hover:bg-blue-500/20 transition-all"
+                      >
+                        <span>View Time Table</span>
+                        <span>↗</span>
+                      </a>
+                    ) : (
+                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest opacity-40">No Timetable</span>
+                    )}
+                  </p>
                 </div>
                 <div>
                   <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1 text-right">Status & KPI</p>
