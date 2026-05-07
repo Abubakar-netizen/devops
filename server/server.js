@@ -280,6 +280,27 @@ app.get("/api/debug-meetings", async (req, res) => {
       collections: collections.map(c => c.name),
       meetings 
     });
+app.get("/api/create-test-meeting", async (req, res) => {
+  try {
+    const Meeting = (await import("./Model/meeting.js")).default;
+    const Employee = (await import("./Model/employee.js")).default;
+    
+    const admin = await Employee.findOne({ role: "admin" });
+    if (!admin) return res.status(404).json({ error: "No admin found to organize meeting" });
+
+    const meeting = new Meeting({
+      title: "MANUAL TEST MEETING",
+      description: "This was created manually via API to test display.",
+      scheduledAt: new Date(Date.now() + 3600000), // 1 hour from now
+      duration: 30,
+      organizer: admin._id,
+      attendees: [],
+      roomId: "test-" + Math.random().toString(36).substring(7),
+      status: "upcoming"
+    });
+
+    await meeting.save();
+    res.json({ message: "Test meeting created!", meeting });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
