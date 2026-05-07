@@ -410,7 +410,9 @@ export default function Meetings() {
         ? `${API_BASE_URL}/meetings?adminId=${user._id}`
         : `${API_BASE_URL}/meetings/mine/${user._id}`;
       const res = await axios.get(endpoint);
-      setMeetings(res.data.meetings || []);
+      // Robust handling for both array and object responses
+      const data = Array.isArray(res.data) ? res.data : (res.data.meetings || []);
+      setMeetings(data);
     } catch (err) {
       showToast("Failed to load meetings", "error");
     } finally {

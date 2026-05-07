@@ -108,7 +108,7 @@ export const getAllMeetings = async (req, res) => {
       return m;
     });
 
-    res.status(200).json({ meetings: updated });
+    res.status(200).json(updated);
   } catch (err) {
     console.error("[Meeting] GetAll error:", err);
     res.status(500).json({ message: "Failed to fetch meetings.", error: err.message });
@@ -136,7 +136,7 @@ export const getMyMeetings = async (req, res) => {
       return m;
     });
 
-    res.status(200).json({ meetings: updated });
+    res.status(200).json(updated);
   } catch (err) {
     console.error("[Meeting] GetMine error:", err);
     res.status(500).json({ message: "Failed to fetch your meetings.", error: err.message });

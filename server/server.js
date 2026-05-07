@@ -271,10 +271,12 @@ app.get("/api/debug-meetings", async (req, res) => {
     const Task = (await import("./Model/task.js")).default;
     const meetings = await Meeting.find();
     const tasks = await Task.find();
+    const employees = await Employee.find({}, "fullName role email");
     const collections = await mongoose.connection.db.listCollections().toArray();
     res.json({ 
       count: meetings.length, 
       taskCount: tasks.length,
+      employees,
       database: mongoose.connection.name,
       host: mongoose.connection.host,
       collections: collections.map(c => c.name),
