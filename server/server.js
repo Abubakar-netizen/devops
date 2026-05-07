@@ -313,6 +313,24 @@ app.get("/api/debug-meetings", async (req, res) => {
   }
 });
 
+app.get("/api/admin/fix-roles", async (req, res) => {
+  try {
+    const Employee = (await import("./Model/employee.js")).default;
+    const result = await Employee.updateMany(
+      { designation: { $regex: /admin/i }, role: { $exists: false } },
+      { $set: { role: "admin" } }
+    );
+    // Also ensure existing 'admin' role accounts have it set even if role exists but is wrong
+    const result2 = await Employee.updateMany(
+      { designation: { $regex: /admin/i } },
+      { $set: { role: "admin" } }
+    );
+    res.json({ message: "Roles fixed!", result, result2 });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get("/api/create-test-meeting", async (req, res) => {
   try {
     const Meeting = (await import("./Model/meeting.js")).default;
