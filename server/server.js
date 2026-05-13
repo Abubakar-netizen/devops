@@ -47,7 +47,7 @@ import { Server } from "socket.io";
 
 const app = express();
 const httpServer = createServer(app);
-export const API_BASE_URL = (process.env.API_BASE_URL || "https://lightgray-falcon-903686.hostingersite.com").replace(/\/$/, "") + "/api";
+export const API_BASE_URL = (process.env.API_BASE_URL || "https://lightgray-falcon-903686.hostingersite.com").replace(/\/$/, "");
 
 // Initialize Socket.IO with unified CORS
 const io = new Server(httpServer, {

@@ -1,3 +1,3 @@
 const storedUrl = localStorage.getItem("API_BASE_URL");
-const rawUrl = (storedUrl || "http://localhost:5000").replace(/\/$/, "");
-export const API_BASE_URL = rawUrl.endsWith("/api") ? rawUrl : rawUrl + "/api";
+export const API_BASE_URL = (storedUrl || window.location.origin).replace(/\/$/, "");
+// Note: Components add /api/ themselves, so we don't add it here to avoid double-prefixing.
