@@ -273,6 +273,81 @@ app.use("/api/company-overview", companyOverviewRoutes);
 app.use("/api", kpiRoutes);
 app.use("/api/permissions", permissionRoutes);
 
+// Sync Biometric Data from Admin Laptop
+app.post("/api/attendance/sync-machine", async (req, res) => {
+  try {
+    const { logs } = req.body; // Array of { userId, timestamp }
+    if (!logs || !Array.isArray(logs)) {
+      return res.status(400).json({ message: "Invalid logs format" });
+    }
+
+    const { getTodayStart } = await import("./utils/dateUtils.js");
+    const Attendance = (await import("./Model/attendance.js")).default;
+    const Employee = (await import("./Model/employee.js")).default;
+
+    let updatedCount = 0;
+    let createdCount = 0;
+
+    for (const log of logs) {
+      const logDate = new Date(log.timestamp);
+      const dayStart = new Date(logDate);
+      dayStart.setHours(0, 0, 0, 0);
+
+      // Find employee by their machine ID (deviceUserId)
+      const emp = await Employee.findOne({ deviceUserId: log.userId.toString() });
+      if (!emp) continue;
+
+      let attendance = await Attendance.findOne({
+        employee: emp._id,
+        date: dayStart
+      });
+
+      if (!attendance) {
+        // Create new record for the machine punch
+        attendance = new Attendance({
+          employee: emp._id,
+          date: dayStart,
+          firstCheckIn: logDate,
+          lastMachinePunch: logDate,
+          productiveDuration: 900, // Bonus
+          status: "working",
+          lastStatusChange: logDate,
+          requiredHours: emp.currentDailyRequiredHours || 8
+        });
+        await attendance.save();
+        createdCount++;
+      } else {
+        // Smart Consolidation: Take the EARLIEST punch
+        const currentFirst = new Date(attendance.firstCheckIn);
+        let changed = false;
+
+        if (logDate < currentFirst) {
+          attendance.firstCheckIn = logDate;
+          changed = true;
+        }
+
+        // Always update last machine punch for audit
+        attendance.lastMachinePunch = logDate;
+        
+        if (changed) {
+          // Recalculate workDuration if firstCheckIn changed
+          const now = attendance.lastCheckOut ? new Date(attendance.lastCheckOut) : new Date();
+          attendance.workDuration = Math.max(0, (now.getTime() - attendance.firstCheckIn.getTime()) / 1000);
+          await attendance.save();
+          updatedCount++;
+        } else {
+          await attendance.save();
+        }
+      }
+    }
+
+    res.json({ message: "Sync complete", updatedCount, createdCount });
+  } catch (err) {
+    console.error("Sync error:", err);
+    res.status(500).json({ message: "Sync failed", error: err.message });
+  }
+});
+
 // Simple debug route to confirm the API is working
 app.get("/api/test-connection", (req, res) => {
   res.json({ message: "API is active and reachable", timestamp: new Date() });

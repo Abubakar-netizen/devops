@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("electron", {
     close: () => ipcRenderer.send("window-close"),
   },
   saveFile: (fileName, base64Data) => ipcRenderer.invoke("save-file", { fileName, base64Data }),
+  syncBiometric: (ip, port) => ipcRenderer.invoke("sync-biometric", { ip, port }),
   onAppQuitting: (callback) => {
     ipcRenderer.on("app-quitting", callback);
   },

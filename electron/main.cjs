@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, powerMonitor, Notification, Tray, Menu, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const ZKLib = require("node-zklib");
  
 // Bypass HTTP restriction for camera/mic access in the PC App
 // Bypass HTTP restriction for camera/mic access (Not needed for HTTPS)
@@ -223,6 +224,27 @@ if (!gotTheLock) {
         body,
         icon: path.join(__dirname, "icon.png"),
       }).show();
+    });
+
+    // --- Biometric Machine Sync Handler ---
+    ipcMain.handle("sync-biometric", async (event, { ip, port }) => {
+      console.log(`[ZK Sync] Attempting to sync from ${ip}:${port}...`);
+      const zk = new ZKLib(ip, port || 4370, 10000, 4000);
+      
+      try {
+        await zk.createSocket();
+        console.log("[ZK Sync] Socket created.");
+        
+        const logs = await zk.getAttendance();
+        console.log(`[ZK Sync] Fetched ${logs?.data?.length || 0} logs.`);
+        
+        await zk.disconnect();
+        return { success: true, logs: logs.data };
+      } catch (err) {
+        console.error("[ZK Sync] Error:", err.message);
+        try { await zk.disconnect(); } catch(e) {}
+        return { success: false, error: err.message };
+      }
     });
   });
 

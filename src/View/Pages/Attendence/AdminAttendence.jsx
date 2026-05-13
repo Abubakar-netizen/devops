@@ -578,6 +578,43 @@ const AdminAttendance = () => {
     setCurrentMonth(newDate);
   };
 
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const handleSyncMachine = async () => {
+    if (!window.electron || !window.electron.syncBiometric) {
+      showToast("Sync only works when using the PC Application", "error");
+      return;
+    }
+
+    setIsSyncing(true);
+    try {
+      const ip = settings?.machineIp || "192.168.1.198";
+      const port = settings?.machinePort || 4370;
+      
+      showToast(`Connecting to machine at ${ip}...`, "info");
+      
+      const result = await window.electron.syncBiometric(ip, port);
+      
+      if (result.success) {
+        showToast(`Fetched ${result.logs.length} logs. Uploading to server...`, "info");
+        
+        const uploadRes = await axios.post(`${API_BASE_URL}/attendance/sync-machine`, {
+          logs: result.logs
+        });
+        
+        showToast(`Sync Complete! ${uploadRes.data.updatedCount} records updated.`, "success");
+        fetchAttendance();
+      } else {
+        showToast(`Machine Connection Failed: ${result.error}`, "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Biometric sync failed", "error");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const renderCalendar = () => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
@@ -824,29 +861,15 @@ const AdminAttendance = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
+          {/* Sync Controls */}
+          <div className="flex-1 md:flex-none flex items-center gap-2">
           <button
-            onClick={async () => {
-              const isConfirmed = await confirm(
-                "Sync data from ZKTeco Machine (192.168.1.198)? This might take a moment.",
-                "ZKTeco Machine Sync"
-              );
-              if (!isConfirmed) return;
-
-              try {
-                showToast("Starting Sync...", "info");
-                const res = await axios.post(`${API_BASE_URL}/attendance/sync`);
-                const msg = `Sync Complete!\n\nProcessed: ${res.data.logsProcessed} logs\nNew Records: ${res.data.newRecords}`;
-                showToast(msg, "success");
-                fetchAttendance();
-              } catch (err) {
-                console.error("Sync failed:", err);
-                const errorMsg = err.response?.data?.error || err.response?.data?.message || err.message || "Unknown error";
-                showToast(`Sync failed: ${errorMsg}`, "error");
-              }
-            }}
-            className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white font-black uppercase text-[8.5px] tracking-[0.2em] rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-500/20 active:scale-95 transition-all cursor-pointer border-none"
+            onClick={handleSyncMachine}
+            disabled={isSyncing}
+            className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 font-black uppercase text-[8.5px] tracking-[0.2em] rounded-xl transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? 'opacity-50 cursor-not-allowed' : ''} ${isDarkMode ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'}`}
           >
-            🔄 Sync Machine
+            <FaClock className={isSyncing ? 'animate-spin' : ''} />
+            {isSyncing ? 'Syncing...' : 'Sync Biometric'}
           </button>
           <button
             onClick={() => { setManualData(null); setManualModalOpen(true); }}
@@ -856,8 +879,7 @@ const AdminAttendance = () => {
           </button>
           <button
             onClick={() => setConfigModalOpen(true)}
-            className={`flex-none px-2.5 py-2 border font-bold rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
-              }`}
+            className={`flex-none px-2.5 py-2 border font-bold rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
           >
             ⚙️
           </button>
