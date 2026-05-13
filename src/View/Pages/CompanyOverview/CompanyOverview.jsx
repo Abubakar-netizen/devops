@@ -207,7 +207,7 @@ const CompanyOverview = () => {
     try {
       const [overviewRes, adminStatsRes] = await Promise.all([
         axios.get(`${API_BASE_URL}/api/company-overview`),
-        axios.get(`${API_BASE_URL}/admin/stats`),
+        axios.get(`${API_BASE_URL}/api/admin/stats`),
       ]);
       if (overviewRes.data.success) setData(overviewRes.data.data);
       if (adminStatsRes.data) setLiveStats(adminStatsRes.data);

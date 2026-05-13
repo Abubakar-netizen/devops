@@ -178,6 +178,26 @@ app.get("/api/uploads/:filename", (req, res) => {
     }
   });
 });
+// API Routes - Registered BEFORE static files to ensure they are handled first
+app.use("/api", employeeRoutes);
+app.use("/api", attendanceRoutes);
+app.use("/api", taskRoutes);
+app.use("/api", meetingRoutes);
+app.use("/api", leaveRoutes);
+app.use("/api", settingsRoutes);
+app.use("/api", workHourRoutes);
+app.use("/api", projectRoutes);
+app.use("/api", adminRoutes);
+app.use("/api", clientRoutes);
+app.use("/api/departments", departmentRoutes);
+app.use("/api/requests", requestRoutes);
+app.use("/api/kanban", kanbanRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/company-overview", companyOverviewRoutes);
+app.use("/api/kpi", kpiRoutes); // Unified to /api/kpi
+app.use("/api/permissions", permissionRoutes);
+
+// Static Asset Serving
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
 
 // APK Download Route
@@ -252,26 +272,6 @@ mongoose
       console.error("👉 ACTION REQUIRED: Ensure Hostinger's IP is whitelisted in MongoDB Atlas (or set to 0.0.0.0/0)");
     }
   });
-
-// Routes
-app.use("/api", employeeRoutes);
-app.use("/api", attendanceRoutes);
-app.use("/api", taskRoutes);
-
-app.use("/api", meetingRoutes);
-app.use("/api", leaveRoutes);
-app.use("/api", settingsRoutes);
-app.use("/api", workHourRoutes);
-app.use("/api", projectRoutes);
-app.use("/api", adminRoutes);
-app.use("/api", clientRoutes);
-app.use("/api/departments", departmentRoutes);
-app.use("/api/requests", requestRoutes);
-app.use("/api/kanban", kanbanRoutes);
-app.use("/api/notifications", notificationRoutes);
-app.use("/api/company-overview", companyOverviewRoutes);
-app.use("/api", kpiRoutes);
-app.use("/api/permissions", permissionRoutes);
 
 // Sync Biometric Data from Admin Laptop
 app.post("/api/attendance/sync-machine", async (req, res) => {
