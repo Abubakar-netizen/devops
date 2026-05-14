@@ -138,6 +138,8 @@ io.on("connection", (socket) => {
 });
 
 // Global request logger for debugging mobile connectivity
+// Verbose Request Logging (Disabled for production stability)
+/*
 app.use((req, res, next) => {
   const now = new Date().toISOString();
   console.log(
@@ -145,6 +147,7 @@ app.use((req, res, next) => {
   );
   next();
 });
+*/
 
 // Unified Middleware Stack
 app.use(

@@ -24,7 +24,8 @@ export const initRealtimeService = async (io) => {
       isConnected = true;
       // console.log(`[ZK Realtime] Socket created successfully.`);
     } catch (err) {
-      console.error(`[ZK Realtime] Connection failed: ${err.message}`);
+      const errorMsg = err?.message || err || "Unknown Network Error";
+      console.error(`[ZK Realtime] Connection failed: ${errorMsg}`);
       scheduleReconnect(io);
       return;
     }
