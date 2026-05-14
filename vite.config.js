@@ -12,6 +12,10 @@ export default defineConfig({
       '/socket.io': {
         target: 'ws://localhost:5000',
         ws: true
+      },
+      '/sync': {
+        target: 'http://localhost:5000',
+        ws: true
       }
     }
   },

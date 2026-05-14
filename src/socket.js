@@ -2,17 +2,20 @@ import { io } from "socket.io-client";
 import { API_BASE_URL } from "./config";
 
 // Ensure the socket connects to the root domain, even if API_BASE_URL has /api
-const socketUrl = API_BASE_URL.replace(/\/api$/, "");
+// Ensure the socket connects to the root domain correctly
+const socketUrl = window.location.origin;
 
-export const socket = io(window.location.origin, {
+export const socket = io(socketUrl, {
   path: "/sync",
-  transports: ["polling"], // Force polling only for Hostinger stability
+  transports: ["polling", "websocket"], // Allow both but engine.io will start with polling
   reconnection: true,
-  reconnectionAttempts: 10,
-  reconnectionDelay: 5000,
-  timeout: 45000,
+  reconnectionAttempts: 20, // Increased attempts
+  reconnectionDelay: 2000,
+  reconnectionDelayMax: 10000,
+  timeout: 60000,
   autoConnect: true,
   withCredentials: true,
+  forceNew: true, // Help ensure fresh connection on deploy
 });
 
 socket.on("connect", () => {

@@ -70,7 +70,7 @@ const io = new Server(httpServer, {
 app.set("io", io);
 
 io.on("connection", (socket) => {
-  // console.log(`[Socket] New connection: ${socket.id}`);
+  console.log(`[Socket] New connection attempt: ${socket.id} from ${socket.handshake.address}`);
 
   socket.on("join", (userId) => {
     if (userId) {
@@ -396,7 +396,13 @@ app.post("/api/attendance/sync-machine", async (req, res) => {
 
 // Simple debug route to confirm the API is working
 app.get("/api/test-connection", (req, res) => {
-  res.json({ message: "API is active and reachable", timestamp: new Date() });
+  const io = req.app.get("io");
+  res.json({ 
+    message: "API is active and reachable", 
+    timestamp: new Date(),
+    socketInitialized: !!io,
+    socketClients: io ? io.sockets.size : 0
+  });
 });
 
 app.get("/api/debug-meetings", async (req, res) => {
