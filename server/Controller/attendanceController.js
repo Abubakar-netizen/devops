@@ -623,9 +623,29 @@ export const startNamazTimer = async (req, res) => {
       }
     }
 
+    // Save active tasks to resume later
+    const activeRegularTasks = await Task.find({
+      $or: [
+        { activeSessionStart: { $ne: null }, employee: employeeId },
+        { activeSessionStart: { $ne: null }, employees: employeeId },
+        { "contributions.activeSessionStart": { $ne: null }, "contributions.employee": employeeId }
+      ]
+    });
+
+    const activeKanbanTasks = await KanbanItem.find({
+      $or: [
+        { activeSessionStart: { $ne: null }, assignedTo: employeeId },
+        { "contributions.activeSessionStart": { $ne: null }, "contributions.employee": employeeId }
+      ]
+    });
+
+    attendance.activeTasksBeforeNamaz = [...activeRegularTasks, ...activeKanbanTasks].map(t => t._id);
     attendance.status = "namaz";
     attendance.lastStatusChange = now;
     await attendance.save();
+
+    // Stop the tasks
+    await stopActiveTask(employeeId, "Namaz");
 
     // Emit socket event for real-time update
     const io = req.app.get("io");
@@ -706,7 +726,38 @@ export const stopNamazTimer = async (req, res) => {
       await idleRecord.save();
       res.json({ message: "Namaz timeout, task dropped, moved to idle", attendance, isIdle: true });
     } else {
-      // Regular resume
+      // Regular resume - restart any tasks that were running before Namaz
+      if (attendance.activeTasksBeforeNamaz && attendance.activeTasksBeforeNamaz.length > 0) {
+        for (const taskId of attendance.activeTasksBeforeNamaz) {
+          // Try regular Task first
+          let task = await Task.findById(taskId);
+          let Model = Task;
+          if (!task) {
+            task = await KanbanItem.findById(taskId);
+            Model = KanbanItem;
+          }
+
+          if (task && (task.status === "Pending" || task.status === "In Progress" || task.status === "Assigned to")) {
+            const updateFields = { 
+              status: task.isKanban ? "Assigned to" : "In Progress", 
+              activeSessionStart: now 
+            };
+
+            if (task.contributions) {
+              task.contributions.forEach(c => {
+                if (c.employee.toString() === employeeId.toString()) {
+                  c.activeSessionStart = now;
+                }
+              });
+              updateFields.contributions = task.contributions;
+            }
+
+            await Model.updateOne({ _id: task._id }, { $set: updateFields });
+          }
+        }
+        attendance.activeTasksBeforeNamaz = []; // Clear the list
+      }
+
       attendance.status = "working";
       attendance.lastStatusChange = now;
       await attendance.save();
@@ -721,9 +772,10 @@ export const stopNamazTimer = async (req, res) => {
           serverTime: now,
           statusChangedAt: now,
         });
+        io.emit("task_update", { employeeId }); // Notify frontend to refresh tasks
       }
 
-      res.json({ message: "Namaz ended, resumed work", attendance });
+      res.json({ message: "Namaz ended, resumed work and tasks", attendance });
     }
   } catch (error) {
     res.status(500).json({ message: "Server error" });

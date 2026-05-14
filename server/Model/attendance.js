@@ -43,6 +43,7 @@ const attendanceSchema = new mongoose.Schema(
       duration: { type: Number, default: 0 } // seconds spent on this task today
     }],
     lastMachinePunch: { type: Date }, // Stores the timestamp of the latest processed biometric event
+    activeTasksBeforeNamaz: [{ type: mongoose.Schema.Types.ObjectId, ref: "Task" }], // Temporary storage for auto-resuming tasks
   },
   { timestamps: true }
 );
