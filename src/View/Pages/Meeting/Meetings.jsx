@@ -73,7 +73,7 @@ const AvatarStack = ({ attendees = [] }) => (
 );
 
 // ────────── Meeting Card ──────────────────────────────────────────────────────
-const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, onSummary, isDarkMode }) => {
+const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, onSummary, onChat, isDarkMode }) => {
   const sc = STATUS_COLORS[meeting.status] || STATUS_COLORS.upcoming;
   const joinable = canJoin(meeting);
 
@@ -141,6 +141,15 @@ const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, on
               title="Delete Meeting"
             >
               <IoTrashOutline size={15} />
+            </button>
+          )}
+          {meeting.chatHistory && meeting.chatHistory.length > 0 && (
+            <button
+              onClick={() => onChat(meeting)}
+              className="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-50 transition-colors"
+              title="View Chat History"
+            >
+              <IoChatbubbleEllipsesOutline size={15} />
             </button>
           )}
           {meeting.aiSummary && (
@@ -416,6 +425,38 @@ const SummaryModal = ({ meeting, onClose, isDarkMode }) => (
   </div>
 );
 
+
+// ────────── Chat History Modal ──────────────────────────────────────────────
+const ChatHistoryModal = ({ meeting, onClose, isDarkMode }) => (
+  <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[300] flex items-center justify-center p-4">
+    <div className={`w-full max-w-md rounded-3xl shadow-2xl overflow-hidden ${isDarkMode ? "bg-slate-900" : "bg-white"}`}>
+      <div className="bg-gradient-to-r from-indigo-600 to-violet-600 p-5 flex items-center justify-between">
+        <div className="flex items-center gap-2 text-white">
+          <IoChatbubbleEllipsesOutline size={20} />
+          <h2 className="font-black text-sm uppercase tracking-wider">Chat History</h2>
+        </div>
+        <button onClick={onClose} className="text-white/70 hover:text-white cursor-pointer"><IoCloseOutline size={22} /></button>
+      </div>
+      <div className="p-5 max-h-[60vh] overflow-y-auto space-y-4 text-left">
+        {meeting.chatHistory?.map((m, i) => (
+          <div key={i} className="flex flex-col">
+            <div className={`rounded-2xl px-4 py-3 text-xs ${isDarkMode ? "bg-slate-800 text-slate-200" : "bg-slate-50 text-slate-700"}`}>
+              <div className="flex justify-between items-center mb-1">
+                <span className="font-black text-indigo-400">{m.userName}</span>
+                <span className="opacity-50 text-[9px]">{new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <p className="leading-relaxed whitespace-pre-wrap">{m.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="p-5 border-t border-slate-800 flex justify-end">
+        <button onClick={onClose} className="px-6 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-indigo-600/20 active:scale-95 transition-all">Close</button>
+      </div>
+    </div>
+  </div>
+);
+
 // ────────── MAIN MEETINGS PAGE ────────────────────────────────────────────────
 export default function Meetings() {
   const { user } = useAuth();
@@ -430,6 +471,7 @@ export default function Meetings() {
   const [showSchedule, setShowSchedule] = useState(false);
   const [notesTarget, setNotesTarget] = useState(null);
   const [summaryTarget, setSummaryTarget] = useState(null);
+  const [chatTarget, setChatTarget] = useState(null);
 
   const isAdmin =
     user?.role === "admin" ||
@@ -598,6 +640,7 @@ export default function Meetings() {
               onDelete={handleDelete}
               onNotes={setNotesTarget}
               onSummary={setSummaryTarget}
+              onChat={setChatTarget}
             />
           ))}
         </div>
@@ -627,6 +670,13 @@ export default function Meetings() {
           meeting={summaryTarget}
           isDarkMode={isDarkMode}
           onClose={() => setSummaryTarget(null)}
+        />
+      )}
+      {chatTarget && (
+        <ChatHistoryModal
+          meeting={chatTarget}
+          isDarkMode={isDarkMode}
+          onClose={() => setChatTarget(null)}
         />
       )}
     </div>
