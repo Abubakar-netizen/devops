@@ -2,8 +2,8 @@ import { io } from "socket.io-client";
 import { API_BASE_URL } from "./config";
 
 // Ensure the socket connects to the root domain, even if API_BASE_URL has /api
-// Ensure the socket connects to the root domain correctly
-const socketUrl = window.location.origin;
+// Ensure the socket connects to the correct server domain, supporting both Web and Electron
+const socketUrl = API_BASE_URL.replace(/\/service$/, "").replace(/\/api$/, "");
 
 export const socket = io(socketUrl, {
   path: "/sync",
