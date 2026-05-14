@@ -20,7 +20,11 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            return 'vendor';
+            if (id.includes('react')) return 'vendor-react';
+            if (id.includes('socket.io')) return 'vendor-socket';
+            if (id.includes('axios')) return 'vendor-axios';
+            if (id.includes('react-icons')) return 'vendor-ui';
+            return 'vendor-others';
           }
         }
       }
