@@ -20,6 +20,7 @@ import {
   IoSearchOutline,
   IoChevronDownOutline,
   IoSparklesOutline,
+  IoChatbubbleEllipsesOutline,
 } from "react-icons/io5";
 
 const STATUS_COLORS = {
@@ -216,8 +217,10 @@ const ScheduleModal = ({ onClose, onCreated, organizerId, isDarkMode }) => {
     if (!form.title || !form.scheduledAt) return;
     setLoading(true);
     try {
+      const scheduledDate = new Date(form.scheduledAt);
       const res = await axios.post(`${API_BASE_URL}/meetings`, {
         ...form,
+        scheduledAt: scheduledDate.toISOString(),
         organizerId,
         adminId: organizerId,
       });
