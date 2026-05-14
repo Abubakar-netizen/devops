@@ -760,19 +760,19 @@ const Dashboard = ({ employeeId }) => {
     const inactiveStatuses = ["stopped", "break", "checked-out", "idle"];
 
     if (activeTask && activeTask.activeSessionStart && inactiveStatuses.includes(mainTimerStatus)) {
-      console.log(`Main timer status is ${mainTimerStatus}, auto-pausing task...`);
+      console.log(`[Dashboard] Main timer status is ${mainTimerStatus}, auto-pausing task...`);
       setPreviouslyActiveTaskId(activeTask._id);
       stopTaskTimer(activeTask._id, "Pause");
     } else if (!activeTask && mainTimerStatus === "working" && previouslyActiveTaskId) {
-      // activeTask is null because stopTaskTimer cleared it — use previouslyActiveTaskId to find the task
-      console.log(`Main timer resumed to working, auto-resuming task ${previouslyActiveTaskId}...`);
+      console.log(`[Dashboard] Main timer resumed to working, auto-resuming task ${previouslyActiveTaskId}...`);
       const taskToResume = tasks.find(t => t._id === previouslyActiveTaskId);
       if (taskToResume) {
         startTaskTimer(taskToResume);
       }
       setPreviouslyActiveTaskId(null);
     }
-  }, [mainTimerStatus, activeTask, previouslyActiveTaskId, tasks]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mainTimerStatus]); // Only trigger on status change, not when tasks change
 
   const formatTaskTime = (totalSeconds) => {
     const s = Math.max(0, Math.floor(totalSeconds));

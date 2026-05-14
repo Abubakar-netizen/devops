@@ -2326,3 +2326,19 @@ export const checkSubscriptionProgressions = async (app) => {
     console.error("[Cron] Error processing subscription progressions:", err);
   }
 };
+export const getAllActiveTasks = async (req, res) => {
+  try {
+    const tasks = await Task.find({ 
+      status: { $in: ["Pending", "In Progress", "Under Review"] },
+      isTemplate: { $ne: true }
+    })
+    .populate("employees", "fullName")
+    .populate("employee", "fullName")
+    .sort({ updatedAt: -1 });
+
+    res.json(tasks);
+  } catch (error) {
+    console.error("Error in getAllActiveTasks:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

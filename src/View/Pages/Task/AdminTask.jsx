@@ -132,24 +132,24 @@ const AdminTask = () => {
       setProjects(projRes.data);
       setClients(clientRes.data);
 
-      const employeesWithTasks = await Promise.all(
-        employeesData.map(async (emp) => {
-          try {
-            const taskRes = await axios.get(`${API_BASE_URL}/tasks/${emp._id}`);
-            return {
-              ...emp,
-              id: emp._id,
-              name: emp.fullName,
-              tasks: taskRes.data.map((t) => ({
-                ...t,
-                dueDate: new Date(t.date).toLocaleDateString([], { hour: '2-digit', minute: '2-digit' }),
-              })),
-            };
-          } catch {
-            return { ...emp, id: emp._id, name: emp.fullName, tasks: [] };
-          }
-        })
-      );
+      const allTasksRes = await axios.get(`${API_BASE_URL}/tasks/all/active`);
+      const allTasks = allTasksRes.data || [];
+
+      const employeesWithTasks = employeesData.map((emp) => {
+        const empTasks = allTasks.filter(t => 
+          (t.employee?._id || t.employee) === emp._id || 
+          (t.employees && t.employees.some(e => (e._id || e) === emp._id))
+        );
+        return {
+          ...emp,
+          id: emp._id,
+          name: emp.fullName,
+          tasks: empTasks.map((t) => ({
+            ...t,
+            dueDate: t.date ? new Date(t.date).toLocaleDateString([], { hour: '2-digit', minute: '2-digit' }) : 'No Due Date',
+          })),
+        };
+      });
 
       setEmployees(employeesWithTasks);
 

@@ -22,6 +22,7 @@ import {
   createSelfAssignedTask,
   rejectSelfAssignedTask,
   createBulkTasks,
+  getAllActiveTasks,
 } from "../Controller/taskController.js";
 
 
@@ -30,6 +31,7 @@ const router = express.Router();
 router.post("/tasks", createTask);
 router.post("/tasks/manual", createManualTask);
 router.post("/tasks/bulk", createBulkTasks);
+router.get("/tasks/all/active", getAllActiveTasks);
 router.get("/tasks/pool", getPoolTasks);
 router.get("/tasks/:employeeId", getEmployeeTasks);
 router.get("/tasks/project/:projectId", getProjectTasks);
