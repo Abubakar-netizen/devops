@@ -7,10 +7,20 @@ import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import axios from "axios";
 
+import { API_BASE_URL } from "./config";
+
+// Global Axios configuration
+axios.defaults.baseURL = API_BASE_URL;
+
 // Global Axios Interceptor to normalize URLs and handle Hostinger firewall issues
 axios.interceptors.request.use((config) => {
   if (config.url) {
-    // If the URL has a double /api/api, normalize it to a single /api
+    // If the URL starts with /api/ and we already have it in baseURL, strip it from the relative URL
+    if (config.url.startsWith('/api/') && axios.defaults.baseURL.endsWith('/api')) {
+      config.url = config.url.replace('/api/', '/');
+    }
+    
+    // Final safety check: If the full URL has a double /api/api, normalize it
     if (config.url.includes("/api/api/")) {
       config.url = config.url.replace("/api/api/", "/api/");
     }

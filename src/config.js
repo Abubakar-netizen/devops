@@ -1,4 +1,4 @@
 const storedUrl = localStorage.getItem("API_BASE_URL");
-const base = (storedUrl || window.location.origin).replace(/\/$/, "");
-// Force /api at the end if it's not already there
-export const API_BASE_URL = base.endsWith('/api') ? base : `${base}/api`;
+// Ensure we have a clean base URL without trailing slashes or /api
+const base = (storedUrl || window.location.origin).replace(/\/$/, "").replace(/\/api$/, "");
+export const API_BASE_URL = `${base}/api`;
