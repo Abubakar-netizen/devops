@@ -17,7 +17,6 @@ const __dirname = path.dirname(__filename);
 // Load environment variables
 dotenv.config({ path: path.join(__dirname, ".env") });
 
-
 import Employee from "./Model/employee.js";
 import employeeRoutes from "./Routes/employeeRoutes.js";
 import attendanceRoutes from "./Routes/attendanceRoutes.js";
@@ -40,14 +39,21 @@ import permissionRoutes from "./Routes/permissionRoutes.js";
 
 import { initRealtimeService } from "./Services/zkRealtimeService.js";
 import { checkAndRunShiftResets } from "./Controller/attendanceController.js";
-import { initReportingCron, sendMonthlyReports, sendSingleReport } from "./Controller/mailController.js";
+import {
+  initReportingCron,
+  sendMonthlyReports,
+  sendSingleReport,
+} from "./Controller/mailController.js";
 
 import { createServer } from "http";
 import { Server } from "socket.io";
 
 const app = express();
 const httpServer = createServer(app);
-export const API_BASE_URL = (process.env.API_BASE_URL || "https://lightgray-falcon-903686.hostingersite.com").replace(/\/$/, "");
+export const API_BASE_URL = (
+  process.env.API_BASE_URL ||
+  "https://lightgray-falcon-903686.hostingersite.com"
+).replace(/\/$/, "");
 
 // Initialize Socket.IO with unified CORS
 const io = new Server(httpServer, {
@@ -56,9 +62,9 @@ const io = new Server(httpServer, {
       callback(null, origin || true);
     },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   },
-  transports: ["websocket", "polling"]
+  transports: ["websocket", "polling"],
 });
 app.set("io", io);
 
@@ -78,14 +84,14 @@ io.on("connection", (socket) => {
       socket.userInfo = {
         userId: data.userId,
         userName: data.userName,
-        socketId: socket.id
+        socketId: socket.id,
       };
 
       // Notify others in the room
       socket.to(data.roomId).emit("participant_joined", {
         userId: data.userId,
         userName: data.userName,
-        socketId: socket.id
+        socketId: socket.id,
       });
 
       // Send the current list of participants to the new joiner
@@ -111,7 +117,7 @@ io.on("connection", (socket) => {
       io.to(data.to).emit("webrtc_signal", {
         from: socket.id,
         signal: data.signal,
-        userName: socket.userInfo?.userName
+        userName: socket.userInfo?.userName,
       });
     }
   });
@@ -125,7 +131,7 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     // Cleanup: notify any rooms this socket was in
-    socket.rooms.forEach(roomId => {
+    socket.rooms.forEach((roomId) => {
       socket.to(roomId).emit("participant_left", socket.id);
     });
   });
@@ -134,36 +140,43 @@ io.on("connection", (socket) => {
 // Global request logger for debugging mobile connectivity
 app.use((req, res, next) => {
   const now = new Date().toISOString();
-  console.log(`[Request Log] [${now}] ${req.method} ${req.url} - Origin: ${req.headers.origin || 'No Origin'} - User-Agent: ${req.headers['user-agent']}`);
+  console.log(
+    `[Request Log] [${now}] ${req.method} ${req.url} - Origin: ${req.headers.origin || "No Origin"} - User-Agent: ${req.headers["user-agent"]}`,
+  );
   next();
 });
 
 // Unified Middleware Stack
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin) return callback(null, true);
-    callback(null, true);
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      callback(null, true);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 app.use(express.json());
 
 // Optimized Static Asset Serving
 const staticOptions = {
-  maxAge: '1d',
+  maxAge: "1d",
   etag: true,
   lastModified: true,
   setHeaders: (res, path) => {
-    if (path.endsWith('.js') || path.endsWith('.css')) {
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    if (path.endsWith(".js") || path.endsWith(".css")) {
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     }
-  }
+  },
 };
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: '1d' }));
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"), { maxAge: "1d" }),
+);
 
 // Manual image serving to bypass potential 422 errors
 app.get("/api/uploads/:filename", (req, res) => {
@@ -202,7 +215,10 @@ app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
 
 // APK Download Route
 app.get("/download/app", (req, res) => {
-  const apkPath = path.join(__dirname, "../android/app/build/outputs/apk/debug/app-debug.apk");
+  const apkPath = path.join(
+    __dirname,
+    "../android/app/build/outputs/apk/debug/app-debug.apk",
+  );
   res.download(apkPath, "ProductiveTimer.apk", (err) => {
     if (err) {
       console.error("[APK Download] Error:", err.message);
@@ -214,14 +230,12 @@ app.get("/download/app", (req, res) => {
 // Static files moved after routes to avoid 404s on API calls
 // app.use(express.static(path.join(__dirname, "../dist")));
 
-
-
 // Database Connection & Admin Initialization
 console.log("📡 Attempting to connect to MongoDB...");
 mongoose
   .connect(process.env.DATABASE_URL || process.env.MONGODB_URL, {
     dbName: "productiveTimer", // Explicitly force the correct database
-    serverSelectionTimeoutMS: 5000, 
+    serverSelectionTimeoutMS: 5000,
     socketTimeoutMS: 45000,
   })
   .then(async () => {
@@ -243,10 +257,18 @@ mongoose
           role: "admin",
           isActive: true,
           permissions: [
-            "view_dashboard", "view_tasks", "view_task_pool", "view_projects",
-            "view_attendance", "view_reports", "view_leave", "view_settings",
-            "manage_employees", "manage_projects", "manage_departments"
-          ]
+            "view_dashboard",
+            "view_tasks",
+            "view_task_pool",
+            "view_projects",
+            "view_attendance",
+            "view_reports",
+            "view_leave",
+            "view_settings",
+            "manage_employees",
+            "manage_projects",
+            "manage_departments",
+          ],
         });
         await adminEmployee.save();
         console.log("✅ Default admin 'haris' created successfully.");
@@ -261,15 +283,20 @@ mongoose
     } catch (initErr) {
       console.error("❌ Error during admin initialization:", initErr.message);
     }
-    // Initialize Monthly Reporting Cron
+    // Initialize Monthly Reporting Crons
     initReportingCron();
   })
   .catch((err) => {
     console.error("❌ MongoDB connection error details:");
     console.error("Error Name:", err.name);
     console.error("Error Message:", err.message);
-    if (err.message.includes("IP not whitelisted") || err.name.includes("MongooseServerSelectionError")) {
-      console.error("👉 ACTION REQUIRED: Ensure Hostinger's IP is whitelisted in MongoDB Atlas (or set to 0.0.0.0/0)");
+    if (
+      err.message.includes("IP not whitelisted") ||
+      err.name.includes("MongooseServerSelectionError")
+    ) {
+      console.error(
+        "👉 ACTION REQUIRED: Ensure Hostinger's IP is whitelisted in MongoDB Atlas (or set to 0.0.0.0/0)",
+      );
     }
   });
 
@@ -294,12 +321,14 @@ app.post("/api/attendance/sync-machine", async (req, res) => {
       dayStart.setHours(0, 0, 0, 0);
 
       // Find employee by their machine ID (deviceUserId)
-      const emp = await Employee.findOne({ deviceUserId: log.userId.toString() });
+      const emp = await Employee.findOne({
+        deviceUserId: log.userId.toString(),
+      });
       if (!emp) continue;
 
       let attendance = await Attendance.findOne({
         employee: emp._id,
-        date: dayStart
+        date: dayStart,
       });
 
       if (!attendance) {
@@ -312,7 +341,7 @@ app.post("/api/attendance/sync-machine", async (req, res) => {
           productiveDuration: 900, // Bonus
           status: "working",
           lastStatusChange: logDate,
-          requiredHours: emp.currentDailyRequiredHours || 8
+          requiredHours: emp.currentDailyRequiredHours || 8,
         });
         await attendance.save();
         createdCount++;
@@ -328,11 +357,16 @@ app.post("/api/attendance/sync-machine", async (req, res) => {
 
         // Always update last machine punch for audit
         attendance.lastMachinePunch = logDate;
-        
+
         if (changed) {
           // Recalculate workDuration if firstCheckIn changed
-          const now = attendance.lastCheckOut ? new Date(attendance.lastCheckOut) : new Date();
-          attendance.workDuration = Math.max(0, (now.getTime() - attendance.firstCheckIn.getTime()) / 1000);
+          const now = attendance.lastCheckOut
+            ? new Date(attendance.lastCheckOut)
+            : new Date();
+          attendance.workDuration = Math.max(
+            0,
+            (now.getTime() - attendance.firstCheckIn.getTime()) / 1000,
+          );
           await attendance.save();
           updatedCount++;
         } else {
@@ -360,33 +394,37 @@ app.get("/api/debug-meetings", async (req, res) => {
     const meetings = await Meeting.find();
     const tasks = await Task.find();
     const employees = await Employee.find({}, "fullName role email");
-    const collections = await mongoose.connection.db.listCollections().toArray();
-    
+    const collections = await mongoose.connection.db
+      .listCollections()
+      .toArray();
+
     const fs = (await import("fs")).default;
     const path = (await import("path")).default;
     const uploadPath = path.join(process.cwd(), "server", "uploads");
     const uploadExists = fs.existsSync(uploadPath);
     const uploadFiles = uploadExists ? fs.readdirSync(uploadPath) : [];
 
-    res.json({ 
-      count: meetings.length, 
+    res.json({
+      count: meetings.length,
       taskCount: tasks.length,
       employees,
       uploadDir: {
         path: uploadPath,
         exists: uploadExists,
         count: uploadFiles.length,
-        files: uploadFiles.slice(0, 10)
+        files: uploadFiles.slice(0, 10),
       },
       distDir: {
         path: path.join(process.cwd(), "dist"),
         exists: fs.existsSync(path.join(process.cwd(), "dist")),
-        files: fs.existsSync(path.join(process.cwd(), "dist")) ? fs.readdirSync(path.join(process.cwd(), "dist")) : []
+        files: fs.existsSync(path.join(process.cwd(), "dist"))
+          ? fs.readdirSync(path.join(process.cwd(), "dist"))
+          : [],
       },
       database: mongoose.connection.name,
       host: mongoose.connection.host,
-      collections: collections.map(c => c.name),
-      meetings 
+      collections: collections.map((c) => c.name),
+      meetings,
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -398,12 +436,12 @@ app.get("/api/admin/fix-roles", async (req, res) => {
     const Employee = (await import("./Model/employee.js")).default;
     const result = await Employee.updateMany(
       { designation: { $regex: /admin/i }, role: { $exists: false } },
-      { $set: { role: "admin" } }
+      { $set: { role: "admin" } },
     );
     // Also ensure existing 'admin' role accounts have it set even if role exists but is wrong
     const result2 = await Employee.updateMany(
       { designation: { $regex: /admin/i } },
-      { $set: { role: "admin" } }
+      { $set: { role: "admin" } },
     );
     res.json({ message: "Roles fixed!", result, result2 });
   } catch (error) {
@@ -415,9 +453,12 @@ app.get("/api/create-test-meeting", async (req, res) => {
   try {
     const Meeting = (await import("./Model/meeting.js")).default;
     const Employee = (await import("./Model/employee.js")).default;
-    
+
     const admin = await Employee.findOne({ role: "admin" });
-    if (!admin) return res.status(404).json({ error: "No admin found to organize meeting" });
+    if (!admin)
+      return res
+        .status(404)
+        .json({ error: "No admin found to organize meeting" });
 
     const meeting = new Meeting({
       title: "MANUAL TEST MEETING",
@@ -427,7 +468,7 @@ app.get("/api/create-test-meeting", async (req, res) => {
       organizer: admin._id,
       attendees: [],
       roomId: "test-" + Math.random().toString(36).substring(7),
-      status: "upcoming"
+      status: "upcoming",
     });
 
     await meeting.save();
@@ -443,7 +484,10 @@ app.get("/api/admin/create-haris", async (req, res) => {
     const Employee = (await import("./Model/employee.js")).default;
     let admin = await Employee.findOne({ username: "haris" });
     if (admin) {
-      return res.json({ message: "Admin 'haris' already exists in the database.", admin });
+      return res.json({
+        message: "Admin 'haris' already exists in the database.",
+        admin,
+      });
     }
 
     admin = new Employee({
@@ -454,15 +498,32 @@ app.get("/api/admin/create-haris", async (req, res) => {
       role: "admin",
       isActive: true,
       permissions: [
-        "view_dashboard", "view_tasks", "view_task_pool", "view_projects",
-        "view_attendance", "view_reports", "view_leave", "view_settings",
-        "manage_employees", "manage_projects", "manage_departments"
-      ]
+        "view_dashboard",
+        "view_tasks",
+        "view_task_pool",
+        "view_projects",
+        "view_attendance",
+        "view_reports",
+        "view_leave",
+        "view_settings",
+        "manage_employees",
+        "manage_projects",
+        "manage_departments",
+      ],
     });
     await admin.save();
-    res.json({ message: "Successfully created the 'haris' admin account!", admin });
+    res.json({
+      message: "Successfully created the 'haris' admin account!",
+      admin,
+    });
   } catch (error) {
-    res.status(500).json({ message: "Failed to create admin", error: error.message, stack: error.stack });
+    res
+      .status(500)
+      .json({
+        message: "Failed to create admin",
+        error: error.message,
+        stack: error.stack,
+      });
   }
 });
 
@@ -488,7 +549,6 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-
 // Test Trigger for Monthly Reporting
 app.get("/api/admin/test-monthly-report", async (req, res) => {
   try {
@@ -500,10 +560,15 @@ app.get("/api/admin/test-monthly-report", async (req, res) => {
     }
     // Background full batch run
     sendMonthlyReports();
-    res.json({ message: "Monthly report generation triggered in background. Check server logs." });
+    res.json({
+      message:
+        "Monthly report generation triggered in background. Check server logs.",
+    });
   } catch (err) {
     console.error("[Test] Error:", err.message);
-    res.status(500).json({ message: "Error triggering reports", error: err.message });
+    res
+      .status(500)
+      .json({ message: "Error triggering reports", error: err.message });
   }
 });
 
@@ -517,7 +582,8 @@ cron.schedule("0 * * * *", () => {
 // This catches any punches missed by the real-time service
 cron.schedule("*/15 * * * *", async () => {
   try {
-    const { pollMachineAttendance } = await import("./Controller/attendanceController.js");
+    const { pollMachineAttendance } =
+      await import("./Controller/attendanceController.js");
     await pollMachineAttendance(app);
   } catch (err) {
     console.error("[Cron] Error in Biometric Poll:", err);
@@ -527,7 +593,8 @@ cron.schedule("*/15 * * * *", async () => {
 // Periodic Subscription Task Progression Check (Every 5 minutes)
 cron.schedule("*/5 * * * *", async () => {
   try {
-    const { checkSubscriptionProgressions } = await import("./Controller/taskController.js");
+    const { checkSubscriptionProgressions } =
+      await import("./Controller/taskController.js");
     await checkSubscriptionProgressions(app);
   } catch (err) {
     console.error("[Cron] Error in Subscription Progression Check:", err);
@@ -542,7 +609,11 @@ cron.schedule("* * * * *", async () => {
     if (!settings || !settings.namazTime) return;
 
     const now = new Date();
-    const currentTime = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+    const currentTime = now.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
 
     const io = app.get("io");
     if (!io) return;
@@ -577,7 +648,6 @@ cron.schedule("* * * * *", async () => {
 // Serve static files from the React app
 // Static serving moved to top
 
-
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
 app.use((req, res) => {
@@ -592,13 +662,14 @@ const PORT = process.env.TEST_PORT || process.env.PORT || 5000;
 
 // Resolve local IP dynamically
 const networkInterfaces = os.networkInterfaces();
-const localIp = Object.values(networkInterfaces)
-  .flat()
-  .find(iface => iface.family === 'IPv4' && !iface.internal)?.address || "localhost";
+const localIp =
+  Object.values(networkInterfaces)
+    .flat()
+    .find((iface) => iface.family === "IPv4" && !iface.internal)?.address ||
+  "localhost";
 
 httpServer.listen(PORT, "0.0.0.0", () =>
   console.log(
-    `✅ ${process.env.TEST_PORT ? "TEST" : "PRODUCTION"} Server running on http://${localIp}:${PORT} (Socket.IO Enabled)`
-  )
+    `✅ ${process.env.TEST_PORT ? "TEST" : "PRODUCTION"} Server running on http://${localIp}:${PORT} (Socket.IO Enabled)`,
+  ),
 );
-

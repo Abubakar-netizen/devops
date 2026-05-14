@@ -3,7 +3,7 @@ import axios from "axios";
 import { API_BASE_URL } from "../../../config";
 import { useToast } from "../../../context/ToastContext";
 import { useConfirm } from "../../../context/ConfirmContext";
-import { useAuth } from "../../../context/AuthContext";
+import { useAuth } from "../../../context/AuthContext"; // eslint-disable-line no-unused-vars
 import { FaTrash, FaCalendarPlus, FaClock, FaUserEdit } from "react-icons/fa";
 
 import { useTheme } from "../../../context/ThemeContext";
@@ -58,7 +58,6 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
         clearHours: "0",
         doseOffHours: "0",
         awaitingHours: "0",
-        goalHours: "8",
       });
     }
   }, [initialData]);
@@ -186,8 +185,8 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
                       const end = new Date(newForm.lastCheckOut);
                       if (end > start) {
                         newForm.workingHours = ((end - start) / 3600000).toFixed(2);
-                      }
-                    }
+}
+}
                     return newForm;
                   });
                 }}
@@ -208,8 +207,8 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
                       const end = new Date(val);
                       if (end > start) {
                         newForm.workingHours = ((end - start) / 3600000).toFixed(2);
-                      }
-                    }
+}
+}
                     return newForm;
                   });
                 }}
@@ -341,7 +340,7 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
 const AdminAttendance = () => {
   const { isDarkMode } = useTheme();
   const { showToast } = useToast();
-  const { confirm } = useConfirm();
+  const { confirm } = useConfirm(); // eslint-disable-line no-unused-vars
   const [attendance, setAttendance] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -396,7 +395,7 @@ const AdminAttendance = () => {
     fetchSettings();
 
     // Socket Listener for Real-time Updates
-    const onAttendanceUpdate = (data) => {
+    const onAttendanceUpdate = () => {
       // console.log("[Admin Attendance] Socket update received:", data);
       fetchAttendance(); // Refresh table data
     };
@@ -456,8 +455,8 @@ const AdminAttendance = () => {
               newAtt.doseOffDuration = Math.max(0, newAtt.workDuration - (productive + brk + approved + awaiting));
             } else if (status === "idle" && !att.isAwaitingAssignment) {
                 newAtt.doseOffDuration = (newAtt.doseOffDuration || 0) + 1;
+              }
             }
-          }
 
           return newAtt;
         })
@@ -833,7 +832,7 @@ const AdminAttendance = () => {
           </div>
         </div>
       );
-    }
+}
 
     return days;
   };
@@ -846,7 +845,7 @@ const AdminAttendance = () => {
         </div>
       </div>
     );
-  }
+}
 
   return (
     <div className={`p-4 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
@@ -885,6 +884,7 @@ const AdminAttendance = () => {
           </button>
         </div>
       </div>
+    </div>
 
       {/* ================= TABLE ================= */}
       <div className={`rounded-2xl shadow-xl overflow-hidden border transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
@@ -919,22 +919,23 @@ const AdminAttendance = () => {
                   <td className={`px-1 py-5 font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
                     {att.name}
                   </td>
-                  <td className="px-1 py-4 text-center">
-                    <span
-                      className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${att.attendance === "WFH" || att.status === "WFH" || att.status === "wfh" ? (isDarkMode ? "bg-cyan-900/20 text-cyan-400 border-cyan-800" : "bg-cyan-50 text-cyan-700 border-cyan-100") :
+                    <td className="px-1 py-4 text-center">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${
+                          att.attendance === "WFH" || att.status === "WFH" || att.status === "wfh" ? (isDarkMode ? "bg-cyan-900/20 text-cyan-400 border-cyan-800" : "bg-cyan-50 text-cyan-700 border-cyan-100") :
                           att.attendance === "Leave" || att.status === "leave" || att.status === "Leave" ? (isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-800" : "bg-blue-50 text-blue-700 border-blue-100") :
-                            att.attendance === "Holiday" || att.status === "Holiday" ? (isDarkMode ? "bg-pink-900/20 text-pink-400 border-pink-800" : "bg-pink-50 text-pink-700 border-pink-100") :
-                              att.attendance === "Weekly Off" || att.status === "Weekly Off" ? (isDarkMode ? "bg-indigo-900/20 text-indigo-400 border-indigo-800" : "bg-indigo-50 text-indigo-700 border-indigo-100") :
-                                att.attendance === "Absent" || att.status === "absent" || att.status === "Absent" ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100") :
-                                  att.status === "working" || att.status === "Working" ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800" : "bg-green-100 text-green-700 border-green-200") :
-                                    att.status === "break" || att.status === "Break" ? (isDarkMode ? "bg-amber-900/20 text-yellow-500 border-amber-800" : "bg-yellow-50 text-yellow-700 border-yellow-200") :
-                                      att.status === "checked-out" || att.status === "Checked-out" ? (isDarkMode ? "bg-slate-800 text-slate-400 border-slate-700" : "bg-gray-100 text-gray-600 border-gray-200") :
-                                        (isDarkMode ? "bg-rose-900/20 text-rose-500 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100")
+                          att.attendance === "Holiday" || att.status === "Holiday" ? (isDarkMode ? "bg-pink-900/20 text-pink-400 border-pink-800" : "bg-pink-50 text-pink-700 border-pink-100") :
+                          att.attendance === "Weekly Off" || att.status === "Weekly Off" ? (isDarkMode ? "bg-indigo-900/20 text-indigo-400 border-indigo-800" : "bg-indigo-50 text-indigo-700 border-indigo-100") :
+                          att.attendance === "Absent" || att.status === "absent" || att.status === "Absent" ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100") :
+                          att.status === "working" || att.status === "Working" ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800" : "bg-green-100 text-green-700 border-green-200") :
+                          att.status === "break" || att.status === "Break" ? (isDarkMode ? "bg-amber-900/20 text-yellow-500 border-amber-800" : "bg-yellow-50 text-yellow-700 border-yellow-200") :
+                          att.status === "checked-out" || att.status === "Checked-out" ? (isDarkMode ? "bg-slate-800 text-slate-400 border-slate-700" : "bg-gray-100 text-gray-600 border-gray-200") :
+                          (isDarkMode ? "bg-rose-900/20 text-rose-500 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100")
                         }`}
-                    >
-                      {att.status === "none" ? "Not Started" : att.attendance || att.status}
-                    </span>
-                  </td>
+                      >
+                        {att.status === "none" ? "Not Started" : att.attendance || att.status}
+                      </span>
+                    </td>
                   <td className="px-1 py-4 text-center font-medium text-gray-500">
                     {formatTime(att.firstCheckIn)}
                   </td>
@@ -1150,10 +1151,10 @@ const AdminAttendance = () => {
                   {idleHistoryData.map((session, idx) => {
                     const isApproved = session.approvalStatus === 'approved';
                     const isRejected = session.approvalStatus === 'rejected';
-                    const isPending = session.approvalStatus === 'pending';
+                    const isPending = session.approvalStatus === 'pending'; // eslint-disable-line no-unused-vars
 
-                    const durationMins = Math.floor((session.duration || 0) / 60);
-                    const durationSecs = (session.duration || 0) % 60;
+                    const durationMins = Math.floor((session.duration || 0) / 60); // eslint-disable-line no-unused-vars
+                    const durationSecs = (session.duration || 0) % 60; // eslint-disable-line no-unused-vars
                     const durationStr = session.duration
                       ? `${Math.floor(session.duration / 3600)}h ${Math.floor((session.duration % 3600) / 60)}m ${session.duration % 60}s`
                       : (session.status === 'running' ? 'Running…' : '—');
@@ -1166,7 +1167,7 @@ const AdminAttendance = () => {
                           : isRejected
                             ? (isDarkMode ? 'bg-rose-900/10 border-rose-800/50' : 'bg-rose-50 border-rose-200')
                             : (isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200')
-                          }`}
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-4">
                           {/* Left: index + timestamp */}
@@ -1443,7 +1444,7 @@ const SettingsModal = ({
         type: "success",
       });
       setTimeout(() => setSaveMessage({ text: "", type: "" }), 3000);
-    } catch (err) {
+    } catch (err) { // eslint-disable-line no-unused-vars
       setSaveMessage({
         text: "Failed to save settings. Check DB connection.",
         type: "error",
@@ -1637,8 +1638,7 @@ const SettingsModal = ({
                   </div>
                   <button
                     onClick={() => onDeleteHoliday(h._id)}
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all border cursor-pointer ${isDarkMode ? 'bg-rose-950/30 border-rose-900/30 text-rose-400 hover:bg-rose-900' : 'bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border-red-100'
-                      }`}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all border cursor-pointer ${isDarkMode ? 'bg-rose-950/30 border-rose-900/30 text-rose-400 hover:bg-rose-900' : 'bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border-red-100'}`}
                     title="Delete Exception"
                   >
                     <FaTrash size={12} />
@@ -1656,3 +1656,4 @@ const SettingsModal = ({
 
 
 export default AdminAttendance;
+
