@@ -191,6 +191,14 @@ app.get("/api/uploads/:filename", (req, res) => {
     }
   });
 });
+// Middleware to normalize double /api prefixes from inconsistent frontend requests
+app.use((req, res, next) => {
+  if (req.url.startsWith('/api/api/')) {
+    req.url = req.url.replace('/api/api/', '/api/');
+  }
+  next();
+});
+
 // API Routes - Registered BEFORE static files to ensure they are handled first
 app.use("/api", employeeRoutes);
 app.use("/api", attendanceRoutes);
