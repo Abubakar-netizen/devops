@@ -17,6 +17,10 @@ import {
   IoCalendarOutline,
   IoPersonOutline,
   IoExpandOutline,
+  IoChatbubbleEllipsesOutline,
+  IoDesktopOutline,
+  IoSparklesOutline,
+  IoSendOutline,
 } from "react-icons/io5";
 
 const ICE_SERVERS = {
@@ -48,6 +52,17 @@ export default function MeetingRoom() {
   const [remotePeers, setRemotePeers] = useState({}); // { socketId: { stream, userName, connection } }
   const [isMicOn, setIsMicOn] = useState(true);
   const [isVideoOn, setIsVideoOn] = useState(true);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [chatMessage, setChatMessage] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [transcript, setTranscript] = useState("");
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [aiSummary, setAiSummary] = useState("");
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
+
+  const recognitionRef = useRef(null);
+  const screenStreamRef = useRef(null);
 
   const localVideoRef = useRef(null);
   const peersRef = useRef({}); // Ref to keep track of connections without triggering re-renders for every small change
@@ -80,8 +95,43 @@ export default function MeetingRoom() {
   useEffect(() => {
     return () => {
       leaveMeeting();
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
     };
   }, []);
+
+  // Transcription Setup
+  const startTranscription = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.warn("Speech Recognition not supported in this browser.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US"; // Fallback, but it usually catches mixed speech if the system is good
+
+    recognition.onresult = (event) => {
+      let finalTranscript = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript + " ";
+        }
+      }
+      if (finalTranscript) {
+        setTranscript((prev) => prev + finalTranscript);
+        // Periodically save to server
+        socket.emit("meeting_transcript", { roomId: meeting.roomId, text: finalTranscript });
+      }
+    };
+
+    recognition.start();
+    recognitionRef.current = recognition;
+    setIsTranscribing(true);
+  };
 
   const startLocalStream = async () => {
     try {
@@ -211,6 +261,18 @@ export default function MeetingRoom() {
         return updated;
       });
     });
+
+    // 6. Handle Chat Messages
+    socket.on("meeting_chat", (msg) => {
+      setMessages((prev) => [...prev, msg]);
+    });
+
+    // 7. Handle Transcript sync
+    socket.on("meeting_transcript_sync", (text) => {
+      setTranscript((prev) => prev + text);
+    });
+
+    startTranscription();
   };
 
   const leaveMeeting = () => {
@@ -238,6 +300,85 @@ export default function MeetingRoom() {
     if (localStream) {
       localStream.getVideoTracks().forEach((t) => (t.enabled = !isVideoOn));
       setIsVideoOn(!isVideoOn);
+    }
+  };
+
+  const toggleScreenShare = async () => {
+    if (!isScreenSharing) {
+      try {
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        screenStreamRef.current = screenStream;
+        
+        const videoTrack = screenStream.getVideoTracks()[0];
+        
+        // Replace video track in all peer connections
+        Object.values(peersRef.current).forEach(pc => {
+          const sender = pc.getSenders().find(s => s.track.kind === "video");
+          if (sender) sender.replaceTrack(videoTrack);
+        });
+
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = screenStream;
+        }
+
+        videoTrack.onended = () => {
+          stopScreenShare();
+        };
+
+        setIsScreenSharing(true);
+      } catch (err) {
+        console.error("Error starting screen share:", err);
+      }
+    } else {
+      stopScreenShare();
+    }
+  };
+
+  const stopScreenShare = () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach(track => track.stop());
+    }
+    
+    const videoTrack = localStream.getVideoTracks()[0];
+    Object.values(peersRef.current).forEach(pc => {
+      const sender = pc.getSenders().find(s => s.track.kind === "video");
+      if (sender) sender.replaceTrack(videoTrack);
+    });
+
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = localStream;
+    }
+    setIsScreenSharing(false);
+  };
+
+  const sendMessage = () => {
+    if (chatMessage.trim()) {
+      const msg = {
+        senderId: user._id,
+        userName: user.fullName,
+        text: chatMessage,
+        timestamp: new Date()
+      };
+      socket.emit("meeting_chat", { roomId: meeting.roomId, message: msg });
+      axios.post(`${API_BASE_URL}/api/meetings/${meeting._id}/chat`, msg);
+      setChatMessage("");
+    }
+  };
+
+  const handleGenerateSummary = async () => {
+    setIsGeneratingSummary(true);
+    try {
+      // First save the current transcript
+      await axios.post(`${API_BASE_URL}/api/meetings/${meeting._id}/transcript`, { transcript });
+      
+      // Then call summarize
+      const res = await axios.post(`${API_BASE_URL}/api/meetings/${meeting._id}/summarize`);
+      setAiSummary(res.data.summary);
+    } catch (err) {
+      console.error("Summary error:", err);
+      alert("Failed to generate summary. Is the transcript long enough?");
+    } finally {
+      setIsGeneratingSummary(false);
     }
   };
 
@@ -349,6 +490,65 @@ export default function MeetingRoom() {
               ))}
             </div>
 
+            {/* AI Summary Overlay */}
+            {aiSummary && (
+              <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6">
+                <div className={`w-full max-w-2xl max-h-[80vh] overflow-auto rounded-3xl p-8 border shadow-2xl ${isDarkMode ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200"}`}>
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className={`text-xl font-black flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-800"}`}>
+                      <IoSparklesOutline className="text-indigo-400" />
+                      AI Meeting Summary
+                    </h3>
+                    <button onClick={() => setAiSummary("")} className="text-slate-400 hover:text-white text-xs font-bold">Close</button>
+                  </div>
+                  <div className={`prose prose-sm max-w-none ${isDarkMode ? "prose-invert text-slate-300" : "text-slate-600"}`} dangerouslySetInnerHTML={{ __html: aiSummary.replace(/\n/g, '<br/>') }} />
+                  <div className="mt-8 pt-6 border-t border-slate-800 flex justify-end">
+                    <button onClick={() => setAiSummary("")} className="px-6 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">Done</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Chat Sidebar */}
+            {showChat && (
+              <div className={`w-80 border-l flex flex-col z-40 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-100"}`}>
+                <div className="p-4 border-b flex items-center justify-between">
+                  <h3 className="font-black text-xs uppercase tracking-widest text-slate-400">Meeting Chat</h3>
+                  <button onClick={() => setShowChat(false)} className="text-slate-400 hover:text-white text-xs font-bold">Close</button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  {messages.map((m, i) => (
+                    <div key={i} className={`flex flex-col ${m.senderId === user._id ? "items-end" : "items-start"}`}>
+                      <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-xs ${m.senderId === user._id ? "bg-indigo-600 text-white rounded-tr-none" : "bg-slate-800 text-slate-200 rounded-tl-none"}`}>
+                        <p className="font-bold text-[10px] opacity-70 mb-1">{m.userName}</p>
+                        <p>{m.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                  {messages.length === 0 && (
+                    <div className="text-center py-10 opacity-30">
+                      <IoChatbubbleEllipsesOutline size={40} className="mx-auto mb-2" />
+                      <p className="text-[10px] font-bold">No messages yet</p>
+                    </div>
+                  )}
+                </div>
+                <div className="p-4 border-t">
+                  <div className="flex items-center gap-2 bg-slate-800 rounded-xl px-3 py-1 border border-slate-700">
+                    <input
+                      value={chatMessage}
+                      onChange={(e) => setChatMessage(e.target.value)}
+                      onKeyPress={(e) => e.key === "Enter" && sendMessage()}
+                      placeholder="Type a message..."
+                      className="flex-1 bg-transparent border-none focus:ring-0 text-white text-xs h-10"
+                    />
+                    <button onClick={sendMessage} className="text-indigo-400 hover:text-white">
+                      <IoSendOutline size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Control Bar */}
             <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 px-6 py-4 bg-slate-900/90 backdrop-blur-xl border border-slate-700/50 rounded-3xl shadow-2xl z-40 transform transition-all hover:scale-105">
               <button
@@ -371,6 +571,34 @@ export default function MeetingRoom() {
                 className="w-12 h-12 rounded-2xl bg-slate-800 text-slate-300 hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center"
               >
                 <IoExpandOutline size={20} />
+              </button>
+
+              <div className="w-px h-8 bg-slate-700 mx-2" />
+
+              <button
+                onClick={toggleScreenShare}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isScreenSharing ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/30" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  }`}
+              >
+                <IoDesktopOutline size={20} />
+              </button>
+
+              <button
+                onClick={() => setShowChat(!showChat)}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${showChat ? "bg-indigo-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  }`}
+              >
+                <IoChatbubbleEllipsesOutline size={20} />
+              </button>
+
+              <button
+                onClick={handleGenerateSummary}
+                disabled={isGeneratingSummary}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isGeneratingSummary ? "bg-amber-500 animate-spin text-white" : "bg-slate-800 text-amber-400 hover:bg-amber-500 hover:text-white"
+                  }`}
+                title="Generate AI Summary"
+              >
+                <IoSparklesOutline size={20} />
               </button>
 
               <div className="w-px h-8 bg-slate-700 mx-2" />

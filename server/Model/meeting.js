@@ -45,6 +45,22 @@ const meetingSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    transcript: {
+      type: String,
+      default: "",
+    },
+    aiSummary: {
+      type: String,
+      default: "",
+    },
+    chatHistory: [
+      {
+        sender: { type: mongoose.Schema.Types.ObjectId, ref: "Employee" },
+        userName: String,
+        text: String,
+        timestamp: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -123,6 +123,16 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("meeting_chat", (data) => {
+    const { roomId, message } = data;
+    io.to(roomId).emit("meeting_chat", message);
+  });
+
+  socket.on("meeting_transcript", (data) => {
+    const { roomId, text } = data;
+    socket.to(roomId).emit("meeting_transcript_sync", text);
+  });
+
   socket.on("leave_meeting", (roomId) => {
     if (roomId) {
       socket.leave(roomId);
