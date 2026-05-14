@@ -5,6 +5,20 @@ import { ToastProvider } from "./context/ToastContext";
 import { ConfirmProvider } from "./context/ConfirmContext";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { NotificationProvider } from "./context/NotificationContext";
+import axios from "axios";
+
+// Global Axios Interceptor to normalize URLs and handle Hostinger firewall issues
+axios.interceptors.request.use((config) => {
+  if (config.url) {
+    // If the URL has a double /api/api, normalize it to a single /api
+    if (config.url.includes("/api/api/")) {
+      config.url = config.url.replace("/api/api/", "/api/");
+    }
+  }
+  return config;
+}, (error) => {
+  return Promise.reject(error);
+});
 
 
 // Employee Pages
