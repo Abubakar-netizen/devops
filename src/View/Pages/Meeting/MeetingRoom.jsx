@@ -55,7 +55,7 @@ export default function MeetingRoom() {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(location.state?.meeting?.chatHistory || []);
   const [transcript, setTranscript] = useState("");
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [aiSummary, setAiSummary] = useState("");
@@ -76,7 +76,12 @@ export default function MeetingRoom() {
     if (!meeting && id && canAccess) {
       axios
         .get(`${API_BASE_URL}/api/meetings/${id}`)
-        .then((r) => setMeeting(r.data.meeting))
+        .then((r) => {
+          setMeeting(r.data.meeting);
+          if (r.data.meeting.chatHistory) {
+            setMessages(r.data.meeting.chatHistory);
+          }
+        })
         .catch(() => navigate("/meetings"))
         .finally(() => setLoading(false));
     }
