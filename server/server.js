@@ -55,8 +55,9 @@ export const API_BASE_URL = (
   "https://lightgray-falcon-903686.hostingersite.com"
 ).replace(/\/$/, "");
 
-// Initialize Socket.IO with unified CORS
+// Initialize Socket.IO with unified CORS and custom path to bypass firewall
 const io = new Server(httpServer, {
+  path: "/sync",
   cors: {
     origin: (origin, callback) => {
       callback(null, origin || true);
