@@ -366,6 +366,10 @@ export default function MeetingRoom() {
   };
 
   const handleGenerateSummary = async () => {
+    if (transcript.length < 50) {
+      alert("The transcript is too short! Please talk for a bit longer so the AI has enough information to summarize.");
+      return;
+    }
     setIsGeneratingSummary(true);
     try {
       // First save the current transcript
@@ -421,6 +425,12 @@ export default function MeetingRoom() {
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${joined ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
             <h1 className="text-white font-bold text-sm truncate max-w-xs">{meeting.title}</h1>
+            {isTranscribing && (
+              <div className="flex items-center gap-1.5 ml-4 px-2 py-0.5 bg-indigo-500/20 border border-indigo-500/30 rounded-full">
+                <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-ping" />
+                <span className="text-[9px] font-bold text-indigo-300 uppercase tracking-tighter">AI Listening...</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -456,6 +466,14 @@ export default function MeetingRoom() {
                     <div className="w-20 h-20 rounded-full bg-slate-700 flex items-center justify-center text-white text-3xl font-black">
                       {user?.fullName?.charAt(0) || "U"}
                     </div>
+                  </div>
+                )}
+                {isTranscribing && transcript.length > 0 && (
+                  <div className="absolute top-4 right-4 max-w-[200px] p-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 shadow-xl overflow-hidden">
+                    <p className="text-[8px] font-black text-indigo-400 uppercase tracking-widest mb-1">Live Transcript</p>
+                    <p className="text-[10px] text-white/80 line-clamp-2 italic font-medium leading-tight">
+                      "...{transcript.slice(-60)}"
+                    </p>
                   </div>
                 )}
                 <div className="absolute bottom-4 left-4 px-3 py-1.5 bg-black/40 backdrop-blur-md rounded-lg text-white text-[10px] font-bold flex items-center gap-2">

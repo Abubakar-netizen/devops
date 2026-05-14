@@ -19,6 +19,7 @@ import {
   IoBanOutline,
   IoSearchOutline,
   IoChevronDownOutline,
+  IoSparklesOutline,
 } from "react-icons/io5";
 
 const STATUS_COLORS = {
@@ -72,7 +73,7 @@ const AvatarStack = ({ attendees = [] }) => (
 );
 
 // ────────── Meeting Card ──────────────────────────────────────────────────────
-const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, isDarkMode }) => {
+const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, onSummary, isDarkMode }) => {
   const sc = STATUS_COLORS[meeting.status] || STATUS_COLORS.upcoming;
   const joinable = canJoin(meeting);
 
@@ -140,6 +141,15 @@ const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, is
               title="Delete Meeting"
             >
               <IoTrashOutline size={15} />
+            </button>
+          )}
+          {meeting.aiSummary && (
+            <button
+              onClick={() => onSummary(meeting)}
+              className="p-1.5 rounded-lg text-amber-500 hover:bg-amber-50 transition-colors"
+              title="View AI Summary"
+            >
+              <IoSparklesOutline size={15} />
             </button>
           )}
           {joinable && (
@@ -381,6 +391,31 @@ const NotesModal = ({ meeting, onClose, onSaved, isDarkMode, adminId }) => {
   );
 };
 
+// ────────── Summary Modal ────────────────────────────────────────────────────
+const SummaryModal = ({ meeting, onClose, isDarkMode }) => (
+  <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[300] flex items-center justify-center p-4">
+    <div className={`w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden ${isDarkMode ? "bg-slate-900" : "bg-white"}`}>
+      <div className="bg-gradient-to-r from-amber-500 to-orange-500 p-5 flex items-center justify-between">
+        <div className="flex items-center gap-2 text-white">
+          <IoSparklesOutline size={20} />
+          <h2 className="font-black text-sm uppercase tracking-wider">AI Meeting Summary</h2>
+        </div>
+        <button onClick={onClose} className="text-white/70 hover:text-white cursor-pointer"><IoCloseOutline size={22} /></button>
+      </div>
+      <div className="p-8 max-h-[70vh] overflow-y-auto">
+        <h3 className={`text-lg font-black mb-4 ${isDarkMode ? "text-white" : "text-slate-800"}`}>{meeting.title}</h3>
+        <div 
+          className={`prose prose-sm max-w-none ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}
+          dangerouslySetInnerHTML={{ __html: (meeting.aiSummary || "").replace(/\n/g, '<br/>') }}
+        />
+      </div>
+      <div className="p-5 border-t border-slate-800 flex justify-end">
+        <button onClick={onClose} className="px-6 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+);
+
 // ────────── MAIN MEETINGS PAGE ────────────────────────────────────────────────
 export default function Meetings() {
   const { user } = useAuth();
@@ -394,6 +429,7 @@ export default function Meetings() {
   const [tab, setTab] = useState("upcoming");
   const [showSchedule, setShowSchedule] = useState(false);
   const [notesTarget, setNotesTarget] = useState(null);
+  const [summaryTarget, setSummaryTarget] = useState(null);
 
   const isAdmin =
     user?.role === "admin" ||
@@ -561,6 +597,7 @@ export default function Meetings() {
               onCancel={handleCancel}
               onDelete={handleDelete}
               onNotes={setNotesTarget}
+              onSummary={setSummaryTarget}
             />
           ))}
         </div>
@@ -583,6 +620,13 @@ export default function Meetings() {
           adminId={user._id}
           onClose={() => setNotesTarget(null)}
           onSaved={() => { fetchMeetings(); showToast("Notes saved!", "success"); }}
+        />
+      )}
+      {summaryTarget && (
+        <SummaryModal
+          meeting={summaryTarget}
+          isDarkMode={isDarkMode}
+          onClose={() => setSummaryTarget(null)}
         />
       )}
     </div>
