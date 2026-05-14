@@ -203,23 +203,23 @@ app.use((req, res, next) => {
 });
 
 // API Routes - Registered BEFORE static files to ensure they are handled first
-app.use("/api", employeeRoutes);
-app.use("/api", attendanceRoutes);
-app.use("/api", taskRoutes);
-app.use("/api", meetingRoutes);
-app.use("/api", leaveRoutes);
-app.use("/api", settingsRoutes);
-app.use("/api", workHourRoutes);
-app.use("/api", projectRoutes);
-app.use("/api", adminRoutes);
-app.use("/api", clientRoutes);
-app.use("/api/departments", departmentRoutes);
-app.use("/api/requests", requestRoutes);
-app.use("/api/kanban", kanbanRoutes);
-app.use("/api/notifications", notificationRoutes);
-app.use("/api/company-overview", companyOverviewRoutes);
-app.use("/api/kpi", kpiRoutes); // Unified to /api/kpi
-app.use("/api/permissions", permissionRoutes);
+app.use("/service", employeeRoutes);
+app.use("/service", attendanceRoutes);
+app.use("/service", taskRoutes);
+app.use("/service", meetingRoutes);
+app.use("/service", leaveRoutes);
+app.use("/service", settingsRoutes);
+app.use("/service", workHourRoutes);
+app.use("/service", projectRoutes);
+app.use("/service", adminRoutes);
+app.use("/service", clientRoutes);
+app.use("/service/departments", departmentRoutes);
+app.use("/service/requests", requestRoutes);
+app.use("/service/kanban", kanbanRoutes);
+app.use("/service/notifications", notificationRoutes);
+app.use("/service/company-overview", companyOverviewRoutes);
+app.use("/service/kpi", kpiRoutes); // Unified to /service/kpi
+app.use("/service/permissions", permissionRoutes);
 
 // Static Asset Serving
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
