@@ -81,6 +81,10 @@ export default function MeetingRoom() {
           if (r.data.meeting.chatHistory) {
             setMessages(r.data.meeting.chatHistory);
           }
+          // If already started (e.g. refresh), join automatically
+          if (r.data.meeting.status === "ongoing") {
+            handleJoin();
+          }
         })
         .catch(() => navigate("/meetings"))
         .finally(() => setLoading(false));
@@ -278,6 +282,7 @@ export default function MeetingRoom() {
     });
 
     startTranscription();
+    setTranscript(""); // Reset local transcript on join to avoid duplicates
   };
 
   const leaveMeeting = () => {
@@ -365,23 +370,25 @@ export default function MeetingRoom() {
         timestamp: new Date()
       };
       socket.emit("meeting_chat", { roomId: meeting.roomId, message: msg });
-      axios.post(`${API_BASE_URL}/api/meetings/${meeting._id}/chat`, msg);
+      axios.post(`${API_BASE_URL}/meetings/${meeting._id}/chat`, msg);
       setChatMessage("");
+      // Add to local state immediately for better UX
+      setMessages(prev => [...prev, msg]);
     }
   };
 
   const handleGenerateSummary = async () => {
-    if (transcript.length < 50) {
-      alert("The transcript is too short! Please talk for a bit longer so the AI has enough information to summarize.");
+    if (transcript.length < 5) { // Matching backend
+      alert("Please talk a bit more before generating a summary!");
       return;
     }
     setIsGeneratingSummary(true);
     try {
       // First save the current transcript
-      await axios.post(`${API_BASE_URL}/api/meetings/${meeting._id}/transcript`, { transcript });
+      await axios.post(`${API_BASE_URL}/meetings/${meeting._id}/transcript`, { transcript });
       
       // Then call summarize
-      const res = await axios.post(`${API_BASE_URL}/api/meetings/${meeting._id}/summarize`);
+      const res = await axios.post(`${API_BASE_URL}/meetings/${meeting._id}/summarize`);
       setAiSummary(res.data.summary);
     } catch (err) {
       console.error("Summary error:", err);
@@ -525,7 +532,20 @@ export default function MeetingRoom() {
                     <button onClick={() => setAiSummary("")} className="text-slate-400 hover:text-white text-xs font-bold">Close</button>
                   </div>
                   <div className={`prose prose-sm max-w-none ${isDarkMode ? "prose-invert text-slate-300" : "text-slate-600"}`} dangerouslySetInnerHTML={{ __html: aiSummary.replace(/\n/g, '<br/>') }} />
-                  <div className="mt-8 pt-6 border-t border-slate-800 flex justify-end">
+                  <div className="mt-8 pt-6 border-t border-slate-800 flex justify-end gap-3">
+                    <button 
+                      onClick={() => {
+                        const blob = new Blob([aiSummary.replace(/<br\/>/g, '\n')], { type: 'text/plain' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `Summary_${meeting.title}.txt`;
+                        a.click();
+                      }}
+                      className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold"
+                    >
+                      Download .txt
+                    </button>
                     <button onClick={() => setAiSummary("")} className="px-6 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">Done</button>
                   </div>
                 </div>
@@ -537,7 +557,23 @@ export default function MeetingRoom() {
               <div className={`w-80 border-l flex flex-col z-40 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-100"}`}>
                 <div className="p-4 border-b flex items-center justify-between">
                   <h3 className="font-black text-xs uppercase tracking-widest text-slate-400">Meeting Chat</h3>
-                  <button onClick={() => setShowChat(false)} className="text-slate-400 hover:text-white text-xs font-bold">Close</button>
+                  <div className="flex gap-2">
+                    <button 
+                      onClick={() => {
+                        const content = messages.map(m => `[${new Date(m.timestamp).toLocaleTimeString()}] ${m.userName}: ${m.text}`).join('\n');
+                        const blob = new Blob([content], { type: 'text/plain' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `Chat_${meeting.title}.txt`;
+                        a.click();
+                      }}
+                      className="text-indigo-400 hover:text-white text-[9px] font-bold uppercase tracking-tighter"
+                    >
+                      Download
+                    </button>
+                    <button onClick={() => setShowChat(false)} className="text-slate-400 hover:text-white text-xs font-bold">Close</button>
+                  </div>
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   {messages.map((m, i) => (

@@ -419,6 +419,19 @@ const SummaryModal = ({ meeting, onClose, isDarkMode }) => (
         />
       </div>
       <div className="p-5 border-t border-slate-800 flex justify-end">
+        <button 
+          onClick={() => {
+            const blob = new Blob([(meeting.aiSummary || "").replace(/<br\/>/g, '\n')], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Summary_${meeting.title}.txt`;
+            a.click();
+          }}
+          className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold"
+        >
+          Download .txt
+        </button>
         <button onClick={onClose} className="px-6 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">Close</button>
       </div>
     </div>

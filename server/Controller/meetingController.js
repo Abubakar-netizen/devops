@@ -274,8 +274,9 @@ export const addNotes = async (req, res) => {
 // ─── SAVE CHAT MESSAGE ──────────────────────────────────────────────────────
 export const saveChatMessage = async (req, res) => {
   try {
-    const { meetingId, text, senderId, userName } = req.body;
-    const meeting = await Meeting.findById(meetingId);
+    const { id } = req.params;
+    const { text, senderId, userName } = req.body;
+    const meeting = await Meeting.findById(id);
     if (!meeting) return res.status(404).json({ message: "Meeting not found." });
 
     meeting.chatHistory.push({
@@ -294,8 +295,9 @@ export const saveChatMessage = async (req, res) => {
 // ─── SAVE TRANSCRIPT ─────────────────────────────────────────────────────────
 export const saveTranscript = async (req, res) => {
   try {
-    const { meetingId, transcript } = req.body;
-    const meeting = await Meeting.findById(meetingId);
+    const { id } = req.params;
+    const { transcript } = req.body;
+    const meeting = await Meeting.findById(id);
     if (!meeting) return res.status(404).json({ message: "Meeting not found." });
 
     meeting.transcript = (meeting.transcript || "") + "\n" + transcript;
@@ -314,8 +316,8 @@ export const generateAiSummary = async (req, res) => {
     if (!meeting) return res.status(404).json({ message: "Meeting not found." });
 
     const text = meeting.transcript || "";
-    if (!text || text.length < 50) {
-      return res.status(400).json({ message: "Transcript too short for AI summary." });
+    if (!text || text.length < 5) { // Reduced to 5 characters for testing
+      return res.status(400).json({ message: "Transcript too short for AI summary. Talk more!" });
     }
 
     // --- AI Logic Simulation ---
