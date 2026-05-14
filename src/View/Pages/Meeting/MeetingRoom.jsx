@@ -378,8 +378,9 @@ export default function MeetingRoom() {
   };
 
   const handleGenerateSummary = async () => {
-    if (transcript.length < 5) { // Matching backend
-      alert("Please talk a bit more before generating a summary!");
+    const wordCount = transcript.trim().split(/\s+/).filter(w => w.length > 0).length;
+    if (wordCount < 10) {
+      alert("Please speak at least 10 words before generating a summary!");
       return;
     }
     setIsGeneratingSummary(true);

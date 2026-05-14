@@ -92,7 +92,13 @@ function createWindow() {
     return ["media", "audioCapture", "videoCapture", "notifications", "display-capture"].includes(permission);
   });
 
-  // 3. Load the Application
+  // 3. Enable Screen Sharing (Display Media)
+  session.setDisplayMediaRequestHandler((request, callback) => {
+    // Enable this to use the native OS picker
+    callback({ video: true, audio: true }); 
+  });
+
+  // 4. Load the Application
   const startUrl = getAppUrl();
   console.log(`[Electron] Launching application at: ${startUrl}`);
   

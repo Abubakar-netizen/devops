@@ -147,28 +147,37 @@ const MeetingCard = ({ meeting, isAdmin, onJoin, onCancel, onDelete, onNotes, on
           {meeting.chatHistory && meeting.chatHistory.length > 0 && (
             <button
               onClick={() => onChat(meeting)}
-              className="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-[10px] font-bold rounded-xl transition-all active:scale-95 border border-indigo-100"
               title="View Chat History"
             >
-              <IoChatbubbleEllipsesOutline size={15} />
+              <IoChatbubbleEllipsesOutline size={13} />
+              Chat
             </button>
           )}
           {meeting.aiSummary && (
             <button
-              onClick={() => onSummary(meeting)}
-              className="p-1.5 rounded-lg text-amber-500 hover:bg-amber-50 transition-colors"
-              title="View AI Summary"
+              onClick={() => {
+                const blob = new Blob([meeting.aiSummary.replace(/<br\/>/g, '\n')], { type: 'text/plain' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Summary_${meeting.title}.txt`;
+                a.click();
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-[10px] font-bold rounded-xl transition-all active:scale-95 border border-emerald-100"
+              title="Download Summary"
             >
-              <IoSparklesOutline size={15} />
+              <IoSparklesOutline size={13} />
+              Summary
             </button>
           )}
           {joinable && (
             <button
               onClick={() => onJoin(meeting)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all active:scale-95 shadow-md shadow-indigo-500/30"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded-xl transition-all active:scale-95 shadow-md shadow-indigo-500/30"
             >
               <IoVideocamOutline size={13} />
-              Join
+              Join Call
             </button>
           )}
         </div>
