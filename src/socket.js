@@ -5,11 +5,11 @@ import { API_BASE_URL } from "./config";
 const socketUrl = API_BASE_URL.replace(/\/api$/, "");
 
 export const socket = io(API_BASE_URL, {
-  transports: ["polling", "websocket"], // Polling first for firewall bypass, then upgrade
+  transports: ["polling"], // Force polling only for Hostinger stability
   reconnection: true,
   reconnectionAttempts: 10,
-  reconnectionDelay: 2000,
-  timeout: 20000, // Increase timeout for slower VPS connections
+  reconnectionDelay: 5000,
+  timeout: 45000,
   autoConnect: true,
   withCredentials: true,
 });
