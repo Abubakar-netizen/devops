@@ -10,7 +10,7 @@ export const socket = io(socketUrl, {
   reconnection: true,
   reconnectionAttempts: 10,
   reconnectionDelay: 1000,
-  transports: ["websocket", "polling"], // Explicitly allow both for Hostinger compatibility
+  transports: ["polling", "websocket"],
 });
 
 socket.on("connect", () => {

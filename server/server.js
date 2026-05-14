@@ -64,7 +64,7 @@ const io = new Server(httpServer, {
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   },
-  transports: ["websocket", "polling"],
+  transports: ["polling", "websocket"],
 });
 app.set("io", io);
 
