@@ -678,11 +678,15 @@ cron.schedule("* * * * *", async () => {
 
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
-app.use((req, res) => {
-  // If the request looks like a file (has an extension) or is an API call, return 404
-  if (req.path.includes(".") || req.path.startsWith("/api")) {
-    return res.status(404).send("Not found");
+app.get("*", (req, res) => {
+  // If the request looks like a file (has an extension) and reached here, it's a 404
+  if (req.path.includes(".") && !req.path.endsWith(".html")) {
+    return res.status(404).send("Asset not found");
   }
+  
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
   res.sendFile(path.join(__dirname, "../dist/index.html"));
 });
 
