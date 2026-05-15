@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, powerMonitor, Notification, Tray, Menu, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, powerMonitor, Notification, Tray, Menu, dialog, session } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const ZKLib = require("node-zklib");
@@ -213,6 +213,11 @@ if (!gotTheLock) {
     }
     createWindow();
     createTray();
+
+    // Clear cache to ensure the app loads the latest assets after an update
+    session.defaultSession.clearCache().then(() => {
+      console.log("[Electron] Cache cleared on startup.");
+    });
 
     // Poll system idle state every second and send to renderer
     setInterval(() => {
