@@ -679,15 +679,16 @@ cron.schedule("* * * * *", async () => {
 // The "catchall" handler: for any request that doesn't
 // match one above, send back React's index.html file.
 app.get("*", (req, res) => {
-  // If the request looks like a file (has an extension) and reached here, it's a 404
-  if (req.path.includes(".") && !req.path.endsWith(".html")) {
-    return res.status(404).send("Asset not found");
-  }
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  const indexPath = path.join(__dirname, "../dist/index.html");
   
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  res.setHeader("Pragma", "no-cache");
-  res.setHeader("Expires", "0");
-  res.sendFile(path.join(__dirname, "../dist/index.html"));
+  res.sendFile(indexPath, (err) => {
+    if (err) {
+      console.error("[Server] Error sending index.html:", err.message);
+      // If index.html is missing (e.g. during build), send a simple fallback
+      res.status(200).send("<html><body><h1>Loading...</h1><script>location.reload()</script></body></html>");
+    }
+  });
 });
 
 const PORT = process.env.TEST_PORT || process.env.PORT || 5000;
