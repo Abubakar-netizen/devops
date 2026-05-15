@@ -368,6 +368,7 @@ function AppRoutes() {
 
 // ====================== MAIN APP ======================
 export default function App() {
+  console.log("App Version: 1.0.5 - Cache Buster");
   return (
     <ToastProvider>
       <ConfirmProvider>
