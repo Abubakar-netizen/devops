@@ -8,8 +8,7 @@ import os from "os";
 import cron from "node-cron";
 import dotenv from "dotenv";
 
-// Force Google DNS to resolve MongoDB Atlas SRV records
-dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -179,12 +178,6 @@ app.use(express.json());
 const staticOptions = {
   maxAge: "1d",
   etag: true,
-  lastModified: true,
-  setHeaders: (res, path) => {
-    if (path.endsWith(".js") || path.endsWith(".css")) {
-      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-    }
-  },
 };
 
 app.use(
