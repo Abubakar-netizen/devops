@@ -102,7 +102,14 @@ export const getClientReport = async (req, res) => {
                 { project: { $in: projectIds } },
                 { client: clientId }
             ]
-        }).populate("employee", "fullName profilePicture");
+        }).populate({
+            path: "employee",
+            select: "fullName profilePicture department",
+            populate: {
+                path: "department",
+                select: "name"
+            }
+        });
 
         // Aggregated Performance Statistics
         const totalProjects = projects.length;
@@ -130,6 +137,8 @@ export const getClientReport = async (req, res) => {
 
         // Team load contribution for this client
         const teamStats = {};
+        const departmentStats = {};
+
         tasks.forEach(t => {
             if (t.employee) {
                 const eid = String(t.employee._id);
@@ -144,6 +153,15 @@ export const getClientReport = async (req, res) => {
                 teamStats[eid].totalTasks++;
                 if (t.status === 'Completed') teamStats[eid].completedTasks++;
                 teamStats[eid].seconds += (t.totalWorkedSeconds || 0);
+
+                const deptName = t.employee.department?.name || 'Unassigned';
+                if (!departmentStats[deptName]) {
+                    departmentStats[deptName] = {
+                        name: deptName,
+                        seconds: 0
+                    };
+                }
+                departmentStats[deptName].seconds += (t.totalWorkedSeconds || 0);
             }
         });
 
@@ -168,6 +186,10 @@ export const getClientReport = async (req, res) => {
                 teamReach: Object.keys(teamStats).length
             },
             projectBreakdown,
+            departmentAllocation: Object.values(departmentStats).sort((a, b) => b.seconds - a.seconds).map(s => ({
+                name: s.name,
+                hours: (s.seconds / 3600).toFixed(1)
+            })),
             resourceAllocation: Object.values(teamStats).sort((a, b) => b.seconds - a.seconds).map(s => ({
                 ...s,
                 hours: (s.seconds / 3600).toFixed(1)
@@ -185,7 +207,8 @@ export const getClientReport = async (req, res) => {
                 employee: t.employee ? {
                     _id: t.employee._id,
                     fullName: t.employee.fullName,
-                    profilePicture: t.employee.profilePicture
+                    profilePicture: t.employee.profilePicture,
+                    department: t.employee.department?.name || 'Unassigned'
                 } : null,
                 project: projects.find(p => String(p._id) === String(t.project))?.name || 'Special Task',
                 hours: (t.totalWorkedSeconds / 3600).toFixed(1),

@@ -9,6 +9,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
+      '/service': 'http://localhost:5000',
       '/socket.io': {
         target: 'ws://localhost:5000',
         ws: true
