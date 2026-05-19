@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../../../config";
@@ -18,8 +18,12 @@ import {
     FaUserAstronaut,
     FaProjectDiagram,
     FaEnvelope,
-    FaRocket
+    FaRocket,
+    FaFilePdf,
+    FaDownload
 } from "react-icons/fa";
+import { jsPDF } from "jspdf";
+import { toPng } from "html-to-image";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -40,6 +44,8 @@ const ClientReport = () => {
     const { showToast } = useToast();
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [showPdfPreview, setShowPdfPreview] = useState(false);
+    const reportRef = useRef(null);
 
     // Task Assignment Modal State
     const [assignModalOpen, setAssignModalOpen] = useState(false);
@@ -137,6 +143,63 @@ const ClientReport = () => {
         }
     };
 
+    const handleGeneratePDF = async () => {
+        let wasPreviewClosed = false;
+        if (!showPdfPreview) {
+            wasPreviewClosed = true;
+            setShowPdfPreview(true);
+            await new Promise(resolve => setTimeout(resolve, 300));
+        }
+
+        if (!reportRef.current) {
+            if (wasPreviewClosed) setShowPdfPreview(false);
+            return;
+        }
+
+        try {
+            const element = reportRef.current;
+            const imgData = await toPng(element, { 
+                backgroundColor: '#ffffff',
+                pixelRatio: 2,
+                skipFonts: true,
+            });
+            const pdf = new jsPDF("l", "mm", "a4");
+            const imgProps = pdf.getImageProperties(imgData);
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            let heightLeft = pdfHeight;
+            let position = 0;
+            const pageHeight = pdf.internal.pageSize.getHeight();
+
+            pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
+            heightLeft -= pageHeight;
+
+            while (heightLeft > 0) {
+                position = heightLeft - pdfHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
+                heightLeft -= pageHeight;
+            }
+
+            const fileName = `${report.clientIdentity.company}_Analytics_${new Date().toISOString().split('T')[0]}.pdf`;
+
+            if (window.electron && window.electron.saveFile) {
+                const pdfBase64 = pdf.output("datauristring").split(",")[1];
+                await window.electron.saveFile(fileName, pdfBase64);
+            } else {
+                pdf.save(fileName);
+            }
+        } catch (error) {
+            console.error("PDF Generation Error:", error);
+            showToast("Failed to generate PDF", "error");
+        } finally {
+            if (wasPreviewClosed) {
+                setShowPdfPreview(false);
+            }
+        }
+    };
+
 
     if (loading) return (
         <div className="flex h-screen items-center justify-center bg-slate-950">
@@ -163,39 +226,47 @@ const ClientReport = () => {
     };
 
     return (
-        <div className={`min-h-screen p-8 lg:p-12 transition-all duration-500 ${isDarkMode ? 'bg-slate-950 text-white' : 'bg-gray-50 text-slate-900'}`}>
-            <div className="w-full mx-auto space-y-12">
+        <div className={`min-h-screen p-4 lg:p-6 transition-all duration-500 ${isDarkMode ? 'bg-slate-950 text-white' : 'bg-gray-50 text-slate-900'}`}>
+            <div className="w-full mx-auto space-y-8">
 
                 {/* Enterprise Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-8">
                     <div className="space-y-4 md:space-y-6 w-full">
                         <button
                             onClick={() => navigate(-1)}
-                            className={`flex items-center gap-3 px-5 py-2.5 md:px-6 md:py-3 rounded-2xl border shadow-lg transition-all font-black uppercase text-[9px] md:text-[10px] tracking-[0.2em] active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white' : 'bg-white border-gray-100 text-gray-400 hover:text-gray-900'}`}
+                            className={`flex items-center gap-3 px-4 py-2 md:px-5 md:py-2.5 rounded-xl border shadow-md transition-all font-black uppercase text-[9px] md:text-[10px] tracking-[0.2em] active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white' : 'bg-white border-gray-100 text-gray-400 hover:text-gray-900'}`}
                         >
                             <FaArrowLeft /> BACK
                         </button>
                         <div className="w-full">
-                            <p className="text-emerald-500 font-extrabold text-[9px] md:text-[10px] tracking-[0.4em] uppercase mb-2 md:mb-3">Strategic Profile</p>
-                            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tighter leading-tight flex flex-wrap items-center gap-3 md:gap-6">
+                            <p className="text-emerald-500 font-extrabold text-[9px] md:text-[10px] tracking-[0.4em] uppercase mb-1 md:mb-2">Strategic Profile</p>
+                            <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tighter leading-tight flex flex-wrap items-center gap-3 md:gap-4">
                                 {clientIdentity.company}
-                                <span className={`px-3 py-1 rounded-full text-[8px] md:text-[10px] font-black uppercase shadow-xl ${clientIdentity.status === 'active' ? 'bg-emerald-900/20 text-emerald-400' : 'bg-rose-900/20 text-rose-500'}`}>
+                                <span className={`px-2 py-0.5 rounded-full text-[8px] md:text-[9px] font-black uppercase shadow-md ${clientIdentity.status === 'active' ? 'bg-emerald-900/20 text-emerald-400' : 'bg-rose-900/20 text-rose-500'}`}>
                                     {clientIdentity.status}
                                 </span>
                             </h1>
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center md:items-stretch lg:items-center gap-4 md:gap-6 w-full md:w-auto">
-                        <button
-                            onClick={() => setAssignModalOpen(true)}
-                            className="flex-1 md:flex-none px-6 py-4 md:px-8 md:py-4 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.4em] rounded-[20px] md:rounded-[24px] shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3 md:gap-4 border-none cursor-pointer"
-                        >
-                            <FaPlus /> DEPLOY DIRECTIVE
-                        </button>
-                        <div className={`p-5 md:p-8 rounded-[28px] md:rounded-[32px] border flex flex-col gap-4 min-w-0 md:min-w-[320px] shadow-2xl transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
-                            <div className="flex items-center gap-3 md:gap-4">
-                                <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-emerald-600/10 flex items-center justify-center text-emerald-500 flex-shrink-0">
+                    <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center md:items-stretch lg:items-center gap-4 w-full md:w-auto">
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => setAssignModalOpen(true)}
+                                className="flex-1 md:flex-none px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.2em] rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 border-none cursor-pointer"
+                            >
+                                <FaPlus /> DEPLOY
+                            </button>
+                            <button
+                                onClick={() => setShowPdfPreview(true)}
+                                className="flex-1 md:flex-none px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[9px] tracking-[0.2em] rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 border-none cursor-pointer"
+                            >
+                                <FaFilePdf /> PDF
+                            </button>
+                        </div>
+                        <div className={`p-4 md:p-5 rounded-2xl border flex flex-col gap-3 min-w-0 md:min-w-[280px] shadow-md transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-emerald-600/10 flex items-center justify-center text-emerald-500 flex-shrink-0">
                                     <FaEnvelope size={12} />
                                 </div>
                                 <div className="min-w-0">
@@ -217,29 +288,29 @@ const ClientReport = () => {
                 </div>
 
                 {/* Global Metrics Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                     {[
                         { label: "Strategic Units", val: enterpriseStats.totalProjects, icon: <FaProjectDiagram />, color: "text-blue-500", bg: "bg-blue-500/10" },
                         { label: "Assignment Vol", val: enterpriseStats.totalTasks, icon: <FaTasks />, color: "text-emerald-500", bg: "bg-emerald-500/10" },
                         { label: "Resource Impact", val: `${enterpriseStats.totalManHours}h`, icon: <FaClock />, color: "text-amber-500", bg: "bg-amber-500/10" },
                         { label: "Portfolio Health", val: `${enterpriseStats.avgProjectHealth}%`, icon: <FaRocket />, color: "text-purple-500", bg: "bg-purple-500/10" },
                     ].map((m, i) => (
-                        <div key={i} className={`p-5 md:p-8 rounded-[30px] md:rounded-[40px] border transition-all duration-500 hover:-translate-y-1 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-emerald-950/10' : 'bg-white border-gray-100 shadow-lg'}`}>
-                            <div className={`w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl flex items-center justify-center mb-4 md:mb-6 shadow-lg ${m.bg} ${m.color}`}>
+                        <div key={i} className={`p-4 md:p-5 rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-md' : 'bg-white border-gray-100 shadow-md'}`}>
+                            <div className={`w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center mb-3 md:mb-4 shadow-sm ${m.bg} ${m.color}`}>
                                 {m.icon}
                             </div>
-                            <p className="text-[8px] md:text-[10px] font-black text-slate-500 uppercase tracking-[0.1em] md:tracking-[0.2em] mb-1 md:mb-2">{m.label}</p>
-                            <p className={`text-xl md:text-4xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{m.val}</p>
+                            <p className="text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-[0.1em] md:tracking-[0.15em] mb-1">{m.label}</p>
+                            <p className={`text-lg md:text-2xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{m.val}</p>
                         </div>
                     ))}
                 </div>
 
                 {/* Tactical Visuals & Team Performance */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                    <div className={`lg:col-span-8 p-10 rounded-[48px] border ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-xl'}`}>
-                        <div className="flex justify-between items-center mb-10 pb-6 border-b border-slate-800/50">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className={`lg:col-span-8 p-6 rounded-2xl border ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-md' : 'bg-white border-gray-100 shadow-md'}`}>
+                        <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-800/50">
                             <div>
-                                <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500 mb-2">Account Resource Velocity</h3>
+                                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500 mb-1">Account Resource Velocity</h3>
                                 <p className="text-xs font-medium text-slate-500">Service hour distribution for this account</p>
                             </div>
                             <FaBolt className="text-emerald-500" />
@@ -249,8 +320,8 @@ const ClientReport = () => {
                         </div>
                     </div>
 
-                    <div className={`lg:col-span-4 p-10 rounded-[48px] border flex flex-col ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-xl'}`}>
-                        <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-8">Operational Specialists</h3>
+                    <div className={`lg:col-span-4 p-6 rounded-2xl border flex flex-col ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-md' : 'bg-white border-gray-100 shadow-md'}`}>
+                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mb-6">Operational Specialists</h3>
                         <div className="space-y-4 overflow-y-auto max-h-[250px] custom-scrollbar pr-2">
                             {resourceAllocation?.map((member, i) => (
                                 <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-slate-950/40 border border-slate-800/50">
@@ -274,40 +345,40 @@ const ClientReport = () => {
                 </div>
 
                 {/* Strategic Operational Breakdown */}
-                <div className="space-y-8">
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.5em] text-blue-500 flex items-center gap-4">
-                        <div className="w-10 h-[2px] bg-blue-600"></div>
+                <div className="space-y-6">
+                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 flex items-center gap-3">
+                        <div className="w-8 h-[2px] bg-blue-600"></div>
                         Strategic Operational Breakdown
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {projectBreakdown.map(proj => (
                             <div
                                 key={proj._id}
                                 onClick={() => navigate(`/projects/${proj._id}`)}
-                                className={`group p-8 rounded-[40px] border shadow-2xl transition-all cursor-pointer hover:-translate-y-2 ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:border-blue-900/50' : 'bg-white border-gray-100 hover:border-blue-100'}`}
+                                className={`group p-6 rounded-2xl border shadow-md transition-all cursor-pointer hover:-translate-y-1 ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:border-blue-900/50' : 'bg-white border-gray-100 hover:border-blue-100'}`}
                             >
-                                <div className="flex justify-between items-start mb-10">
-                                    <div className="flex items-center gap-6">
-                                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all group-hover:rotate-[360deg] duration-1000 shadow-xl ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
-                                            <FaProjectDiagram size={24} />
+                                <div className="flex justify-between items-start mb-6">
+                                    <div className="flex items-center gap-4">
+                                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all group-hover:rotate-[360deg] duration-1000 shadow-sm ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+                                            <FaProjectDiagram size={20} />
                                         </div>
                                         <div>
-                                            <h4 className="text-2xl font-black tracking-tighter">{proj.name}</h4>
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{proj.completedTaskVolume}/{proj.taskVolume} PROTOCOLS FINALIZED</p>
+                                            <h4 className="text-xl font-black tracking-tighter">{proj.name}</h4>
+                                            <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{proj.completedTaskVolume}/{proj.taskVolume} PROTOCOLS FINALIZED</p>
                                         </div>
                                     </div>
-                                    <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border shadow-sm ${proj.status === 'active' ? 'bg-emerald-900/20 border-emerald-900/50 text-emerald-500' : 'bg-blue-900/20 border-blue-900/50 text-blue-500'}`}>
+                                    <span className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border shadow-sm ${proj.status === 'active' ? 'bg-emerald-900/20 border-emerald-900/50 text-emerald-500' : 'bg-blue-900/20 border-blue-900/50 text-blue-500'}`}>
                                         {proj.status}
                                     </span>
                                 </div>
-                                <div className="grid grid-cols-2 gap-8 mb-8">
-                                    <div className="p-4 rounded-3xl bg-slate-950/40 border border-slate-800/50">
-                                        <p className="text-[9px] font-black text-slate-500 uppercase mb-1">Time Investment</p>
-                                        <p className="text-xl font-black text-blue-600">{proj.hoursInvested}h</p>
+                                <div className="grid grid-cols-2 gap-4 mb-6">
+                                    <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800/50">
+                                        <p className="text-[8px] font-black text-slate-500 uppercase mb-1">Time Investment</p>
+                                        <p className="text-lg font-black text-blue-600">{proj.hoursInvested}h</p>
                                     </div>
-                                    <div className="p-4 rounded-3xl bg-slate-950/40 border border-slate-800/50">
-                                        <p className="text-[9px] font-black text-slate-500 uppercase mb-1">Integrity Rate</p>
-                                        <p className="text-xl font-black text-emerald-500">{proj.progress}%</p>
+                                    <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800/50">
+                                        <p className="text-[8px] font-black text-slate-500 uppercase mb-1">Integrity Rate</p>
+                                        <p className="text-lg font-black text-emerald-500">{proj.progress}%</p>
                                     </div>
                                 </div>
                                 <div className="h-1.5 w-full rounded-full bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
@@ -322,12 +393,12 @@ const ClientReport = () => {
                 </div>
 
                 {/* Task Execution Log */}
-                <div className="space-y-8">
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.5em] text-emerald-500 flex items-center gap-4">
-                        <div className="w-10 h-[2px] bg-emerald-600"></div>
+                <div className="space-y-6">
+                    <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500 flex items-center gap-3">
+                        <div className="w-8 h-[2px] bg-emerald-600"></div>
                         Task Execution Log
                     </h3>
-                    <div className={`rounded-[32px] border overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-xl'}`}>
+                    <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-md'}`}>
                         {/* Desktop Table View */}
                         <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left border-collapse">
@@ -432,15 +503,15 @@ const ClientReport = () => {
 
                 {/* Intelligence Profile */}
                 {clientIdentity.intelligence && (
-                    <div className={`p-8 md:p-12 rounded-[40px] md:rounded-[56px] border border-dashed relative overflow-hidden group ${isDarkMode ? 'bg-blue-950/10 border-blue-800/40' : 'bg-blue-50/50 border-blue-200 shadow-xl'}`}>
-                        <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity hidden md:block">
-                            <FaInfoCircle size={120} className="rotate-12" />
+                    <div className={`p-6 md:p-8 rounded-2xl border border-dashed relative overflow-hidden group ${isDarkMode ? 'bg-blue-950/10 border-blue-800/40' : 'bg-blue-50/50 border-blue-200 shadow-md'}`}>
+                        <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity hidden md:block">
+                            <FaInfoCircle size={80} className="rotate-12" />
                         </div>
-                        <h4 className="text-[10px] md:text-[11px] font-black uppercase tracking-[0.4em] md:tracking-[0.5em] text-emerald-500 mb-6 md:mb-8 flex items-center gap-4">
-                            <div className="w-8 h-[2px] bg-emerald-600"></div>
+                        <h4 className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] md:tracking-[0.4em] text-emerald-500 mb-4 md:mb-6 flex items-center gap-3">
+                            <div className="w-6 h-[2px] bg-emerald-600"></div>
                             CLIENT STRATEGY & INTELLIGENCE PROFILE
                         </h4>
-                        <p className={`text-xl md:text-2xl font-medium leading-relaxed italic max-w-4xl tracking-tight ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                        <p className={`text-lg md:text-xl font-medium leading-relaxed italic max-w-4xl tracking-tight ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                             "{clientIdentity.intelligence}"
                         </p>
                     </div>
@@ -606,6 +677,129 @@ const ClientReport = () => {
                     </div>
                 )
             }
+
+            {/* PDF Preview Modal */}
+            {showPdfPreview && (
+                <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center z-[200] p-4 animate-fadeIn overflow-y-auto">
+                    <div className="w-full max-w-5xl h-[95vh] flex flex-col items-center gap-4">
+                        <div className="flex justify-between items-center w-full max-w-5xl mt-4 shrink-0">
+                            <h2 className="text-white font-black uppercase tracking-widest text-xs">Report Preview</h2>
+                            <div className="flex gap-2">
+                                <button onClick={handleGeneratePDF} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all cursor-pointer flex items-center gap-2 border-none">
+                                    <FaDownload /> Save PDF
+                                </button>
+                                <button onClick={() => setShowPdfPreview(false)} className="bg-white/10 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all cursor-pointer flex items-center gap-2 border-none">
+                                    <FaTimes /> Close
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="flex-1 w-full max-w-[297mm] bg-white shadow-2xl overflow-y-auto custom-scrollbar border-8 border-white/5 mb-4 shrink-0">
+                            <div ref={reportRef} className="bg-white p-[15mm] text-gray-900 w-full min-h-max" style={{ fontFamily: 'sans-serif' }}>
+                                {/* PDF HEADER */}
+                                <div className="border-b-4 border-emerald-600 pb-4 mb-8 flex justify-between items-end">
+                                    <div>
+                                        <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Strategic Analytics Report</p>
+                                        <h1 className="text-3xl font-black tracking-tighter text-slate-800 mb-1 uppercase">{clientIdentity.company}</h1>
+                                        {clientIdentity.email && <p className="text-[10px] font-bold text-slate-500">{clientIdentity.email} • {clientIdentity.phone || 'N/A'}</p>}
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Generated On</p>
+                                        <p className="text-[10px] font-bold text-slate-600">{new Date().toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+
+                                {/* METRICS */}
+                                <div className="grid grid-cols-4 gap-4 mb-8">
+                                    {[
+                                        { label: "Strategic Units", val: enterpriseStats.totalProjects },
+                                        { label: "Assignment Vol", val: enterpriseStats.totalTasks },
+                                        { label: "Resource Impact", val: `${enterpriseStats.totalManHours}h` },
+                                        { label: "Portfolio Health", val: `${enterpriseStats.avgProjectHealth}%` },
+                                    ].map((m, i) => (
+                                        <div key={i} className="p-4 border border-gray-200 rounded-xl bg-gray-50">
+                                            <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">{m.label}</p>
+                                            <p className="text-xl font-black text-slate-800">{m.val}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Specialists (Without Hours) */}
+                                <div className="mb-8">
+                                    <h3 className="text-[11px] font-black text-emerald-600 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4">Operational Specialists</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        {resourceAllocation?.map((member, i) => (
+                                            <div key={i} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg bg-gray-50">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 font-black text-xs">
+                                                        {member.name.charAt(0)}
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs font-black text-slate-800 tracking-tight">{member.name}</p>
+                                                        <p className="text-[8px] font-bold text-slate-500 uppercase">{member.completedTasks}/{member.totalTasks} Protocols</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Strategic Breakdown */}
+                                <div className="mb-8">
+                                    <h3 className="text-[11px] font-black text-emerald-600 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4">Strategic Breakdown</h3>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        {projectBreakdown.map(proj => (
+                                            <div key={proj._id} className="p-4 border border-gray-200 rounded-xl bg-gray-50">
+                                                <h4 className="text-sm font-black text-slate-800 tracking-tighter mb-1">{proj.name}</h4>
+                                                <div className="flex justify-between items-center mb-3">
+                                                    <p className="text-[8px] font-black uppercase tracking-widest text-slate-500">{proj.completedTaskVolume}/{proj.taskVolume} Protocols</p>
+                                                    <span className="text-[8px] font-black uppercase text-slate-400 bg-white px-2 py-0.5 rounded border border-gray-200">{proj.status}</span>
+                                                </div>
+                                                <div className="h-1.5 w-full rounded-full bg-gray-200 overflow-hidden">
+                                                    <div className="h-full bg-emerald-500" style={{ width: `${proj.progress}%` }}></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Tasks */}
+                                <div>
+                                    <h3 className="text-[11px] font-black text-emerald-600 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4">Task Execution Log</h3>
+                                    <table className="w-full text-[8px] text-left border-collapse">
+                                        <thead className="bg-gray-100 border-y border-gray-200">
+                                            <tr>
+                                                <th className="px-2 py-2 font-black uppercase text-slate-500">Operation</th>
+                                                <th className="px-2 py-2 font-black uppercase text-slate-500">Resource</th>
+                                                <th className="px-2 py-2 font-black uppercase text-slate-500">Context</th>
+                                                <th className="px-2 py-2 font-black uppercase text-slate-500 text-right">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {report.allTasks && report.allTasks.length > 0 ? report.allTasks.map(task => (
+                                                <tr key={task._id}>
+                                                    <td className="px-2 py-2 font-bold text-slate-700">{task.title}</td>
+                                                    <td className="px-2 py-2 font-bold text-slate-600">{task.employee?.fullName || 'Unassigned'}</td>
+                                                    <td className="px-2 py-2 font-bold text-slate-600">
+                                                        <span className="px-2 py-0.5 rounded text-[7px] font-black uppercase bg-slate-200 text-slate-600">{task.project}</span>
+                                                    </td>
+                                                    <td className="px-2 py-2 font-bold text-slate-600 text-right">
+                                                        <span className={`px-2 py-0.5 rounded-full text-[7px] font-black uppercase ${task.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{task.status}</span>
+                                                    </td>
+                                                </tr>
+                                            )) : (
+                                                <tr>
+                                                    <td colSpan="4" className="py-4 text-center text-slate-400">No task activity detected.</td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
 
             <style dangerouslySetInnerHTML={{
