@@ -450,24 +450,24 @@ const AdminClient = () => {
     );
 
     return (
-        <div className={`p-8 min-h-screen transition-all duration-500 ${isDarkMode ? 'bg-slate-950 text-white' : 'bg-gray-50 text-slate-900'}`}>
-            <div className="max-w-full mx-auto space-y-10">
+        <div className={`p-4 min-h-screen transition-all duration-500 ${isDarkMode ? 'bg-slate-950 text-white' : 'bg-gray-50 text-slate-900'}`}>
+            <div className="max-w-full mx-auto space-y-5">
                 {viewMode === "list" ? (
                     <>
                         {/* Header Section */}
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <div>
-                                <p className="text-blue-500 font-black text-[10px] tracking-[0.4em] uppercase mb-2">Client Operations</p>
-                                <h1 className="text-4xl font-black tracking-tighter flex items-center gap-4">
+                                <p className="text-blue-500 font-black text-[9px] tracking-[0.3em] uppercase mb-1">Client Operations</p>
+                                <h1 className="text-2xl font-black tracking-tighter flex items-center gap-3">
                                     Client <span className="text-blue-600">Database</span>
 
                                 </h1>
                             </div>
                             {(isSystemAdmin || checkPermission("manage_clients")) && (
-                                <div className="flex gap-4 flex-wrap">
+                                <div className="flex gap-2 flex-wrap">
                                     <button
                                         onClick={() => handleOpenModal()}
-                                        className="group px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[10px] tracking-[0.4em] rounded-[24px] shadow-2xl shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-4 border-none cursor-pointer"
+                                        className="group px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-4 border-none cursor-pointer"
                                     >
                                         <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center group-hover:rotate-90 transition-transform">
                                             <FaPlus size={12} />
@@ -479,7 +479,7 @@ const AdminClient = () => {
                                             setBulkModalOpen(true);
                                             fetchTaskDependencies();
                                         }}
-                                        className={`flex items-center gap-3 px-8 py-4 rounded-[24px] font-black uppercase text-[10px] tracking-[0.4em] transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700 shadow-purple-900/20' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50 shadow-purple-900/10'}`}
+                                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black uppercase text-[9px] tracking-[0.3em] transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700 shadow-purple-900/20' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50 shadow-purple-900/10'}`}
                                     >
                                         <div className="w-6 h-6 bg-purple-500/20 rounded-lg flex items-center justify-center">
                                             <FaPlus size={12} className="text-purple-500" />
@@ -498,14 +498,14 @@ const AdminClient = () => {
                                 { label: "Integrations", val: clients.filter(c => new Date(c.createdAt) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)).length || 0, icon: <FaPlus />, color: "text-purple-500", bg: "bg-purple-500/10" },
                                 { label: "Portfolio Status", val: "Stable", icon: <FaRocket />, color: "text-amber-500", bg: "bg-amber-500/10" },
                             ].map((stat, i) => (
-                                <div key={i} className={`p-6 rounded-[32px] border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                                <div key={i} className={`p-3 rounded-xl border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                     <div className="flex items-center gap-4">
-                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${stat.bg} ${stat.color}`}>
+                                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${stat.bg} ${stat.color}`}>
                                             {stat.icon}
                                         </div>
                                         <div>
                                             <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{stat.label}</p>
-                                            <h4 className={`text-2xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
+                                            <h4 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -513,18 +513,18 @@ const AdminClient = () => {
                         </div>
 
                         {/* Client Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {clients.map((client) => (
                                 <div
                                     key={client._id}
                                     onClick={() => fetchClientDetails(client._id)}
-                                    className={`group relative rounded-[40px] border p-8 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer ${isDarkMode
+                                    className={`group relative rounded-2xl border p-4 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer ${isDarkMode
                                         ? 'bg-slate-900 border-slate-800 hover:border-blue-900/50 shadow-blue-950/20'
                                         : 'bg-white border-gray-100 hover:border-blue-100 shadow-blue-900/5'
                                         }`}
                                 >
                                     <div className="flex justify-between items-start mb-6">
-                                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner ${isDarkMode ? 'bg-slate-950 text-blue-500' : 'bg-blue-50 text-blue-600'}`}>
+                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-inner ${isDarkMode ? 'bg-slate-950 text-blue-500' : 'bg-blue-50 text-blue-600'}`}>
                                             <FaBuilding size={24} />
                                         </div>
                                         {(isSystemAdmin || checkPermission("manage_clients")) && (
@@ -537,11 +537,11 @@ const AdminClient = () => {
 
                                     <div className="space-y-4">
                                         <div>
-                                            <h3 className={`text-xl font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{client.companyName}</h3>
+                                            <h3 className={`text-base font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{client.companyName}</h3>
                                             <p className="text-[10px] font-black uppercase text-blue-500 tracking-widest">{client.name}</p>
                                         </div>
 
-                                        <div className="space-y-2 pt-4 border-t border-dashed border-slate-700/50">
+                                        <div className="space-y-1.5 pt-3 border-t border-dashed border-slate-700/50">
                                             <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
                                                 <FaEnvelope size={12} className="text-blue-500" />
                                                 <span className="truncate">{client.email || 'NO_IDENT_MAIL'}</span>
@@ -555,7 +555,7 @@ const AdminClient = () => {
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between pt-6">
+                                        <div className="flex items-center justify-between pt-3">
                                             <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest ${client.status === 'active' ? 'bg-emerald-900/20 text-emerald-500 border border-emerald-900/50' : 'bg-rose-900/20 text-rose-600 border border-rose-900/50'}`}>
                                                 {client.status}
                                             </span>
@@ -586,17 +586,17 @@ const AdminClient = () => {
                 ) : (
                     <div className="animate-fadeIn">
                         {/* Detail Page View */}
-                        <div className="flex flex-col md:flex-row justify-between items-start mb-12 gap-8">
+                        <div className="flex flex-col md:flex-row justify-between items-start mb-5 gap-4">
                             <div className="flex-1">
                                 <button
                                     onClick={() => setViewMode("list")}
-                                    className={`flex items-center gap-3 mb-6 font-black uppercase text-[10px] tracking-widest ${isDarkMode ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-all cursor-pointer`}
+                                    className={`flex items-center gap-2 mb-3 font-black uppercase text-[9px] tracking-widest ${isDarkMode ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-all cursor-pointer`}
                                 >
                                     <FaTimes /> Back to Directory
                                 </button>
-                                <p className="text-blue-500 font-black text-[10px] tracking-[0.5em] uppercase mb-3">Client Profile Analysis</p>
+                                <p className="text-blue-500 font-black text-[9px] tracking-[0.3em] uppercase mb-1">Client Profile Analysis</p>
                                 <h2 className="text-5xl font-black tracking-tighter">{selectedClientDetails.client.companyName}</h2>
-                                <div className="flex items-center gap-4 mt-6">
+                                <div className="flex items-center gap-3 mt-3 flex-wrap">
                                     <span className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                         Account Manager: <span className="text-blue-500">{selectedClientDetails.client.name}</span>
                                     </span>
@@ -611,16 +611,16 @@ const AdminClient = () => {
                                 </div>
                             </div>
 
-                            <div className={`p-6 rounded-3xl border flex flex-col gap-3 min-w-[280px] ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                            <div className={`p-4 rounded-xl border flex flex-col gap-2 min-w-[220px] ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                 <button
                                     onClick={() => navigate(`/adminClient/${selectedClientDetails.client._id}/report`)}
-                                    className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[10px] tracking-[0.3em] rounded-2xl shadow-xl shadow-blue-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
+                                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.2em] rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
                                 >
                                     <FaRocket /> VIEW STRATEGIC REPORT
                                 </button>
                                 <button
                                     onClick={() => navigate(`/client/${selectedClientDetails.client._id}/kanban`)}
-                                    className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[10px] tracking-[0.3em] rounded-2xl shadow-xl shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
+                                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[9px] tracking-[0.2em] rounded-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
                                 >
                                     <FaTasks /> VIEW WORK FLOW (KANBAN)
                                 </button>
@@ -636,18 +636,18 @@ const AdminClient = () => {
                         </div>
 
                         {/* Client Strategic Vitals */}
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                             {[
                                 { label: "CONNECTED OPERATIONS", val: selectedClientDetails.projects.length, sub: "Active Projects", icon: <FaProjectDiagram />, color: "text-blue-500", bg: "bg-blue-500/10" },
                                 { label: "TOTAL PROTOCOLS", val: selectedClientDetails.allTasks?.length || 0, sub: "Assignments", icon: <FaTasks />, color: "text-emerald-500", bg: "bg-emerald-500/10" },
                                 { label: "PROTOCOL EFFICIENCY", val: selectedClientDetails.projects.length > 0 ? `${Math.round(selectedClientDetails.projects.reduce((acc, p) => acc + calculateProgress(p), 0) / selectedClientDetails.projects.length)}%` : "0%", sub: "Avg. Progress", icon: <FaRocket />, color: "text-purple-500", bg: "bg-purple-500/10" },
                                 { label: "RELATIONSHIP MATURITY", val: new Date(selectedClientDetails.client.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), sub: "Partner Since", icon: <FaCalendarAlt />, color: "text-amber-500", bg: "bg-amber-500/10" },
                             ].map((stat, i) => (
-                                <div key={i} className={`p-6 rounded-[32px] border transition-all duration-300 hover:shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                                <div key={i} className={`p-3 rounded-xl border transition-all duration-300 hover:shadow-lg ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                     <div className="flex items-start justify-between">
                                         <div>
                                             <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">{stat.label}</p>
-                                            <h4 className={`text-3xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
+                                            <h4 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
                                             <p className="text-[10px] font-bold text-slate-500 mt-1">{stat.sub}</p>
                                         </div>
                                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${stat.bg} ${stat.color}`}>
@@ -658,9 +658,9 @@ const AdminClient = () => {
                             ))}
                         </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             {/* Associated Projects Section */}
-                            <div className={`p-8 rounded-[40px] border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                            <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                 <div className="flex justify-between items-center mb-10">
                                     <h4 className="text-xs font-black uppercase tracking-[0.3em] flex items-center gap-3">
                                         <div className="w-2 h-6 bg-blue-600 rounded-full"></div>
@@ -677,7 +677,7 @@ const AdminClient = () => {
                                             <div
                                                 key={proj._id}
                                                 onClick={() => navigate(`/projects/${proj._id}`)}
-                                                className={`p-6 rounded-3xl border transition-all hover:scale-[1.02] cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-blue-900' : 'bg-gray-50 border-gray-50 hover:bg-white hover:shadow-xl'}`}
+                                                className={`p-3 rounded-xl border transition-all hover:scale-[1.01] cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-blue-900' : 'bg-gray-50 border-gray-50 hover:bg-white hover:shadow-xl'}`}
                                             >
                                                 <div className="flex justify-between items-center mb-4">
                                                     <p className="text-base font-black tracking-tight">{proj.name}</p>
@@ -704,7 +704,7 @@ const AdminClient = () => {
                             </div>
 
                             {/* Client Tasks Section */}
-                            <div className={`p-8 rounded-[40px] border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                            <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                 <div className="flex justify-between items-center mb-10">
                                     <h4 className="text-xs font-black uppercase tracking-[0.3em] flex items-center gap-3">
                                         <div className="w-2 h-6 bg-emerald-600 rounded-full"></div>
@@ -725,7 +725,7 @@ const AdminClient = () => {
                                 </div>
                                 <div className="space-y-4 overflow-y-auto max-h-[400px] custom-scrollbar pr-2">
                                     {selectedClientDetails.allTasks && selectedClientDetails.allTasks.length > 0 ? selectedClientDetails.allTasks.map(task => (
-                                        <div key={task._id} className={`p-6 rounded-3xl border transition-all hover:scale-[1.02] ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-emerald-900' : 'bg-gray-50 border-gray-50 hover:bg-white hover:shadow-xl'}`}>
+                                        <div key={task._id} className={`p-3 rounded-xl border transition-all hover:scale-[1.01] ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-emerald-900' : 'bg-gray-50 border-gray-50 hover:bg-white hover:shadow-xl'}`}>
                                             <div className="flex justify-between items-center">
                                                 <div>
                                                     <p className="text-base font-black tracking-tight">{task.title}</p>
@@ -796,8 +796,8 @@ const AdminClient = () => {
 
                         {/* Analysis Notes Section */}
                         {selectedClientDetails.client.intelligence && (
-                            <div className={`mt-10 p-10 rounded-[48px] border relative overflow-hidden ${isDarkMode ? 'bg-blue-900/5 border-blue-900/20' : 'bg-blue-50/30 border-blue-100'}`}>
-                                <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-blue-500 mb-6">Client Analysis & Strategy Notes</h4>
+                            <div className={`mt-4 p-5 rounded-2xl border relative overflow-hidden ${isDarkMode ? 'bg-blue-900/5 border-blue-900/20' : 'bg-blue-50/30 border-blue-100'}`}>
+                                <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-blue-500 mb-3">Client Analysis & Strategy Notes</h4>
                                 <p className={`text-sm font-medium leading-relaxed italic ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                                     "{selectedClientDetails.client.intelligence}"
                                 </p>
@@ -814,7 +814,7 @@ const AdminClient = () => {
                         <div className={`p-10 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white'}`}>
                             <div>
                                 <p className={`text-[10px] font-black uppercase tracking-[0.4em] mb-2 ${isDarkMode ? 'text-blue-500' : 'text-white/70'}`}>Register New Client</p>
-                                <h2 className="text-3xl font-black tracking-tighter">{isEdit ? 'Update Profile' : 'Register New Client'}</h2>
+                                <h2 className="text-xl font-black tracking-tighter">{isEdit ? 'Update Profile' : 'Register New Client'}</h2>
                             </div>
                             <button
                                 onClick={() => setShowModal(false)}
@@ -915,7 +915,7 @@ const AdminClient = () => {
                                 </div>
                                 <button
                                     type="submit"
-                                    className="px-12 py-5 bg-blue-600 text-white font-black uppercase text-[10px] tracking-[0.4em] rounded-[24px] shadow-2xl shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-4 border-none cursor-pointer"
+                                    className="px-12 py-5 bg-blue-600 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-4 border-none cursor-pointer"
                                 >
                                     {isEdit ? 'Save Changes' : 'Register'}
                                 </button>
@@ -1004,13 +1004,13 @@ const AdminClient = () => {
                                     <div className="grid grid-cols-2 gap-6">
                                         <button
                                             onClick={() => handleReview("approve")}
-                                            className="py-5 bg-emerald-600 text-white font-black uppercase text-[10px] tracking-[0.4em] rounded-[24px] shadow-2xl shadow-emerald-900/40 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer border-none"
+                                            className="py-5 bg-emerald-600 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-emerald-900/40 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer border-none"
                                         >
                                             Approve Protocol
                                         </button>
                                         <button
                                             onClick={() => handleReview("reject")}
-                                            className="py-5 bg-rose-600 text-white font-black uppercase text-[10px] tracking-[0.4em] rounded-[24px] shadow-2xl shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all cursor-pointer border-none"
+                                            className="py-5 bg-rose-600 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all cursor-pointer border-none"
                                         >
                                             Request Revision
                                         </button>
@@ -1297,7 +1297,7 @@ const AdminClient = () => {
                         <div className={`p-8 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-purple-600 text-white'}`}>
                             <div>
                                 <p className={`text-[10px] font-black uppercase tracking-[0.3em] mb-1 ${isDarkMode ? 'text-purple-500' : 'text-white/70'}`}>Bulk Operations</p>
-                                <h2 className={`text-3xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-white'}`}>Strategic Deployment</h2>
+                                <h2 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-white'}`}>Strategic Deployment</h2>
                             </div>
                             <button
                                 onClick={() => setBulkModalOpen(false)}
@@ -1308,7 +1308,7 @@ const AdminClient = () => {
                         </div>
 
                         <div className="p-10 overflow-y-auto custom-scrollbar space-y-10">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 {/* Left Side: Assignees */}
                                 <div className="space-y-4">
                                     <label className="text-[10px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">SELECT PERSONNEL</label>
