@@ -134,11 +134,11 @@ const KanbanBoard = () => {
         setLoading(true);
         try {
             const params = currentClientId ? { clientId: currentClientId } : {};
-            const response = await axios.get(`${API_BASE_URL}/api/kanban`, { params });
+            const response = await axios.get(`${API_BASE_URL}/kanban`, { params });
             setBoardData(response.data);
 
             if (currentClientId) {
-                const clientRes = await axios.get(`${API_BASE_URL}/api/clients/${currentClientId}`);
+                const clientRes = await axios.get(`${API_BASE_URL}/clients/${currentClientId}`);
                 setClientInfo(clientRes.data);
             } else {
                 setClientInfo(null);
@@ -258,7 +258,7 @@ const KanbanBoard = () => {
                 updatePayload.assignedTo = null;
             }
 
-            await axios.patch(`${API_BASE_URL}/api/kanban/task/${taskId}/status`, updatePayload);
+            await axios.patch(`${API_BASE_URL}/kanban/task/${taskId}/status`, updatePayload);
             showToast(`Status updated to ${newStatus}`, "success");
             fetchBoardData();
         } catch (error) {
@@ -454,9 +454,9 @@ const KanbanBoard = () => {
 
             try {
                 if (newPriority !== item.priority) {
-                    await axios.patch(`${API_BASE_URL}/api/kanban/task/${taskId}`, { priority: newPriority });
+                    await axios.patch(`${API_BASE_URL}/kanban/task/${taskId}`, { priority: newPriority });
                 }
-                await axios.post(`${API_BASE_URL}/api/kanban/reorder`, {
+                await axios.post(`${API_BASE_URL}/kanban/reorder`, {
                     itemIds: nextTargetList.map(i => i._id)
                 });
                 fetchBoardData();
@@ -486,9 +486,9 @@ const KanbanBoard = () => {
 
             try {
                 if (newPriority !== item.priority) {
-                    await axios.patch(`${API_BASE_URL}/api/kanban/task/${taskId}`, { priority: newPriority });
+                    await axios.patch(`${API_BASE_URL}/kanban/task/${taskId}`, { priority: newPriority });
                 }
-                await axios.post(`${API_BASE_URL}/api/kanban/reorder`, {
+                await axios.post(`${API_BASE_URL}/kanban/reorder`, {
                     itemIds: nextTargetList.map(i => i._id)
                 });
                 fetchBoardData();
@@ -512,7 +512,7 @@ const KanbanBoard = () => {
 
     const handleToggleBullet = async (taskId, bulletId) => {
         try {
-            await axios.patch(`${API_BASE_URL}/api/kanban/task/${taskId}/bullet/${bulletId}/toggle`);
+            await axios.patch(`${API_BASE_URL}/kanban/task/${taskId}/bullet/${bulletId}/toggle`);
             fetchBoardData();
         } catch (error) {
             console.error("Error toggling bullet:", error);
@@ -544,7 +544,7 @@ const KanbanBoard = () => {
             const isPersistentPhase = ["Filter Data", "Requirements", "Assigned to", "Review"].includes(currentItem.status);
 
             if (isPersistentPhase) {
-                await axios.post(`${API_BASE_URL}/api/kanban/task/${currentItem._id}/split`, {
+                await axios.post(`${API_BASE_URL}/kanban/task/${currentItem._id}/split`, {
                     chunks: [currentItem.title],
                     targetStatus: finalStatus,
                     isClone: true,
@@ -556,7 +556,7 @@ const KanbanBoard = () => {
                 });
                 showToast(`Cloned to ${finalStatus}`, "success");
             } else {
-                await axios.patch(`${API_BASE_URL}/api/kanban/task/${currentItem._id}/status`, {
+                await axios.patch(`${API_BASE_URL}/kanban/task/${currentItem._id}/status`, {
                     assignedTo: selectedEmployee,
                     status: finalStatus,
                     deadline: assignDeadline || undefined,
@@ -600,7 +600,7 @@ const KanbanBoard = () => {
 
     const handleSaveRequirements = async () => {
         try {
-            await axios.patch(`${API_BASE_URL}/api/kanban/task/${requirementsItem._id}/requirements`, {
+            await axios.patch(`${API_BASE_URL}/kanban/task/${requirementsItem._id}/requirements`, {
                 requirements: requirementsList
             });
             showToast("Requirements saved!", "success");
@@ -644,7 +644,7 @@ const KanbanBoard = () => {
                 payload.bulletPoints = payload.bulletPoints.filter(b => b.trim() !== '').map(text => ({ text, isCompleted: false }));
             }
 
-            await axios.post(`${API_BASE_URL}/api/kanban`, payload);
+            await axios.post(`${API_BASE_URL}/kanban`, payload);
             showToast("Item added successfully", "success");
             setShowAddModal(false);
             setFormData({
@@ -667,7 +667,7 @@ const KanbanBoard = () => {
     const handleDeleteItem = async (taskId) => {
         if (!window.confirm("Are you sure you want to delete this item?")) return;
         try {
-            await axios.delete(`${API_BASE_URL}/api/kanban/task/${taskId}`);
+            await axios.delete(`${API_BASE_URL}/kanban/task/${taskId}`);
             showToast("Item deleted", "success");
             fetchBoardData();
         } catch (error) {
@@ -678,7 +678,7 @@ const KanbanBoard = () => {
 
     const handleAutoCopy = async (item, targetStatus) => {
         try {
-            await axios.post(`${API_BASE_URL}/api/kanban/task/${item._id}/split`, {
+            await axios.post(`${API_BASE_URL}/kanban/task/${item._id}/split`, {
                 chunks: [item.title],
                 targetStatus: targetStatus,
                 isClone: true,
@@ -716,7 +716,7 @@ const KanbanBoard = () => {
             const filteredBullets = bullets.filter(b => b.trim() !== "");
             const bulletPoints = filteredBullets.map(text => ({ text, isCompleted: false }));
 
-            await axios.patch(`${API_BASE_URL}/api/kanban/task/${editingItem._id}`, { // Changed endpoint to update task details
+            await axios.patch(`${API_BASE_URL}/kanban/task/${editingItem._id}`, { // Changed endpoint to update task details
                 title: formData.title,
                 description: formData.description,
                 priority: formData.priority,
@@ -782,7 +782,7 @@ const KanbanBoard = () => {
             const targetStatus = isRefining ? "Requirements" : "Filter Data";
 
             // 1. Create child items
-            await axios.post(`${API_BASE_URL}/api/kanban/task/${currentItem._id}/split`, {
+            await axios.post(`${API_BASE_URL}/kanban/task/${currentItem._id}/split`, {
                 chunks: filteredChunks,
                 targetStatus: targetStatus,
                 overrideData: {
@@ -801,7 +801,7 @@ const KanbanBoard = () => {
                 updatePayload.chunks = filteredChunks.map(c => ({ text: c.text, priority: c.priority, status: 'Pending' }));
             }
 
-            await axios.patch(`${API_BASE_URL}/api/kanban/task/${currentItem._id}/status`, updatePayload);
+            await axios.patch(`${API_BASE_URL}/kanban/task/${currentItem._id}/status`, updatePayload);
 
             showToast(isRefining ? "Requirements defined successfully!" : "Data divided into chunks", "success");
             setShowSplitModal(false);
@@ -1205,7 +1205,7 @@ const KanbanBoard = () => {
                                                                                 const newReqs = [...item.requirements];
                                                                                 newReqs[ridx].isCompleted = !newReqs[ridx].isCompleted;
                                                                                 try {
-                                                                                    await axios.patch(`${API_BASE_URL}/api/kanban/task/${item._id}/requirements`, { requirements: newReqs });
+                                                                                    await axios.patch(`${API_BASE_URL}/kanban/task/${item._id}/requirements`, { requirements: newReqs });
                                                                                     fetchBoardData();
                                                                                 } catch (err) { }
                                                                             }}
@@ -1221,7 +1221,7 @@ const KanbanBoard = () => {
                                                                                     const newReqs = [...item.requirements];
                                                                                     newReqs.splice(ridx, 1);
                                                                                     try {
-                                                                                        await axios.patch(`${API_BASE_URL}/api/kanban/task/${item._id}/requirements`, { requirements: newReqs });
+                                                                                        await axios.patch(`${API_BASE_URL}/kanban/task/${item._id}/requirements`, { requirements: newReqs });
                                                                                         fetchBoardData();
                                                                                     } catch (err) { }
                                                                                 }}
@@ -1259,7 +1259,7 @@ const KanbanBoard = () => {
                                                                                 e.preventDefault();
                                                                                 try {
                                                                                     const newReqs = [...(item.requirements || []), { text: e.target.value.trim(), isCompleted: false }];
-                                                                                    await axios.patch(`${API_BASE_URL}/api/kanban/task/${item._id}/requirements`, { requirements: newReqs });
+                                                                                    await axios.patch(`${API_BASE_URL}/kanban/task/${item._id}/requirements`, { requirements: newReqs });
                                                                                     setInlineReqTexts(prev => ({ ...prev, [item._id]: '' }));
                                                                                     fetchBoardData();
                                                                                 } catch (err) { }

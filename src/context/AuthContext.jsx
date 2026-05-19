@@ -186,7 +186,7 @@ export const AuthProvider = ({ children }) => {
       PushNotifications.addListener('registration', async (token) => {
         console.log('[Push] Registration success, token:', token.value);
         try {
-          await axios.post(`${API_BASE_URL}/api/notifications/register-token`, {
+          await axios.post(`${API_BASE_URL}/notifications/register-token`, {
             employeeId: uId,
             token: token.value,
             platform: Capacitor.getPlatform()

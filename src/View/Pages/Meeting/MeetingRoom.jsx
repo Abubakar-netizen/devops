@@ -75,7 +75,7 @@ export default function MeetingRoom() {
   useEffect(() => {
     if (!meeting && id && canAccess) {
       axios
-        .get(`${API_BASE_URL}/api/meetings/${id}`)
+        .get(`${API_BASE_URL}/meetings/${id}`)
         .then((r) => {
           setMeeting(r.data.meeting);
           if (r.data.meeting.chatHistory) {

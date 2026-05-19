@@ -2329,11 +2329,12 @@ export const checkSubscriptionProgressions = async (app) => {
 export const getAllActiveTasks = async (req, res) => {
   try {
     const tasks = await Task.find({ 
-      status: { $in: ["Pending", "In Progress", "Under Review"] },
       isTemplate: { $ne: true }
     })
     .populate("employees", "fullName")
     .populate("employee", "fullName")
+    .populate("client", "name companyName")
+    .populate("assignedBy", "fullName")
     .sort({ updatedAt: -1 });
 
     res.json(tasks);

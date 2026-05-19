@@ -33,7 +33,7 @@ const KPIHub = () => {
     const fetchKPIData = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`${API_BASE_URL}/api/kpi/overview`);
+            const res = await axios.get(`${API_BASE_URL}/kpi/overview`);
             if (res.data.success) {
                 setData(res.data);
             }

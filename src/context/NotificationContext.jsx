@@ -44,7 +44,7 @@ export const NotificationProvider = ({ children }) => {
       const adminPromise = axios.get(`${API_BASE_URL}/admin/pending-reviews?userId=${user._id}`)
         .catch(() => ({ data: [] }));
 
-      const empPromise = axios.get(`${API_BASE_URL}/api/notifications/employee/${user._id}`)
+      const empPromise = axios.get(`${API_BASE_URL}/notifications/employee/${user._id}`)
         .catch(() => ({ data: [] }));
 
       const [adminRes, empRes] = await Promise.all([adminPromise, empPromise]);

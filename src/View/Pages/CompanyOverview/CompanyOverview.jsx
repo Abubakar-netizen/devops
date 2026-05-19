@@ -206,8 +206,8 @@ const CompanyOverview = () => {
   const fetchAll = useCallback(async () => {
     try {
       const [overviewRes, adminStatsRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/api/company-overview`),
-        axios.get(`${API_BASE_URL}/api/admin/stats`),
+        axios.get(`${API_BASE_URL}/company-overview`),
+        axios.get(`${API_BASE_URL}/admin/stats`),
       ]);
       if (overviewRes.data.success) setData(overviewRes.data.data);
       if (adminStatsRes.data) setLiveStats(adminStatsRes.data);

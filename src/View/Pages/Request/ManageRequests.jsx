@@ -35,7 +35,7 @@ const ManageRequests = () => {
     const fetchAllRequests = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`${API_BASE_URL}/api/requests/all`);
+            const res = await axios.get(`${API_BASE_URL}/requests/all`);
             setRequests(res.data);
         } catch (err) {
             console.error("Error fetching all requests:", err);
@@ -49,7 +49,7 @@ const ManageRequests = () => {
 
         try {
             setActionLoading(true);
-            await axios.patch(`${API_BASE_URL}/api/requests/${selectedRequest._id}/status`, {
+            await axios.patch(`${API_BASE_URL}/requests/${selectedRequest._id}/status`, {
                 status,
                 feedback,
                 adminId: adminUser._id
@@ -70,7 +70,7 @@ const ManageRequests = () => {
 
         try {
             setActionLoading(true);
-            await axios.delete(`${API_BASE_URL}/api/requests/${requestId}`);
+            await axios.delete(`${API_BASE_URL}/requests/${requestId}`);
             fetchAllRequests();
         } catch (err) {
             console.error("Error deleting request:", err);

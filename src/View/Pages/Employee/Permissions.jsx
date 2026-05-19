@@ -59,7 +59,7 @@ const Permissions = () => {
   const fetchManageableEmployees = async () => {
     try {
       setFetchError(null);
-      const response = await axios.get(`${API_BASE_URL}/api/permissions/manageable/${user._id}`);
+      const response = await axios.get(`${API_BASE_URL}/permissions/manageable/${user._id}`);
       setEmployees(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Error fetching employees:", error);
@@ -98,7 +98,7 @@ const Permissions = () => {
     if (!selectedEmployee) return;
     setSaving(true);
     try {
-      await axios.post(`${API_BASE_URL}/api/permissions/update`, {
+      await axios.post(`${API_BASE_URL}/permissions/update`, {
         targetEmployeeId: selectedEmployee._id,
         permissions: currentPermissions,
         designation: currentDesignation, // Added designation update

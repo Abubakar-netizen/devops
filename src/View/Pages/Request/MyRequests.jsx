@@ -37,7 +37,7 @@ const MyRequests = () => {
     const fetchRequests = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`${API_BASE_URL}/api/requests/employee/${user._id}`);
+            const res = await axios.get(`${API_BASE_URL}/requests/employee/${user._id}`);
             setRequests(res.data);
         } catch (err) {
             console.error("Error fetching requests:", err);
@@ -52,7 +52,7 @@ const MyRequests = () => {
 
         try {
             setSubmitting(true);
-            await axios.post(`${API_BASE_URL}/api/requests/submit`, {
+            await axios.post(`${API_BASE_URL}/requests/submit`, {
                 ...formData,
                 employeeId: user._id
             });

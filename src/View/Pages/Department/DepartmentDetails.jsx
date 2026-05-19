@@ -31,9 +31,9 @@ const DepartmentDetails = () => {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const deptRes = await axios.get(`${API_BASE_URL}/api/departments/${id}`);
-            const memRes = await axios.get(`${API_BASE_URL}/api/departments/${id}/members`);
-            const projRes = await axios.get(`${API_BASE_URL}/api/departments/${id}/projects`); // Fetch projects
+            const deptRes = await axios.get(`${API_BASE_URL}/departments/${id}`);
+            const memRes = await axios.get(`${API_BASE_URL}/departments/${id}/members`);
+            const projRes = await axios.get(`${API_BASE_URL}/departments/${id}/projects`); // Fetch projects
 
             setDepartment(deptRes.data);
             setMembers(Array.isArray(memRes.data) ? memRes.data : []);

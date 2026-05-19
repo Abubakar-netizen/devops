@@ -49,7 +49,7 @@ const AdminDepartment = () => {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const deptRes = await axios.get(`${API_BASE_URL}/api/departments`);
+            const deptRes = await axios.get(`${API_BASE_URL}/departments`);
             const empRes = await axios.get(`${API_BASE_URL}/employees`);
 
             setDepartments(Array.isArray(deptRes.data) ? deptRes.data : []);
@@ -112,10 +112,10 @@ const AdminDepartment = () => {
             };
 
             if (isEdit) {
-                await axios.put(`${API_BASE_URL}/api/departments/${currentId}`, payload);
+                await axios.put(`${API_BASE_URL}/departments/${currentId}`, payload);
                 showToast("Department updated successfully", "success");
             } else {
-                await axios.post(`${API_BASE_URL}/api/departments`, payload);
+                await axios.post(`${API_BASE_URL}/departments`, payload);
                 showToast("Department created successfully", "success");
             }
             setIsModalOpen(false);
@@ -132,7 +132,7 @@ const AdminDepartment = () => {
 
     const handleDelete = async () => {
         try {
-            await axios.delete(`${API_BASE_URL}/api/departments/${deleteId}`);
+            await axios.delete(`${API_BASE_URL}/departments/${deleteId}`);
             showToast("Department deleted successfully", "success");
             setDeleteId(null);
             fetchData();
