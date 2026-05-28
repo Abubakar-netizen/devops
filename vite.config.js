@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: './',
+  base: '/',
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
