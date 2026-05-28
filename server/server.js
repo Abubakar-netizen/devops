@@ -178,6 +178,13 @@ app.use(express.json());
 const staticOptions = {
   maxAge: "1d",
   etag: true,
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
 };
 
 app.use(
