@@ -25,12 +25,31 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
   const { user } = useAuth();
   const { isDarkMode } = useTheme();
 
-  const isSystemAdmin = user?.role === "admin" || (user?.designation?.toLowerCase() || "").includes("admin");
-  const isTeamLead = (user?.designation?.toLowerCase() || "").includes("team lead");
+  const isSuperAdmin = user?.role === "superadmin" || (user?.designation?.toLowerCase() || "").replace(/\s+/g, "") === "superadmin";
   const userPermissions = user?.permissions || [];
 
-  const checkPermission = (permission) => {
-    return isSystemAdmin || isTeamLead || userPermissions.includes(permission);
+  const hasPermission = (required) => {
+    if (isSuperAdmin) return true;
+
+    // Direct match (for legacy strings or exact granular matches)
+    if (userPermissions.includes(required)) return true;
+
+    // Granular scope matching
+    if (required.includes(':')) {
+      const parts = required.split(':');
+      const module = parts[0];
+      const action = parts[1];
+
+      // If checking for module:action (e.g. 'tasks:view'), match ANY scope
+      if (parts.length === 2) {
+        if (userPermissions.includes(`${module}:${action}:own_dept`)) return true;
+        if (userPermissions.includes(`${module}:${action}:all_dept`)) return true;
+        if (userPermissions.includes(`${module}:full_access:all_dept`)) return true;
+        if (userPermissions.includes(`${module}:full_access:own_dept`)) return true;
+      }
+    }
+
+    return false;
   };
 
   const menu = [
@@ -51,7 +70,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       text: "Task Pool",
       icon: <IoClipboardOutline size={18} />,
       path: "/task-pool",
-      show: checkPermission("view_task_pool"),
+      show: hasPermission("task_pool:view") || hasPermission("view_task_pool"),
     },
     {
       text: "My Project",
@@ -101,103 +120,103 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       text: "Admin Dashboard",
       icon: <MdOutlineDashboard size={18} />,
       path: "/admin-dashboard",
-      show: checkPermission("manage_employees") || checkPermission("manage_tasks") || checkPermission("manage_projects") || checkPermission("view_admin_dashboard"),
+      show: isSuperAdmin,
     },
     {
       text: "Company Overview",
       icon: <IoPieChartOutline size={18} />,
       path: "/company-overview",
-      show: checkPermission("view_admin_dashboard") || isSystemAdmin,
+      show: hasPermission("company_overview:view") || hasPermission("view_admin_dashboard"),
     },
     {
       text: "Manage Task",
       icon: <IoClipboardOutline size={18} />,
       path: "/admintask",
-      show: checkPermission("manage_tasks"),
+      show: hasPermission("tasks:view") || hasPermission("manage_tasks"),
     },
     {
       text: "Global Workflow",
       icon: <FaTasks size={18} />,
       path: "/kanban",
-      show: checkPermission("global_workflow"),
+      show: hasPermission("kanban:view") || hasPermission("global_workflow"),
     },
     {
       text: "Task Pool",
       icon: <IoClipboardOutline size={18} />,
       path: "/admin-task-pool",
-      show: checkPermission("manage_task_pool"),
+      show: hasPermission("task_pool:view") || hasPermission("manage_task_pool"),
     },
     {
       text: "Employee Database",
       icon: <IoPersonAddOutline size={18} />,
       path: "/adminEmployee",
-      show: checkPermission("manage_employees"),
+      show: hasPermission("employees:view") || hasPermission("manage_employees"),
     },
     {
       text: "Permissions",
       icon: <FaShieldAlt size={18} />,
       path: "/permissions",
-      show: checkPermission("manage_employees") || (user?.department && user._id === user.department.head),
+      show: isSuperAdmin || userPermissions.some(p => p.startsWith("employees:edit")) || userPermissions.includes("manage_employees"),
     },
     {
       text: "Manage Attendance",
       icon: <IoCalendarOutline size={18} />,
       path: "/adminAttendence",
-      show: checkPermission("manage_attendance"),
+      show: hasPermission("attendance:view") || hasPermission("manage_attendance"),
     },
     {
       text: "Manage Project",
       icon: <IoBriefcaseOutline size={18} />,
       path: "/adminProject",
-      show: checkPermission("manage_projects"),
+      show: hasPermission("projects:view") || hasPermission("manage_projects"),
     },
     {
       text: "Departments",
       icon: <IoBriefcaseOutline size={18} />,
       path: "/adminDepartment",
-      show: checkPermission("manage_employees") || checkPermission("manage_settings"),
+      show: hasPermission("departments:view") || hasPermission("manage_settings") || hasPermission("manage_employees"),
     },
     {
       text: "Client Management",
       icon: <IoBriefcaseOutline size={18} />,
       path: "/adminClient",
-      show: checkPermission("manage_clients") || checkPermission("view_clients"),
+      show: hasPermission("clients:view") || hasPermission("manage_clients") || hasPermission("view_clients"),
     },
     {
       text: "Manage Leave",
       icon: <IoAirplaneOutline size={18} />,
       path: "/adminLeave",
-      show: checkPermission("manage_leave"),
+      show: hasPermission("leave:view") || hasPermission("manage_leave"),
     },
     {
       text: "Client Analytics",
       icon: <IoPieChartOutline size={18} />,
       path: "/client-reports",
-      show: checkPermission("manage_reports") || checkPermission("view_clients") || checkPermission("manage_clients"),
+      show: hasPermission("reports:view") || hasPermission("manage_reports") || hasPermission("manage_clients"),
     },
     {
       text: "Project Analytics",
       icon: <IoPieChartOutline size={18} />,
       path: "/project-reports",
-      show: checkPermission("manage_reports"),
+      show: hasPermission("reports:view") || hasPermission("manage_reports"),
     },
     {
       text: "Manage Requests",
       icon: <IoPaperPlane size={18} />,
       path: "/manage-requests",
-      show: checkPermission("manage_employees") || checkPermission("view_admin_dashboard"),
+      show: hasPermission("manage_employees") || hasPermission("view_admin_dashboard"),
     },
     {
       text: "KPI Hub",
       icon: <IoPieChartOutline size={18} />,
       path: "/kpi-hub",
-      show: user?.role === "superadmin" || user?.role === "admin",
+      show: isSuperAdmin || user?.role === "admin" || hasPermission("kpi_hub:view"),
     },
     {
       text: "Admin Setting",
       icon: <IoSettingsOutline size={18} />,
       path: "/adminSetting",
-      show: checkPermission("manage_settings"),
+      show: hasPermission("settings:view") || hasPermission("manage_settings"),
     },
   ];
 

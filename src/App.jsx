@@ -123,70 +123,58 @@ function AppRoutes() {
               {/* Tasks */}
               <Route
                 path="tasks"
-                element={
-                  <PermissionGate permissions={["view_tasks"]}>
-                    <Task />
-                  </PermissionGate>
-                }
+                element={<Task />}
               />
               <Route
                 path="admintask"
                 element={
-                  <PermissionGate permissions={["manage_tasks", "view_tasks"]}>
+                  <PermissionGate permissions={["tasks:view", "manage_tasks"]}>
                     <AdminTask />
                   </PermissionGate>
                 }
               />
               <Route
                 path="task-pool"
-                element={
-                  <PermissionGate permissions={["manage_task_pool", "view_task_pool"]}>
-                    <TaskPool viewMode="employee" />
-                  </PermissionGate>
-                }
+                element={<TaskPool viewMode="employee" />}
               />
               <Route
                 path="admin-task-pool"
                 element={
-                  <PermissionGate permissions={["manage_task_pool"]}>
+                  <PermissionGate permissions={["tasks:view", "manage_task_pool"]}>
                     <TaskPool viewMode="admin" />
                   </PermissionGate>
                 }
               />
               <Route
                 path="kanban"
-                element={
-                  <PermissionGate permissions={["manage_tasks", "view_tasks"]}>
-                    <KanbanBoard />
-                  </PermissionGate>
-                }
+                element={<KanbanBoard />}
               />
               <Route
                 path="client/:clientId/kanban"
-                element={
-                  <PermissionGate permissions={["manage_tasks", "view_tasks"]}>
-                    <KanbanBoard />
-                  </PermissionGate>
-                }
+                element={<KanbanBoard />}
               />
 
               {/* Employee Management */}
               <Route
                 path="adminEmployee"
                 element={
-                  <PermissionGate permissions={["manage_employees"]}>
+                  <PermissionGate permissions={["employees:view", "manage_employees"]}>
                     <AdminEmployee />
                   </PermissionGate>
                 }
               />
               <Route
                 path="permissions"
-                element={<Permissions />}
+                element={
+                  <PermissionGate permissions={["employees:edit", "manage_employees"]}>
+                    <Permissions />
+                  </PermissionGate>
+                }
               />
               <Route
                 path="adminDepartment"
                 element={
-                  <PermissionGate permissions={["manage_employees", "manage_settings"]}>
+                  <PermissionGate permissions={["departments:view", "manage_employees", "manage_settings"]}>
                     <AdminDepartment />
                   </PermissionGate>
                 }
@@ -194,7 +182,7 @@ function AppRoutes() {
               <Route
                 path="adminDepartment/:id"
                 element={
-                  <PermissionGate permissions={["manage_employees", "manage_settings"]}>
+                  <PermissionGate permissions={["departments:view", "manage_employees", "manage_settings"]}>
                     <DepartmentDetails />
                   </PermissionGate>
                 }
@@ -203,16 +191,12 @@ function AppRoutes() {
               {/* Projects */}
               <Route
                 path="projects"
-                element={
-                  <PermissionGate permissions={["view_projects"]}>
-                    <EmployeeProject />
-                  </PermissionGate>
-                }
+                element={<EmployeeProject />}
               />
               <Route
                 path="adminProject"
                 element={
-                  <PermissionGate permissions={["manage_projects", "view_projects"]}>
+                  <PermissionGate permissions={["projects:view", "manage_projects"]}>
                     <AdminProject />
                   </PermissionGate>
                 }
@@ -222,7 +206,7 @@ function AppRoutes() {
               <Route
                 path="adminClient"
                 element={
-                  <PermissionGate permissions={["manage_clients", "view_clients"]}>
+                  <PermissionGate permissions={["clients:view", "manage_clients"]}>
                     <AdminClient />
                   </PermissionGate>
                 }
@@ -230,7 +214,7 @@ function AppRoutes() {
               <Route
                 path="client-reports"
                 element={
-                  <PermissionGate permissions={["manage_reports", "view_clients"]}>
+                  <PermissionGate permissions={["reports:view", "manage_reports"]}>
                     <ClientAnalytics />
                   </PermissionGate>
                 }
@@ -238,7 +222,7 @@ function AppRoutes() {
               <Route
                 path="adminClient/:clientId/report"
                 element={
-                  <PermissionGate permissions={["manage_reports", "view_clients"]}>
+                  <PermissionGate permissions={["reports:view", "manage_reports"]}>
                     <ClientReport />
                   </PermissionGate>
                 }
@@ -247,16 +231,12 @@ function AppRoutes() {
               {/* Attendance */}
               <Route
                 path="attendence"
-                element={
-                  <PermissionGate permissions={["view_attendance"]}>
-                    <Attendence />
-                  </PermissionGate>
-                }
+                element={<Attendence />}
               />
               <Route
                 path="adminAttendence"
                 element={
-                  <PermissionGate permissions={["manage_attendance", "view_attendance"]}>
+                  <PermissionGate permissions={["attendance:view", "manage_attendance"]}>
                     <AdminAttendance />
                   </PermissionGate>
                 }
@@ -265,16 +245,12 @@ function AppRoutes() {
               {/* Leave */}
               <Route
                 path="leave"
-                element={
-                  <PermissionGate permissions={["view_leave"]}>
-                    <EmployeeLeave />
-                  </PermissionGate>
-                }
+                element={<EmployeeLeave />}
               />
               <Route
                 path="adminLeave"
                 element={
-                  <PermissionGate permissions={["manage_leave", "view_leave"]}>
+                  <PermissionGate permissions={["leave:view", "manage_leave"]}>
                     <AdminLeave />
                   </PermissionGate>
                 }
@@ -288,7 +264,7 @@ function AppRoutes() {
               <Route
                 path="manage-requests"
                 element={
-                  <PermissionGate permissions={["manage_employees", "view_admin_dashboard"]}>
+                  <PermissionGate permissions={["requests:view", "manage_employees"]}>
                     <ManageRequests />
                   </PermissionGate>
                 }
@@ -297,17 +273,13 @@ function AppRoutes() {
               {/* Reports */}
               <Route
                 path="reports"
-                element={
-                  <PermissionGate permissions={["view_reports"]}>
-                    <Reports />
-                  </PermissionGate>
-                }
+                element={<Reports />}
               />
               <Route
                 path="project-reports"
                 element={
                   isAdmin ? (
-                    <PermissionGate permissions={["manage_reports"]}>
+                    <PermissionGate permissions={["reports:view", "manage_reports"]}>
                       <ProjectReport />
                     </PermissionGate>
                   ) : (
@@ -325,9 +297,11 @@ function AppRoutes() {
               <Route
                 path="admin-dashboard"
                 element={
-                  <PermissionGate permissions={["manage_employees", "manage_tasks", "manage_projects", "view_admin_dashboard"]}>
+                  user?.role === "superadmin" ? (
                     <AdminDashboard />
-                  </PermissionGate>
+                  ) : (
+                    <Navigate to="/" replace />
+                  )
                 }
               />
               <Route
@@ -351,7 +325,7 @@ function AppRoutes() {
               <Route
                 path="adminSetting"
                 element={
-                  <PermissionGate permissions={["manage_settings", "view_settings"]}>
+                  <PermissionGate permissions={["settings:view", "manage_settings"]}>
                     <AdminSetting />
                   </PermissionGate>
                 }

@@ -17,6 +17,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { useToast } from "../../../context/ToastContext";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../../config";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 
 const AdminDepartment = () => {
     const { user } = useAuth();
@@ -163,12 +164,14 @@ const AdminDepartment = () => {
                         Institutional Infrastructure
                     </p>
                 </div>
-                <button
-                    onClick={openAddModal}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 font-black text-[10px] uppercase tracking-widest"
-                >
-                    <FaPlus size={12} /> Add Department
-                </button>
+                <PermissionGate permissions={["departments:add"]}>
+                    <button
+                        onClick={openAddModal}
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 font-black text-[10px] uppercase tracking-widest"
+                    >
+                        <FaPlus size={12} /> Add Department
+                    </button>
+                </PermissionGate>
             </div>
 
             {/* SEARCH */}
@@ -223,20 +226,24 @@ const AdminDepartment = () => {
                                             <FaBuilding size={20} />
                                         </div>
                                         <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); openEditModal(dept); }}
-                                                className={`p-2 rounded-lg transition-colors ${isDarkMode ? "hover:bg-slate-800 text-slate-400 hover:text-blue-400" : "hover:bg-slate-100 text-slate-500 hover:text-blue-600"
-                                                    }`}
-                                            >
-                                                <FaEdit size={14} />
-                                            </button>
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); confirmDelete(dept._id); }}
-                                                className={`p-2 rounded-lg transition-colors ${isDarkMode ? "hover:bg-slate-800 text-slate-400 hover:text-red-400" : "hover:bg-slate-100 text-slate-500 hover:text-red-600"
-                                                    }`}
-                                            >
-                                                <FaTrash size={14} />
-                                            </button>
+                                            <PermissionGate permissions={["departments:edit"]}>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); openEditModal(dept); }}
+                                                    className={`p-2 rounded-lg transition-colors ${isDarkMode ? "hover:bg-slate-800 text-slate-400 hover:text-blue-400" : "hover:bg-slate-100 text-slate-500 hover:text-blue-600"
+                                                        }`}
+                                                >
+                                                    <FaEdit size={14} />
+                                                </button>
+                                            </PermissionGate>
+                                            <PermissionGate permissions={["departments:delete"]}>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); confirmDelete(dept._id); }}
+                                                    className={`p-2 rounded-lg transition-colors ${isDarkMode ? "hover:bg-slate-800 text-slate-400 hover:text-red-400" : "hover:bg-slate-100 text-slate-500 hover:text-red-600"
+                                                        }`}
+                                                >
+                                                    <FaTrash size={14} />
+                                                </button>
+                                            </PermissionGate>
                                         </div>
                                     </div>
 

@@ -1,4 +1,6 @@
 import GeneralRequest from "../Model/GeneralRequest.js";
+import Employee from "../Model/employee.js";
+import Department from "../Model/department.js";
 
 export const createRequest = async (req, res) => {
     try {
@@ -38,7 +40,46 @@ export const getEmployeeRequests = async (req, res) => {
 
 export const getAllRequests = async (req, res) => {
     try {
-        const requests = await GeneralRequest.find()
+        const { userId } = req.query;
+        let filter = {};
+
+        if (userId) {
+            const currentUser = await Employee.findById(userId).populate("department");
+            if (currentUser) {
+                const role = (currentUser.role || "").toLowerCase();
+                const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+                const isSuperAdmin = role === "superadmin" || designation === "superadmin";
+
+                if (!isSuperAdmin) {
+                    const permissions = currentUser.permissions || [];
+                    const hasNewPerms = permissions.some(p => p.startsWith("requests:"));
+                    let canViewAll = false;
+                    let canViewOwn = false;
+
+                    if (hasNewPerms) {
+                        canViewAll = permissions.some(p => p.startsWith("requests:view:all_dept") || p.startsWith("requests:action:all_dept"));
+                        canViewOwn = permissions.some(p => p.startsWith("requests:view:own_dept") || p.startsWith("requests:action:own_dept"));
+                    } else {
+                        canViewAll = permissions.includes("manage_requests") || role === "admin";
+                    }
+
+                    if (!canViewAll) {
+                        const headOfDept = await Department.findOne({ head: userId });
+                        if (headOfDept || canViewOwn) {
+                            const deptId = headOfDept ? headOfDept._id : currentUser.department;
+                            if (deptId) {
+                                const deptEmployees = await Employee.find({ department: deptId }).select("_id");
+                                filter = { employee: { $in: deptEmployees.map(e => e._id) } };
+                            }
+                        } else {
+                            filter = { employee: currentUser._id };
+                        }
+                    }
+                }
+            }
+        }
+
+        const requests = await GeneralRequest.find(filter)
             .populate("employee", "name department role")
             .sort({ createdAt: -1 });
         res.status(200).json(requests);

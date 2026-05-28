@@ -195,7 +195,7 @@ employeeSchema.pre("save", async function () {
 
 // ----------------- COMPARE PASSWORD METHOD -----------------
 employeeSchema.methods.comparePassword = async function (candidatePassword) {
-  if (!this.password) return false;
+  if (!this.password || !candidatePassword) return false;
   return await bcrypt.compare(candidatePassword, this.password);
 };
 

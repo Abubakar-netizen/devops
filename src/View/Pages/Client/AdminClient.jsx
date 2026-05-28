@@ -6,6 +6,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 import { useToast } from "../../../context/ToastContext";
 import { useConfirm } from "../../../context/ConfirmContext";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 import {
     FaPlus,
     FaTrash,
@@ -465,27 +466,31 @@ const AdminClient = () => {
                             </div>
                             {(isSystemAdmin || checkPermission("manage_clients")) && (
                                 <div className="flex gap-2 flex-wrap">
-                                    <button
-                                        onClick={() => handleOpenModal()}
-                                        className="group px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-4 border-none cursor-pointer"
-                                    >
-                                        <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center group-hover:rotate-90 transition-transform">
-                                            <FaPlus size={12} />
-                                        </div>
-                                        Add New Client
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setBulkModalOpen(true);
-                                            fetchTaskDependencies();
-                                        }}
-                                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black uppercase text-[9px] tracking-[0.3em] transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700 shadow-purple-900/20' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50 shadow-purple-900/10'}`}
-                                    >
-                                        <div className="w-6 h-6 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                                            <FaPlus size={12} className="text-purple-500" />
-                                        </div>
-                                        BULK DEPLOY
-                                    </button>
+                                    <PermissionGate permissions={["clients:add"]}>
+                                        <button
+                                            onClick={() => handleOpenModal()}
+                                            className="group px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-4 border-none cursor-pointer"
+                                        >
+                                            <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center group-hover:rotate-90 transition-transform">
+                                                <FaPlus size={12} />
+                                            </div>
+                                            Add New Client
+                                        </button>
+                                    </PermissionGate>
+                                    <PermissionGate permissions={["clients:bulk_deploy"]}>
+                                        <button
+                                            onClick={() => {
+                                                setBulkModalOpen(true);
+                                                fetchTaskDependencies();
+                                            }}
+                                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black uppercase text-[9px] tracking-[0.3em] transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700 shadow-purple-900/20' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50 shadow-purple-900/10'}`}
+                                        >
+                                            <div className="w-6 h-6 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                                                <FaPlus size={12} className="text-purple-500" />
+                                            </div>
+                                            BULK DEPLOY
+                                        </button>
+                                    </PermissionGate>
                                 </div>
                             )}
                         </div>
@@ -529,8 +534,12 @@ const AdminClient = () => {
                                         </div>
                                         {(isSystemAdmin || checkPermission("manage_clients")) && (
                                             <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
-                                                <button onClick={(e) => { e.stopPropagation(); handleOpenModal(client); }} className={`p-3 rounded-xl transition-all shadow-lg ${isDarkMode ? 'bg-slate-800 text-emerald-400 hover:bg-emerald-600 hover:text-white' : 'bg-white text-emerald-600 hover:bg-emerald-600 hover:text-white border'}`}><FaEdit size={14} /></button>
-                                                <button onClick={(e) => { e.stopPropagation(); handleDelete(client._id); }} className={`p-3 rounded-xl transition-all shadow-lg ${isDarkMode ? 'bg-slate-800 text-rose-500 hover:bg-rose-600 hover:text-white' : 'bg-white text-rose-600 hover:bg-rose-600 hover:text-white border'}`}><FaTrash size={14} /></button>
+                                                <PermissionGate permissions={["clients:edit"]}>
+                                                    <button onClick={(e) => { e.stopPropagation(); handleOpenModal(client); }} className={`p-3 rounded-xl transition-all shadow-lg ${isDarkMode ? 'bg-slate-800 text-emerald-400 hover:bg-emerald-600 hover:text-white' : 'bg-white text-emerald-600 hover:bg-emerald-600 hover:text-white border'}`}><FaEdit size={14} /></button>
+                                                </PermissionGate>
+                                                <PermissionGate permissions={["clients:delete"]}>
+                                                    <button onClick={(e) => { e.stopPropagation(); handleDelete(client._id); }} className={`p-3 rounded-xl transition-all shadow-lg ${isDarkMode ? 'bg-slate-800 text-rose-500 hover:bg-rose-600 hover:text-white' : 'bg-white text-rose-600 hover:bg-rose-600 hover:text-white border'}`}><FaTrash size={14} /></button>
+                                                </PermissionGate>
                                             </div>
                                         )}
                                     </div>
@@ -560,18 +569,20 @@ const AdminClient = () => {
                                                 {client.status}
                                             </span>
                                             <div className="flex items-center gap-2">
-                                                <button
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setSelectedClientDetails({ client: client, projects: [], allTasks: [] });
-                                                        setAssignModalOpen(true);
-                                                        fetchTaskDependencies();
-                                                    }}
-                                                    className="px-3 py-1 rounded-lg flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white transition-all active:scale-95 shadow-lg shadow-emerald-900/20 border-none cursor-pointer"
-                                                >
-                                                    <FaPlus size={10} />
-                                                    <span className="text-[10px] font-black uppercase tracking-wider">Deploy</span>
-                                                </button>
+                                                <PermissionGate permissions={["clients:deploy_directive"]}>
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setSelectedClientDetails({ client: client, projects: [], allTasks: [] });
+                                                            setAssignModalOpen(true);
+                                                            fetchTaskDependencies();
+                                                        }}
+                                                        className="px-3 py-1 rounded-lg flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white transition-all active:scale-95 shadow-lg shadow-emerald-900/20 border-none cursor-pointer"
+                                                    >
+                                                        <FaPlus size={10} />
+                                                        <span className="text-[10px] font-black uppercase tracking-wider">Deploy</span>
+                                                    </button>
+                                                </PermissionGate>
                                                 <div className={`px-3 py-1 rounded-lg flex items-center gap-2 ${isDarkMode ? 'bg-blue-900/20 border border-blue-900/30' : 'bg-blue-50 border border-blue-100'}`}>
                                                     <FaRocket className="text-blue-500" size={10} />
                                                     <span className={`text-[10px] font-black ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>{client.activeProjectCount || 0} ACTIVE</span>
@@ -711,13 +722,15 @@ const AdminClient = () => {
                                         Client Assignments
                                     </h4>
                                     <div className="flex items-center gap-3">
-                                        <button
-                                            onClick={() => setAssignModalOpen(true)}
-                                            className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-black uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-900/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
-                                        >
-                                            <FaPlus size={10} />
-                                            Deploy Directive
-                                        </button>
+                                        <PermissionGate permissions={["clients:deploy_directive"]}>
+                                            <button
+                                                onClick={() => setAssignModalOpen(true)}
+                                                className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-black uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-900/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                                            >
+                                                <FaPlus size={10} />
+                                                Deploy Directive
+                                            </button>
+                                        </PermissionGate>
                                         <span className={`text-[10px] font-black px-4 py-1.5 rounded-xl ${isDarkMode ? 'bg-emerald-900/30 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
                                             {selectedClientDetails.allTasks?.length || 0} DEPLOYED
                                         </span>
@@ -746,27 +759,31 @@ const AdminClient = () => {
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     {(task.status !== 'Completed') && (
+                                                        <PermissionGate permissions={["clients:edit"]}>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    openEditTaskModal(task);
+                                                                }}
+                                                                className={`p-2 rounded-lg transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-blue-400 hover:bg-slate-700' : 'bg-white text-slate-400 hover:text-blue-600 hover:bg-blue-50 border'}`}
+                                                                title="Edit Task"
+                                                            >
+                                                                <FaEdit size={12} />
+                                                            </button>
+                                                        </PermissionGate>
+                                                    )}
+                                                    <PermissionGate permissions={["clients:delete"]}>
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                openEditTaskModal(task);
+                                                                handleDeleteTask(task._id);
                                                             }}
-                                                            className={`p-2 rounded-lg transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-blue-400 hover:bg-slate-700' : 'bg-white text-slate-400 hover:text-blue-600 hover:bg-blue-50 border'}`}
-                                                            title="Edit Task"
+                                                            className={`p-2 rounded-lg transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-rose-500 hover:text-rose-400 hover:bg-rose-900/30' : 'bg-white text-rose-500 hover:text-rose-600 hover:bg-rose-50 border'}`}
+                                                            title="Delete Task"
                                                         >
-                                                            <FaEdit size={12} />
+                                                            <FaTrash size={12} />
                                                         </button>
-                                                    )}
-                                                    <button
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleDeleteTask(task._id);
-                                                        }}
-                                                        className={`p-2 rounded-lg transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-rose-500 hover:text-rose-400 hover:bg-rose-900/30' : 'bg-white text-rose-500 hover:text-rose-600 hover:bg-rose-50 border'}`}
-                                                        title="Delete Task"
-                                                    >
-                                                        <FaTrash size={12} />
-                                                    </button>
+                                                    </PermissionGate>
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();

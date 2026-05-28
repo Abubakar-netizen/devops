@@ -102,6 +102,8 @@ const Header = ({ onMenuToggle }) => {
         return { title: "Global Workflow", icon: <FaTasks size={18} /> };
       case "/client-reports":
         return { title: "Client Analytics", icon: <IoSettingsOutline size={18} /> };
+      case "/permissions":
+        return { title: "Access & Permissions", icon: <IoPersonAddOutline size={18} /> };
 
       default:
         return { title: "Dashboard", icon: <MdOutlineDashboard size={18} /> };
@@ -129,8 +131,8 @@ const Header = ({ onMenuToggle }) => {
         >
           <HiMenu size={20} />
         </button>
-        <span className="opacity-90 hidden xs:block">{icon}</span>
-        <h1 className="text-xs lg:text-sm font-bold tracking-tight truncate max-w-[120px] xs:max-w-none">{title}</h1>
+        <span className="opacity-90 hidden sm:block">{icon}</span>
+        <h1 className="text-sm lg:text-base font-bold tracking-tight truncate max-w-[180px] sm:max-w-[300px] lg:max-w-none">{title}</h1>
       </div>
 
       <div className="flex items-center gap-5 text-white">
@@ -243,6 +245,10 @@ const Header = ({ onMenuToggle }) => {
                 alt="Profile"
                 className="w-9 h-9 rounded-full border-2 border-white object-cover shadow-sm transition-transform active:scale-95"
                 onClick={() => fileInputRef.current.click()}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || "User")}&background=6366f1&color=fff&rounded=true`;
+                }}
               />
             ) : (
               <div

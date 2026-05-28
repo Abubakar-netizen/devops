@@ -35,7 +35,7 @@ const ManageRequests = () => {
     const fetchAllRequests = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`${API_BASE_URL}/requests/all`);
+            const res = await axios.get(`${API_BASE_URL}/requests/all?userId=${adminUser._id}`);
             setRequests(res.data);
         } catch (err) {
             console.error("Error fetching all requests:", err);

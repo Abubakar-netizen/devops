@@ -5,6 +5,7 @@ import { API_BASE_URL } from "../../../config";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 import { useToast } from "../../../context/ToastContext";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 import {
   FaTasks,
   FaPlus,
@@ -120,8 +121,8 @@ const AdminTask = () => {
   const fetchData = React.useCallback(async () => {
     try {
       const [empRes, projRes, clientRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/employees`),
-        axios.get(`${API_BASE_URL}/projects`),
+        axios.get(`${API_BASE_URL}/employees?userId=${user._id}`),
+        axios.get(`${API_BASE_URL}/projects?userId=${user._id}`),
         axios.get(`${API_BASE_URL}/clients`),
       ]);
 
@@ -132,7 +133,7 @@ const AdminTask = () => {
       setProjects(projRes.data);
       setClients(clientRes.data);
 
-      const allTasksRes = await axios.get(`${API_BASE_URL}/tasks/all/active`);
+      const allTasksRes = await axios.get(`${API_BASE_URL}/tasks/all/active?userId=${user._id}`);
       const allTasks = allTasksRes.data || [];
 
       const employeesWithTasks = employeesData.map((emp) => {
@@ -668,27 +669,33 @@ const AdminTask = () => {
         </div>
 
         <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:gap-4 mt-4 md:mt-0">
-          <button
-            onClick={() => setManualModalOpen(true)}
-            className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-amber-500 border border-amber-900/30 hover:bg-slate-700' : 'bg-white text-amber-600 border border-amber-100 hover:bg-amber-50'}`}
-          >
-            <FaPlus size={10} className="md:w-3 md:h-3" /> 
-            <span>Manual<span className="hidden md:inline"> Entry</span></span>
-          </button>
-          <button
-            onClick={() => setBulkModalOpen(true)}
-            className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50'}`}
-          >
-            <FaPlus size={10} className="md:w-3 md:h-3" /> 
-            <span>Bulk<span className="hidden md:inline"> Deploy</span></span>
-          </button>
-          <button
-            onClick={() => setAssignModalOpen(true)}
-            className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500' : 'bg-blue-600 text-white shadow-blue-900/10 hover:bg-blue-700'}`}
-          >
-            <FaPlus size={10} className="md:w-3 md:h-3" /> 
-            <span>Assign<span className="hidden md:inline"> Task</span></span>
-          </button>
+          <PermissionGate permissions={["tasks:manual_entry"]}>
+            <button
+              onClick={() => setManualModalOpen(true)}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-amber-500 border border-amber-900/30 hover:bg-slate-700' : 'bg-white text-amber-600 border border-amber-100 hover:bg-amber-50'}`}
+            >
+              <FaPlus size={10} className="md:w-3 md:h-3" /> 
+              <span>Manual<span className="hidden md:inline"> Entry</span></span>
+            </button>
+          </PermissionGate>
+          <PermissionGate permissions={["tasks:bulk_deploy"]}>
+            <button
+              onClick={() => setBulkModalOpen(true)}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50'}`}
+            >
+              <FaPlus size={10} className="md:w-3 md:h-3" /> 
+              <span>Bulk<span className="hidden md:inline"> Deploy</span></span>
+            </button>
+          </PermissionGate>
+          <PermissionGate permissions={["tasks:assign_task"]}>
+            <button
+              onClick={() => setAssignModalOpen(true)}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500' : 'bg-blue-600 text-white shadow-blue-900/10 hover:bg-blue-700'}`}
+            >
+              <FaPlus size={10} className="md:w-3 md:h-3" /> 
+              <span>Assign<span className="hidden md:inline"> Task</span></span>
+            </button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -768,17 +775,19 @@ const AdminTask = () => {
                       >
                         <FaInfoCircle size={12} />
                       </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setNewTask({ ...newTask, employeeIds: [emp.id] });
-                          setAssignModalOpen(true);
-                        }}
-                        className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 border-slate-700 text-emerald-400 hover:text-white hover:bg-emerald-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white'}`}
-                        title="Assign New Task"
-                      >
-                        <FaPlus size={12} />
-                      </button>
+                      <PermissionGate permissions={["tasks:assign_task"]}>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setNewTask({ ...newTask, employeeIds: [emp.id] });
+                            setAssignModalOpen(true);
+                          }}
+                          className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 border-slate-700 text-emerald-400 hover:text-white hover:bg-emerald-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white'}`}
+                          title="Assign New Task"
+                        >
+                          <FaPlus size={12} />
+                        </button>
+                      </PermissionGate>
                     </div>
                   </td>
                 </tr>
@@ -841,16 +850,18 @@ const AdminTask = () => {
                 >
                   View Details
                 </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setNewTask({ ...newTask, employeeIds: [emp.id] });
-                    setAssignModalOpen(true);
-                  }}
-                  className={`flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-[9px] font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 active:scale-95 transition-all border-none`}
-                >
-                  Assign Task
-                </button>
+                <PermissionGate permissions={["tasks:assign_task"]}>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setNewTask({ ...newTask, employeeIds: [emp.id] });
+                      setAssignModalOpen(true);
+                    }}
+                    className={`flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-[9px] font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 active:scale-95 transition-all border-none`}
+                  >
+                    Assign Task
+                  </button>
+                </PermissionGate>
               </div>
             </div>
           );
@@ -991,30 +1002,34 @@ const AdminTask = () => {
                                 >
                                   <FaComments size={12} />
                                 </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setEditingTask({
-                                      ...task,
-                                      employees: task.employees?.map(emp => emp._id) || [],
-                                      hours: Math.floor((task.totalWorkedSeconds || 0) / 3600),
-                                      minutes: Math.floor(((task.totalWorkedSeconds || 0) % 3600) / 60)
-                                    });
-                                    setEditModalOpen(true);
-                                  }}
-                                  className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer hover:bg-amber-600 hover:text-white ${isDarkMode ? 'bg-slate-800 border-slate-700 text-amber-500' : 'bg-amber-50 border-amber-100 text-amber-600'}`}
-                                >
-                                  <FaEdit size={12} />
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteTask(task._id);
-                                  }}
-                                  className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer hover:bg-rose-600 hover:text-white ${isDarkMode ? 'bg-slate-800 border-slate-700 text-rose-500' : 'bg-rose-50 border-rose-100 text-rose-600'}`}
-                                >
-                                  <FaTrash size={12} />
-                                </button>
+                                <PermissionGate permissions={["tasks:edit"]}>
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditingTask({
+                                        ...task,
+                                        employees: task.employees?.map(emp => emp._id) || [],
+                                        hours: Math.floor((task.totalWorkedSeconds || 0) / 3600),
+                                        minutes: Math.floor(((task.totalWorkedSeconds || 0) % 3600) / 60)
+                                      });
+                                      setEditModalOpen(true);
+                                    }}
+                                    className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer hover:bg-amber-600 hover:text-white ${isDarkMode ? 'bg-slate-800 border-slate-700 text-amber-500' : 'bg-amber-50 border-amber-100 text-amber-600'}`}
+                                  >
+                                    <FaEdit size={12} />
+                                  </button>
+                                </PermissionGate>
+                                <PermissionGate permissions={["tasks:delete"]}>
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleDeleteTask(task._id);
+                                    }}
+                                    className={`p-2 rounded-lg border transition-all active:scale-95 cursor-pointer hover:bg-rose-600 hover:text-white ${isDarkMode ? 'bg-slate-800 border-slate-700 text-rose-500' : 'bg-rose-50 border-rose-100 text-rose-600'}`}
+                                  >
+                                    <FaTrash size={12} />
+                                  </button>
+                                </PermissionGate>
                               </div>
                             </td>
                           </tr>
@@ -1085,30 +1100,34 @@ const AdminTask = () => {
                             >
                               <FaComments size={10} />
                             </button>
-                            <button
-                               onClick={(e) => {
-                                 e.stopPropagation();
-                                 setEditingTask({
-                                   ...task,
-                                   employees: task.employees?.map(emp => emp._id) || [],
-                                   hours: Math.floor((task.totalWorkedSeconds || 0) / 3600),
-                                   minutes: Math.floor(((task.totalWorkedSeconds || 0) % 3600) / 60)
-                                 });
-                                 setEditModalOpen(true);
-                               }}
-                               className={`p-2 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-800 border-slate-700 text-amber-500' : 'bg-amber-50 border-amber-100 text-amber-600'}`}
-                            >
-                              <FaEdit size={10} />
-                            </button>
-                            <button
-                               onClick={(e) => {
-                                 e.stopPropagation();
-                                 handleDeleteTask(task._id);
-                               }}
-                               className={`p-2 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-800 border-slate-700 text-rose-500' : 'bg-rose-50 border-rose-100 text-rose-600'}`}
-                            >
-                              <FaTrash size={10} />
-                            </button>
+                            <PermissionGate permissions={["tasks:edit"]}>
+                              <button
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   setEditingTask({
+                                     ...task,
+                                     employees: task.employees?.map(emp => emp._id) || [],
+                                     hours: Math.floor((task.totalWorkedSeconds || 0) / 3600),
+                                     minutes: Math.floor(((task.totalWorkedSeconds || 0) % 3600) / 60)
+                                   });
+                                   setEditModalOpen(true);
+                                 }}
+                                 className={`p-2 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-800 border-slate-700 text-amber-500' : 'bg-amber-50 border-amber-100 text-amber-600'}`}
+                              >
+                                <FaEdit size={10} />
+                              </button>
+                            </PermissionGate>
+                            <PermissionGate permissions={["tasks:delete"]}>
+                              <button
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   handleDeleteTask(task._id);
+                                 }}
+                                 className={`p-2 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-800 border-slate-700 text-rose-500' : 'bg-rose-50 border-rose-100 text-rose-600'}`}
+                              >
+                                <FaTrash size={10} />
+                              </button>
+                            </PermissionGate>
                           </div>
                           <p className="text-[8px] font-black text-slate-400 uppercase tracking-tighter">
                             By {task.assignedByName || "System"}
@@ -1653,31 +1672,35 @@ const AdminTask = () => {
                       onChange={(e) => setReviewFeedback(e.target.value)}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      onClick={() => handleReview("approve")}
-                      className="py-3 bg-emerald-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-xl shadow-lg shadow-emerald-900/40 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer border-none"
-                    >
-                      APPROVE TASK
-                    </button>
-                    <button
-                      onClick={() => handleReview("reject")}
-                      className="py-3 bg-rose-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-xl shadow-lg shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all cursor-pointer border-none"
-                    >
-                      REQUEST REVISION
-                    </button>
-                  </div>
+                  <PermissionGate permissions={["tasks:approve"]}>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        onClick={() => handleReview("approve")}
+                        className="py-3 bg-emerald-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-xl shadow-lg shadow-emerald-900/40 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer border-none"
+                      >
+                        APPROVE TASK
+                      </button>
+                      <button
+                        onClick={() => handleReview("reject")}
+                        className="py-3 bg-rose-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-xl shadow-lg shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all cursor-pointer border-none"
+                      >
+                        REQUEST REVISION
+                      </button>
+                    </div>
+                  </PermissionGate>
                 </div>
               )}
 
               {selectedTask?.status === "Completed" && (
                 <div className={`pt-6 border-t ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
-                  <button
-                    onClick={() => setReassignModalOpen(true)}
-                    className="w-full py-3 bg-amber-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-xl shadow-lg shadow-amber-900/40 hover:bg-amber-700 active:scale-95 transition-all cursor-pointer border-none"
-                  >
-                    REASSIGN TASK FOR CORRECTIONS
-                  </button>
+                  <PermissionGate permissions={["tasks:reassign"]}>
+                    <button
+                      onClick={() => setReassignModalOpen(true)}
+                      className="w-full py-3 bg-amber-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-xl shadow-lg shadow-amber-900/40 hover:bg-amber-700 active:scale-95 transition-all cursor-pointer border-none"
+                    >
+                      REASSIGN TASK FOR CORRECTIONS
+                    </button>
+                  </PermissionGate>
                 </div>
               )}
             </div>

@@ -9,37 +9,48 @@ export const getPendingReviews = async (req, res) => {
     const { userId } = req.query;
     let taskQuery = { status: { $in: ["Under Review", "Late Submission"] } };
     let projectSelectionQuery = { "milestones.status": "Under Review" };
+    let isGlobalAdmin = false;
+    let uid = null;
+    let employeeDept = null;
+    let userPermissions = [];
 
     if (userId && mongoose.Types.ObjectId.isValid(userId)) {
       const Employee = (await import("../Model/employee.js")).default;
-      const uid = new mongoose.Types.ObjectId(userId);
+      uid = new mongoose.Types.ObjectId(userId);
       const employee = await Employee.findById(uid);
 
-      const userPermissions = employee?.permissions || [];
-      const designation = (employee?.designation?.toLowerCase() || "").trim();
+      userPermissions = employee?.permissions || [];
+      employeeDept = employee?.department;
       const role = (employee?.role?.toLowerCase() || "").trim();
 
-      // Master Admin: role must be 'admin'. Others are Leads/Owners who see only relevant work.
-      const isGlobalAdmin = role === "admin";
+      // Master Admin: role must be 'superadmin', or they have :all scope for tasks:approve
+      isGlobalAdmin = role === "superadmin" || userPermissions.includes("tasks:approve:all");
 
-      console.log(`[getPendingReviews] User: ${userId}, designation: ${employee?.designation}, isGlobalAdmin: ${isGlobalAdmin}`);
+      console.log(`[getPendingReviews] User: ${userId}, role: ${role}, isGlobalAdmin: ${isGlobalAdmin}`);
 
       if (!isGlobalAdmin) {
         // Find projects where this user is the Team Lead
         const managedProjects = await Project.find({ teamLead: uid }).select("_id members");
         const managedProjectIds = managedProjects.map(p => p._id);
-
-        // Get all members from these projects to show their tasks
         const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
-        console.log(`[getPendingReviews] Managed Projects: ${managedProjectIds.length}, Team Members: ${memberIds.length}`);
+        // If they have own_dept permission, include all employees in their department
+        let deptMemberIds = [];
+        if (employeeDept && userPermissions.includes("tasks:approve:own_department")) {
+            const deptEmps = await Employee.find({ department: employeeDept }).select("_id");
+            deptMemberIds = deptEmps.map(e => e._id);
+        }
+
+        const allVisibleMembers = [...memberIds, ...deptMemberIds, uid];
+
+        console.log(`[getPendingReviews] Managed Projects: ${managedProjectIds.length}, Team Members: ${memberIds.length}, Dept Members: ${deptMemberIds.length}`);
 
         taskQuery = {
           ...taskQuery,
           $or: [
             { project: { $in: managedProjectIds } },
             { assignedBy: uid },
-            { employee: { $in: [...memberIds, uid] } }
+            { employee: { $in: allVisibleMembers } }
           ]
         };
         projectSelectionQuery._id = { $in: managedProjectIds };
@@ -50,25 +61,25 @@ export const getPendingReviews = async (req, res) => {
 
     // 1. Fetch Tasks & Kanban Items Under Review
     const kanbanQuery = { status: "Review" };
-    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
-      const Employee = (await import("../Model/employee.js")).default;
-      const uid = new mongoose.Types.ObjectId(userId);
-      const employee = await Employee.findById(uid);
-      const role = (employee?.role?.toLowerCase() || "").trim();
-      const isGlobalAdmin = role === "admin";
-
-      if (!isGlobalAdmin) {
-        // Use same managed IDs as taskQuery
+    if (!isGlobalAdmin && uid) {
         const managedProjects = await Project.find({ teamLead: uid }).select("_id members");
         const managedProjectIds = managedProjects.map(p => p._id);
         const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
+        
+        let deptMemberIds = [];
+        if (employeeDept && userPermissions.includes("tasks:approve:own_department")) {
+            const Employee = (await import("../Model/employee.js")).default;
+            const deptEmps = await Employee.find({ department: employeeDept }).select("_id");
+            deptMemberIds = deptEmps.map(e => e._id);
+        }
+
+        const allVisibleMembers = [...memberIds, ...deptMemberIds, uid];
 
         kanbanQuery.$or = [
           { project: { $in: managedProjectIds } },
           { createdBy: uid },
-          { assignedTo: { $in: [...memberIds, uid] } }
+          { assignedTo: { $in: allVisibleMembers } }
         ];
-      }
     }
 
     const [tasks, kanbanItems] = await Promise.all([
@@ -121,19 +132,19 @@ export const getPendingReviews = async (req, res) => {
     const AssignmentRequest = (await import("../Model/AssignmentRequest.js")).default;
     let assignmentQuery = { status: "pending" };
 
-    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
-      const Employee = (await import("../Model/employee.js")).default;
-      const uid = new mongoose.Types.ObjectId(userId);
-      const employee = await Employee.findById(uid);
-      const role = (employee?.role?.toLowerCase() || "").trim();
-      const isGlobalAdmin = role === "admin";
-
-      if (!isGlobalAdmin) {
-        // Find projects where this user is the Team Lead
+    if (!isGlobalAdmin && uid) {
         const managedProjects = await Project.find({ teamLead: uid }).select("members");
         const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
-        assignmentQuery.employee = { $in: memberIds };
-      }
+        
+        let deptMemberIds = [];
+        if (employeeDept && userPermissions.includes("tasks:approve:own_department")) {
+            const Employee = (await import("../Model/employee.js")).default;
+            const deptEmps = await Employee.find({ department: employeeDept }).select("_id");
+            deptMemberIds = deptEmps.map(e => e._id);
+        }
+
+        const allVisibleMembers = [...memberIds, ...deptMemberIds];
+        assignmentQuery.employee = { $in: allVisibleMembers };
     }
 
     const assignmentRequests = await AssignmentRequest.find(assignmentQuery).populate("employee", "fullName").sort({ createdAt: -1 });
@@ -162,11 +173,34 @@ export const getPendingReviews = async (req, res) => {
 // Get Pending Idle Requests for Admin Review
 export const getPendingIdleRequests = async (req, res) => {
   try {
-    const Idle = (await import("../Model/idle.js")).default;
-    const pendingRequests = await Idle.find({
+    const { userId } = req.query;
+    let filterQuery = {
       approvalStatus: "pending",
       status: "stopped", // Only completed idle sessions
-    })
+    };
+
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const Employee = (await import("../Model/employee.js")).default;
+      const employee = await Employee.findById(userId);
+      const userPermissions = employee?.permissions || [];
+      const role = (employee?.role?.toLowerCase() || "").trim();
+
+      const isGlobalAdmin = role === "superadmin" || userPermissions.includes("attendance:approve:all");
+
+      if (!isGlobalAdmin) {
+        if (userPermissions.includes("attendance:approve:own_department") && employee.department) {
+           const deptEmps = await Employee.find({ department: employee.department }).select("_id");
+           const deptMemberIds = deptEmps.map(e => e._id);
+           filterQuery.employee = { $in: deptMemberIds };
+        } else {
+           // Not global admin, not own_dept manager? They should see nothing.
+           return res.json([]);
+        }
+      }
+    }
+
+    const Idle = (await import("../Model/idle.js")).default;
+    const pendingRequests = await Idle.find(filterQuery)
       .populate("employee", "fullName department email")
       .sort({ createdAt: -1 });
 

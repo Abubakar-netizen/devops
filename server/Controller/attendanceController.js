@@ -12,6 +12,7 @@ import { getTodayStart } from "../utils/dateUtils.js";
 import AssignmentRequest from "../Model/AssignmentRequest.js";
 import { stopActiveTask } from "./taskController.js";
 import KanbanItem from "../Model/KanbanItem.js";
+import Department from "../Model/department.js";
 
 // --- Constants ---
 const STALE_THRESHOLD_SECONDS = 1800; // Increased to 30 minutes for unstable WiFi recovery
@@ -1238,6 +1239,7 @@ export const getStatsToday = async (req, res) => {
 
 export const getAllAttendanceAdmin = async (req, res) => {
   try {
+    const { userId } = req.query;
     const today = getTodayStart();
     const dayOfWeek = today.getDay();
 
@@ -1253,8 +1255,51 @@ export const getAllAttendanceAdmin = async (req, res) => {
     const globalWeeklyOffs = settings?.weeklyOffs || [0];
 
     // 2. Fetch Employees, Records & Active Idle Sessions
-    // Exclude admins from the report
-    const employees = await Employee.find({ designation: { $ne: "Admin" } });
+    // Build scoped query
+    let empQuery = { designation: { $ne: "Admin" }, role: { $nin: ["superadmin"] } };
+
+    if (userId) {
+      const currentUser = await Employee.findById(userId).populate("department");
+      if (currentUser) {
+        const role = (currentUser.role || "").toLowerCase();
+        const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+        const isSuperAdmin = role === "superadmin" || designation === "superadmin";
+
+        if (!isSuperAdmin) {
+          const permissions = currentUser.permissions || [];
+          
+          const hasNewPerms = permissions.some(p => p.startsWith("attendance:"));
+          let canViewAll = false;
+          let canViewOwn = false;
+
+          if (hasNewPerms) {
+            // New scoped system
+            canViewAll = permissions.some(p => p.startsWith("attendance:view:all_dept"));
+            canViewOwn = permissions.some(p => p.startsWith("attendance:view:own_dept"));
+          } else {
+            // Legacy system
+            canViewAll = permissions.includes("manage_attendance") || role === "admin";
+            canViewOwn = false;
+          }
+
+          if (!canViewAll) {
+            const headOfDept = await Department.findOne({ head: userId });
+            if (headOfDept || canViewOwn) {
+              const queryDept = headOfDept ? headOfDept._id : currentUser.department;
+              if (queryDept) {
+                empQuery.department = queryDept;
+              }
+            } else {
+              // No permission to view other employees
+              empQuery._id = currentUser._id;
+            }
+          }
+        }
+      }
+    }
+
+    // Exclude admins from the report and apply scope
+    const employees = await Employee.find(empQuery);
 
     // Fetch today's records AND yesterday's active records
     const yesterday = new Date(today);

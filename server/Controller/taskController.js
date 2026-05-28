@@ -2328,9 +2328,55 @@ export const checkSubscriptionProgressions = async (app) => {
 };
 export const getAllActiveTasks = async (req, res) => {
   try {
-    const tasks = await Task.find({ 
-      isTemplate: { $ne: true }
-    })
+    const { userId } = req.query;
+    let taskQuery = { isTemplate: { $ne: true } };
+
+    // Scope by department if user has own_dept permissions
+    if (userId) {
+      const currentUser = await Employee.findById(userId).populate("department");
+      if (currentUser) {
+        const role = (currentUser.role || "").toLowerCase();
+        const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+        const isSuperAdmin = role === "superadmin" || designation === "superadmin";
+
+        if (!isSuperAdmin) {
+          const permissions = currentUser.permissions || [];
+          const hasNewPerms = permissions.some(p => p.startsWith("tasks:"));
+          let canViewAll = false;
+          let canViewOwn = false;
+
+          if (hasNewPerms) {
+            canViewAll = permissions.some(p => p.startsWith("tasks:view:all_dept"));
+            canViewOwn = permissions.some(p => p.startsWith("tasks:view:own_dept"));
+          } else {
+            canViewAll = permissions.includes("manage_tasks") || role === "admin";
+          }
+
+          if (!canViewAll && canViewOwn) {
+            const Department = (await import("../Model/department.js")).default;
+            const headOfDept = await Department.findOne({ head: userId });
+            const deptId = headOfDept ? headOfDept._id : currentUser.department;
+            if (deptId) {
+              // Find employees in this department, then filter tasks by those employees
+              const deptEmployees = await Employee.find({ department: deptId }).select("_id");
+              const deptEmpIds = deptEmployees.map(e => e._id);
+              taskQuery.$or = [
+                { employee: { $in: deptEmpIds } },
+                { employees: { $in: deptEmpIds } }
+              ];
+            }
+          } else if (!canViewAll && !canViewOwn) {
+            // Can only see own tasks
+            taskQuery.$or = [
+              { employee: currentUser._id },
+              { employees: currentUser._id }
+            ];
+          }
+        }
+      }
+    }
+
+    const tasks = await Task.find(taskQuery)
     .populate("employees", "fullName")
     .populate("employee", "fullName")
     .populate("client", "name companyName")

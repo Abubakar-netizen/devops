@@ -1,6 +1,7 @@
 import Project from "../Model/project.js";
 import Task from "../Model/task.js";
 import Employee from "../Model/employee.js";
+import Department from "../Model/department.js";
 
 export const createProject = async (req, res) => {
   try {
@@ -31,7 +32,50 @@ export const createProject = async (req, res) => {
 
 export const getAllProjects = async (req, res) => {
   try {
-    const projects = await Project.find()
+    const { userId } = req.query;
+    let projectQuery = {};
+
+    if (userId) {
+      const currentUser = await Employee.findById(userId).populate("department");
+      if (currentUser) {
+        const role = (currentUser.role || "").toLowerCase();
+        const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+        const isSuperAdmin = role === "superadmin" || designation === "superadmin";
+
+        if (!isSuperAdmin) {
+          const permissions = currentUser.permissions || [];
+          const hasNewPerms = permissions.some(p => p.startsWith("projects:"));
+          let canViewAll = false;
+          let canViewOwn = false;
+
+          if (hasNewPerms) {
+            canViewAll = permissions.some(p => p.startsWith("projects:view:all_dept"));
+            canViewOwn = permissions.some(p => p.startsWith("projects:view:own_dept"));
+          } else {
+            canViewAll = permissions.includes("manage_projects") || role === "admin";
+          }
+
+          if (!canViewAll && canViewOwn) {
+            const headOfDept = await Department.findOne({ head: userId });
+            const deptId = headOfDept ? headOfDept._id : currentUser.department;
+            if (deptId) {
+              projectQuery.$or = [
+                { "departments.department": deptId },
+                { members: currentUser._id },
+                { teamLead: currentUser._id }
+              ];
+            }
+          } else if (!canViewAll && !canViewOwn) {
+            projectQuery.$or = [
+              { members: currentUser._id },
+              { teamLead: currentUser._id }
+            ];
+          }
+        }
+      }
+    }
+
+    const projects = await Project.find(projectQuery)
       .populate("client", "name companyName")
       .populate("teamLead", "fullName")
       .populate("members", "fullName")

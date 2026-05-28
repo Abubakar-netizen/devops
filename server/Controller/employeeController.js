@@ -1,6 +1,7 @@
 import Employee from "../Model/employee.js";
 import Task from "../Model/task.js";
 import WorkHourRequirement from "../Model/workHourRequirement.js";
+import Department from "../Model/department.js";
 import { getTodayStart } from "../utils/dateUtils.js";
 
 export const login = async (req, res) => {
@@ -30,7 +31,7 @@ export const login = async (req, res) => {
     res.status(200).json({ employee: userData, tokenVersion: employee.tokenVersion });
   } catch (error) {
     console.error(`[Login Error] ${username}:`, error);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Server error", error: error.message, stack: error.stack });
   }
 };
 
@@ -101,9 +102,59 @@ export const createEmployee = async (req, res) => {
 
 export const getEmployees = async (req, res) => {
   try {
-    const employees = await Employee.find().populate("department", "name");
+    const { userId } = req.query;
+    let query = {
+      // ALWAYS exclude the superadmin from manage pages so no one can modify them
+      role: { $nin: ["superadmin"] },
+      designation: { $not: { $regex: /^(super\s*admin)$/i } }
+    };
+    
+    if (userId) {
+      const currentUser = await Employee.findById(userId).populate("department");
+      if (currentUser) {
+        const role = (currentUser.role || "").toLowerCase();
+        const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+        const isSuperAdmin = role === "superadmin" || designation === "superadmin";
+        
+        if (!isSuperAdmin) {
+          const permissions = currentUser.permissions || [];
+          
+          const hasNewPerms = permissions.some(p => p.startsWith("employees:"));
+          let canViewAll = false;
+          let canViewOwn = false;
+
+          if (hasNewPerms) {
+            // If they have any new permissions, strictly use the new scoped system
+            canViewAll = permissions.some(p => p.startsWith("employees:view:all_dept") || p.startsWith("employees:edit:all_dept"));
+            canViewOwn = permissions.some(p => p.startsWith("employees:view:own_dept") || p.startsWith("employees:edit:own_dept"));
+          } else {
+            // Fallback for legacy data: Admins and legacy 'manage_employees' see all
+            canViewAll = permissions.includes("manage_employees") || role === "admin";
+            canViewOwn = false;
+          }
+
+          if (!canViewAll) {
+            const headOfDept = await Department.findOne({ head: userId });
+            
+            if (headOfDept || canViewOwn) {
+              const queryDept = headOfDept ? headOfDept._id : currentUser.department;
+              if (queryDept) {
+                query.department = queryDept;
+              }
+            } else {
+              // No permission to view other employees
+              query._id = currentUser._id;
+            }
+          }
+        }
+
+      }
+    }
+
+    const employees = await Employee.find(query).populate("department", "name");
     res.status(200).json(employees);
   } catch (error) {
+    console.error("Error fetching employees:", error);
     res.status(500).json({ message: "Server error" });
   }
 };

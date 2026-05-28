@@ -88,7 +88,7 @@ const AdminEmployee = () => {
 
   const fetchEmployees = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/employees`);
+      const response = await axios.get(`${API_BASE_URL}/employees?userId=${user._id}`);
       setEmployees(Array.isArray(response.data) ? response.data : []);
 
       try {

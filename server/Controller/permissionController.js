@@ -3,8 +3,10 @@ import Department from "../Model/department.js";
 
 /**
  * Get employees that the current user can manage permissions for.
- * - Admin: All employees.
+ * - Super Admin: All employees.
+ * - Admin: All employees except Super Admins.
  * - Department Head: Employees in their department.
+ * - Regular Employee: None.
  */
 export const getManageableEmployees = async (req, res) => {
     try {
@@ -15,39 +17,56 @@ export const getManageableEmployees = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        const designation = (currentUser.designation || "").toLowerCase();
         const role = (currentUser.role || "").toLowerCase();
-        const permissions = currentUser.permissions || [];
+        const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+        const isSuperAdmin = role === "superadmin" || designation === "superadmin";
 
-        const isAdmin = 
-            role === "admin" || 
-            role === "superadmin" ||
-            role === "team-lead" ||
-            role === "team lead" ||
-            designation.includes("admin") ||
-            designation.includes("lead") ||
-            designation.includes("leader") ||
-            designation.includes("manager") ||
-            permissions.includes("manage_tasks") ||
-            permissions.includes("manage_projects") ||
-            permissions.includes("view_admin_dashboard") ||
-            permissions.some(p => p.endsWith(":full_access"));
+        // Query conditions to strictly exclude superadmins
+        const excludeSuperAdmins = {
+            role: { $ne: "superadmin" },
+            designation: { $not: { $regex: /^super\s*admin$/i } }
+        };
 
-        if (isAdmin) {
+        if (isSuperAdmin) {
             const employees = await Employee.find({ 
-                role: { $ne: "superadmin" },
-                designation: { $ne: "Super Admin" }
+                ...excludeSuperAdmins,
+                _id: { $ne: currentUser._id }
             }).populate("department", "name");
             return res.json(employees);
         }
 
-        // Check if user is a department head
-        const department = await Department.findOne({ head: userId });
-        if (department) {
+        if (role === "admin" || designation === "admin") {
             const employees = await Employee.find({ 
-                department: department._id,
-                role: { $ne: "superadmin" },
-                designation: { $ne: "Super Admin" }
+                ...excludeSuperAdmins,
+                _id: { $ne: currentUser._id }
+            }).populate("department", "name");
+            return res.json(employees);
+        }
+
+        // Check granular permissions for non-admins
+        const permissions = currentUser.permissions || [];
+        const canManageAll = permissions.includes("employees:edit:all") || permissions.includes("employees:view:all");
+        const canManageOwn = permissions.includes("employees:edit:own_department") || permissions.includes("employees:view:own_department");
+
+        if (canManageAll) {
+            // Can see all regular employees
+            const employees = await Employee.find({ 
+                role: { $nin: ["superadmin", "admin"] },
+                designation: { $not: { $regex: /^(super\s*admin|admin)$/i } },
+                _id: { $ne: currentUser._id }
+            }).populate("department", "name");
+            return res.json(employees);
+        }
+
+        // Check if user is a department head OR has own_department permission
+        const headOfDept = await Department.findOne({ head: userId });
+        if (headOfDept || canManageOwn) {
+            const queryDept = headOfDept ? headOfDept._id : currentUser.department;
+            const employees = await Employee.find({ 
+                department: queryDept,
+                role: { $nin: ["superadmin", "admin"] }, // Dept heads shouldn't manage admins
+                designation: { $not: { $regex: /^(super\s*admin|admin)$/i } },
+                _id: { $ne: currentUser._id }
             }).populate("department", "name");
             return res.json(employees);
         }
@@ -62,10 +81,11 @@ export const getManageableEmployees = async (req, res) => {
 /**
  * Update permissions for an employee.
  * Logic: Grantor can only give permissions they themselves have.
+ * Super Admin > Admin > Dept Head > Employee
  */
 export const updateEmployeePermissions = async (req, res) => {
     try {
-        const { targetEmployeeId, permissions, designation, grantorId } = req.body;
+        let { targetEmployeeId, permissions, role, grantorId } = req.body;
 
         const grantor = await Employee.findById(grantorId);
         const target = await Employee.findById(targetEmployeeId);
@@ -74,30 +94,63 @@ export const updateEmployeePermissions = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        const isGrantorAdmin = grantor.role === "admin" || (grantor.designation || "").toLowerCase().includes("admin");
+        const grantorRole = (grantor.role || "").toLowerCase();
+        const targetRole = (target.role || "").toLowerCase();
 
-        if (!isGrantorAdmin) {
-            // Check if grantor is the head of target's department
-            const department = await Department.findOne({ _id: target.department, head: grantorId });
-            if (!department) {
-                return res.status(403).json({ message: "You can only manage permissions for employees in your department." });
-            }
+        // 1. Strict Role Protection
+        if (grantorRole !== "superadmin" && targetRole === "superadmin") {
+            return res.status(403).json({ message: "Only a Super Admin can modify a Super Admin." });
+        }
 
-            // Validate permissions: grantor must have all permissions they are granting
+        if (grantorRole !== "superadmin" && grantorRole !== "admin") {
             const grantorPermissions = grantor.permissions || [];
-            const invalidPermissions = permissions.filter(p => !grantorPermissions.includes(p));
+            const canEditAll = grantorPermissions.includes("employees:edit:all");
+            const canEditOwnDept = grantorPermissions.includes("employees:edit:own_department");
+            
+            let isAllowedToManageTarget = false;
+            
+            // Check if they are department head of the target's department
+            const headOfDept = await Department.findOne({ _id: target.department, head: grantorId });
 
-            if (invalidPermissions.length > 0) {
-                return res.status(403).json({ 
-                    message: "You cannot grant permissions you don't possess.",
-                    invalidPermissions 
-                });
+            if (canEditAll) {
+                isAllowedToManageTarget = true;
+            } else if (headOfDept) {
+                isAllowedToManageTarget = true;
+            } else if (canEditOwnDept) {
+                if (grantor.department?.toString() === target.department?.toString()) {
+                    isAllowedToManageTarget = true;
+                }
             }
+
+            if (!isAllowedToManageTarget) {
+                return res.status(403).json({ message: "You can only manage permissions for employees in your allowed scope." });
+            }
+
+            // Department Heads/Managers cannot modify admins or superadmins
+            if (targetRole === "admin" || targetRole === "superadmin") {
+                return res.status(403).json({ message: "You cannot modify admin accounts." });
+            }
+
+            // Filter permissions: 
+            // 1. The grantor can only grant permissions they themselves have.
+            // 2. Any permissions the target already has that the grantor DOES NOT have must be preserved.
+
+            // Filter out old legacy permission strings (they don't contain a colon) so they aren't preserved forever
+            const targetExistingPermissions = (target.permissions || []).filter(p => p.includes(":"));
+            
+            // Permissions the target has that the grantor is NOT allowed to touch
+            const untouchablePermissions = targetExistingPermissions.filter(p => !grantorPermissions.includes(p));
+            
+            // Permissions from the request that the grantor IS allowed to grant
+            const validSubmittedPermissions = permissions.filter(p => grantorPermissions.includes(p));
+            
+            // Merge them
+            permissions = [...new Set([...untouchablePermissions, ...validSubmittedPermissions])];
         }
 
         target.permissions = permissions;
-        if (designation) {
-            target.designation = designation;
+        if (role) {
+            target.role = role;
         }
         await target.save();
 
@@ -106,7 +159,8 @@ export const updateEmployeePermissions = async (req, res) => {
         if (io) {
             io.emit("permissions_updated", {
                 employeeId: target._id,
-                permissions: target.permissions
+                permissions: target.permissions,
+                role: target.role
             });
         }
 

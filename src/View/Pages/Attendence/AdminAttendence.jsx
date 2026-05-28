@@ -5,6 +5,7 @@ import { useToast } from "../../../context/ToastContext";
 import { useConfirm } from "../../../context/ConfirmContext";
 import { useAuth } from "../../../context/AuthContext"; // eslint-disable-line no-unused-vars
 import { FaTrash, FaCalendarPlus, FaClock, FaUserEdit } from "react-icons/fa";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 
 import { useTheme } from "../../../context/ThemeContext";
 import { getActiveOffDays } from "../../../utils/dateHelpers";
@@ -341,6 +342,7 @@ const AdminAttendance = () => {
   const { isDarkMode } = useTheme();
   const { showToast } = useToast();
   const { confirm } = useConfirm(); // eslint-disable-line no-unused-vars
+  const { user } = useAuth(); // Extract user to pass ID to API
   const [attendance, setAttendance] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -366,7 +368,7 @@ const AdminAttendance = () => {
 
   const fetchAttendance = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/attendance/all`);
+      const response = await axios.get(`${API_BASE_URL}/attendance/all?userId=${user._id}`);
       setAttendance(response.data);
       setLoading(false);
     } catch (err) {
@@ -862,26 +864,32 @@ const AdminAttendance = () => {
         <div className="flex flex-wrap gap-3">
           {/* Sync Controls */}
           <div className="flex-1 md:flex-none flex items-center gap-2">
-          <button
-            onClick={handleSyncMachine}
-            disabled={isSyncing}
-            className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 font-black uppercase text-[8.5px] tracking-[0.2em] rounded-xl transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? 'opacity-50 cursor-not-allowed' : ''} ${isDarkMode ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'}`}
-          >
-            <FaClock className={isSyncing ? 'animate-spin' : ''} />
-            {isSyncing ? 'Syncing...' : 'Sync Biometric'}
-          </button>
-          <button
-            onClick={() => { setManualData(null); setManualModalOpen(true); }}
-            className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 border font-black uppercase text-[8.5px] tracking-[0.2em] rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800' : 'bg-white border-blue-100 text-blue-600 hover:bg-blue-50'}`}
-          >
-            <FaCalendarPlus /> Manual
-          </button>
-          <button
-            onClick={() => setConfigModalOpen(true)}
-            className={`flex-none px-2.5 py-2 border font-bold rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
-          >
-            ⚙️
-          </button>
+          <PermissionGate permissions={["attendance:sync_machine"]}>
+            <button
+              onClick={handleSyncMachine}
+              disabled={isSyncing}
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 font-black uppercase text-[8.5px] tracking-[0.2em] rounded-xl transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? 'opacity-50 cursor-not-allowed' : ''} ${isDarkMode ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'}`}
+            >
+              <FaClock className={isSyncing ? 'animate-spin' : ''} />
+              {isSyncing ? 'Syncing...' : 'Sync Biometric'}
+            </button>
+          </PermissionGate>
+          <PermissionGate permissions={["attendance:manual_entry"]}>
+            <button
+              onClick={() => { setManualData(null); setManualModalOpen(true); }}
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 border font-black uppercase text-[8.5px] tracking-[0.2em] rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800' : 'bg-white border-blue-100 text-blue-600 hover:bg-blue-50'}`}
+            >
+              <FaCalendarPlus /> Manual
+            </button>
+          </PermissionGate>
+          <PermissionGate permissions={["attendance:edit"]}>
+            <button
+              onClick={() => setConfigModalOpen(true)}
+              className={`flex-none px-2.5 py-2 border font-bold rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
+            >
+              ⚙️
+            </button>
+          </PermissionGate>
         </div>
       </div>
     </div>

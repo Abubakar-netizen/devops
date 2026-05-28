@@ -4,6 +4,7 @@ import { API_BASE_URL } from "../../../config";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 import { useToast } from "../../../context/ToastContext";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 import {
     FaProjectDiagram,
     FaTasks,
@@ -324,17 +325,19 @@ const TaskPool = ({ viewMode }) => {
                     </div>
 
                     {isManager && (
-                        <button
-                            onClick={() => {
-                                resetForm();
-                                setIsCreateModalOpen(true);
-                            }}
-                            className="group relative px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-950 rounded-lg font-black uppercase text-[11px] tracking-[0.2em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 border-none cursor-pointer overflow-hidden"
-                        >
-                            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            <FaPlus size={10} className="relative z-10" />
-                            <span className="relative z-10">Add New Task</span>
-                        </button>
+                        <PermissionGate permissions={["task_pool:add"]}>
+                            <button
+                                onClick={() => {
+                                    resetForm();
+                                    setIsCreateModalOpen(true);
+                                }}
+                                className="group relative px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-950 rounded-lg font-black uppercase text-[11px] tracking-[0.2em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 border-none cursor-pointer overflow-hidden"
+                            >
+                                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                <FaPlus size={10} className="relative z-10" />
+                                <span className="relative z-10">Add New Task</span>
+                            </button>
+                        </PermissionGate>
                     )}
                 </div>
 
@@ -412,12 +415,16 @@ const TaskPool = ({ viewMode }) => {
                                                 <FaProjectDiagram size={14} />
                                             </button>
                                         )}
-                                        <button onClick={() => handleEditClick(task)} className={`p-2.5 rounded-xl transition-all ${isDarkMode ? 'bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-100 shadow-sm'}`}>
-                                            <FaEdit size={14} />
-                                        </button>
-                                        <button onClick={() => handleDeleteTemplate(task._id)} className={`p-2.5 rounded-xl transition-all ${isDarkMode ? 'bg-slate-800 text-rose-400 hover:bg-rose-600 hover:text-white' : 'bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-100 shadow-sm'}`}>
-                                            <FaTrash size={14} />
-                                        </button>
+                                        <PermissionGate permissions={["task_pool:edit"]}>
+                                            <button onClick={() => handleEditClick(task)} className={`p-2.5 rounded-xl transition-all ${isDarkMode ? 'bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-100 shadow-sm'}`}>
+                                                <FaEdit size={14} />
+                                            </button>
+                                        </PermissionGate>
+                                        <PermissionGate permissions={["task_pool:delete"]}>
+                                            <button onClick={() => handleDeleteTemplate(task._id)} className={`p-2.5 rounded-xl transition-all ${isDarkMode ? 'bg-slate-800 text-rose-400 hover:bg-rose-600 hover:text-white' : 'bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white border border-rose-100 shadow-sm'}`}>
+                                                <FaTrash size={14} />
+                                            </button>
+                                        </PermissionGate>
                                     </div>
                                 )}
                             </div>

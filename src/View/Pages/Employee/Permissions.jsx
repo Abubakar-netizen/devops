@@ -4,29 +4,42 @@ import { API_BASE_URL } from "../../../config";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 import { useToast } from "../../../context/ToastContext";
-import { 
-  FaShieldAlt, FaUserCircle, FaSave, FaCheckSquare, FaSquare, 
-  FaUsers, FaClock, FaCalendarAlt, FaChartBar, FaTasks, 
-  FaBuilding, FaTools, FaVideo, FaSuitcase, FaPaperPlane 
+import {
+  FaShieldAlt,
+  FaUserCircle,
+  FaSave,
+  FaCheckSquare,
+  FaSquare,
+  FaUsers,
+  FaClock,
+  FaCalendarAlt,
+  FaChartBar,
+  FaTasks,
+  FaBuilding,
+  FaTools,
+  FaVideo,
+  FaSuitcase,
+  FaPaperPlane,
+  FaGlobe,
+  FaSitemap,
 } from "react-icons/fa";
 
 const PERMISSION_MODULES = [
-  { id: "dashboard", label: "Admin Dashboard", icon: <FaChartBar />, actions: ["view", "full_access"] },
   { id: "company_overview", label: "Company Overview", icon: <FaChartBar />, actions: ["view"] },
-  { id: "reports", label: "Analytics", icon: <FaChartBar />, actions: ["view", "manage"] },
-  { id: "kpi_hub", label: "KPI Hub", icon: <FaChartBar />, actions: ["view", "manage"] },
-  { id: "tasks", label: "Manage Tasks", icon: <FaTasks />, actions: ["view", "team_access", "edit", "delete", "full_access"] },
-  { id: "kanban", label: "Global Workflow", icon: <FaTasks />, actions: ["view"] },
-  { id: "task_pool", label: "Task Pool", icon: <FaTasks />, actions: ["view", "manage"] },
-  { id: "employees", label: "Employee Database", icon: <FaUsers />, actions: ["view", "manage"] },
-  { id: "attendance", label: "Manage Attendance", icon: <FaClock />, actions: ["view", "manage"] },
-  { id: "projects", label: "Manage Projects", icon: <FaBuilding />, actions: ["view", "manage"] },
-  { id: "clients", label: "Client Management", icon: <FaSuitcase />, actions: ["view", "manage"] },
-  { id: "departments", label: "Departments", icon: <FaBuilding />, actions: ["view", "manage"] },
-  { id: "leave", label: "Manage Leave", icon: <FaCalendarAlt />, actions: ["view", "manage"] },
-  { id: "requests", label: "Manage Requests", icon: <FaPaperPlane />, actions: ["view", "manage"] },
-  { id: "meetings", label: "Meetings", icon: <FaVideo />, actions: ["view", "manage"] },
-  { id: "settings", label: "Admin Settings", icon: <FaTools />, actions: ["view", "manage"] },
+  { id: "reports", label: "Analytics", icon: <FaChartBar />, actions: ["view"] },
+  { id: "kpi_hub", label: "KPI Hub", icon: <FaChartBar />, actions: ["view"] },
+  { id: "tasks", label: "Manage Tasks", icon: <FaTasks />, actions: ["view", "edit", "delete", "assign_task", "approve", "reassign", "manual_entry", "bulk_deploy"] },
+  { id: "kanban", label: "Global Workflow", icon: <FaTasks />, actions: ["view", "status_change"] },
+  { id: "task_pool", label: "Task Pool", icon: <FaTasks />, actions: ["view", "add", "edit", "delete", "claim"] },
+  { id: "employees", label: "Employee Database", icon: <FaUsers />, actions: ["view", "add", "edit", "delete"] },
+  { id: "attendance", label: "Manage Attendance", icon: <FaClock />, actions: ["view", "sync_machine", "manual_entry", "edit"] },
+  { id: "projects", label: "Manage Projects", icon: <FaBuilding />, actions: ["view", "add", "edit", "delete"] },
+  { id: "clients", label: "Client Management", icon: <FaSuitcase />, actions: ["view", "add", "edit", "delete", "bulk_deploy", "deploy_directive"] },
+  { id: "departments", label: "Departments", icon: <FaBuilding />, actions: ["view", "add", "edit", "delete"] },
+  { id: "leave", label: "Manage Leave", icon: <FaCalendarAlt />, actions: ["view", "status_update"] },
+  { id: "requests", label: "Manage Requests", icon: <FaPaperPlane />, actions: ["view", "action", "delete"] },
+  { id: "meetings", label: "Meetings", icon: <FaVideo />, actions: ["view", "create", "edit", "delete", "update_status"] },
+  { id: "settings", label: "Admin Settings", icon: <FaTools />, actions: ["view", "update"] },
 ];
 
 const Permissions = () => {
@@ -39,16 +52,44 @@ const Permissions = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [fetchError, setFetchError] = useState(null);
-  const [currentDesignation, setCurrentDesignation] = useState("");
+  const [imageErrors, setImageErrors] = useState({}); // Track broken images
 
-  const DESIGNATIONS = [
-    "Employee",
-    "Team Lead",
-    "Manager",
-    "Department Head",
-    "Admin",
-    "Super Admin"
-  ];
+  // Decoupled Role State
+  const [currentRole, setCurrentRole] = useState("employee");
+
+  // Track the scope toggle per module
+  const [moduleScopes, setModuleScopes] = useState({});
+
+  // --- Grantor permission awareness ---
+  const grantorRole = (user?.role || "").toLowerCase();
+  const grantorDesignation = (user?.designation || "").toLowerCase().replace(/\s+/g, "");
+  const isSuperAdminOrAdmin = grantorRole === "superadmin" || grantorDesignation === "superadmin" || grantorRole === "admin" || grantorDesignation === "admin";
+  const grantorPermissions = user?.permissions || [];
+
+  // Check if grantor can grant a specific permission string
+  const grantorHasPermission = (moduleId, action, scope) => {
+    if (isSuperAdminOrAdmin) return true;
+    return grantorPermissions.includes(`${moduleId}:${action}:${scope}`);
+  };
+
+  // Check if grantor has ANY scope for a module:action
+  const grantorHasAction = (moduleId, action) => {
+    if (isSuperAdminOrAdmin) return true;
+    return grantorPermissions.some(p => p.startsWith(`${moduleId}:${action}:`));
+  };
+
+  // Check the max scope the grantor has for a module (all_dept or own_dept)
+  const grantorMaxScope = (moduleId) => {
+    if (isSuperAdminOrAdmin) return "all_dept";
+    const hasAllDept = grantorPermissions.some(p => p.startsWith(`${moduleId}:`) && p.endsWith(":all_dept"));
+    return hasAllDept ? "all_dept" : "own_dept";
+  };
+
+  // Check if grantor has ANY permission in a module
+  const grantorHasModule = (moduleId) => {
+    if (isSuperAdminOrAdmin) return true;
+    return grantorPermissions.some(p => p.startsWith(`${moduleId}:`));
+  };
 
   useEffect(() => {
     if (user?._id) {
@@ -59,12 +100,15 @@ const Permissions = () => {
   const fetchManageableEmployees = async () => {
     try {
       setFetchError(null);
-      const response = await axios.get(`${API_BASE_URL}/permissions/manageable/${user._id}`);
+      const response = await axios.get(
+        `${API_BASE_URL}/permissions/manageable/${user._id}`,
+      );
       setEmployees(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Error fetching employees:", error);
       const status = error.response?.status;
-      const msg = error.response?.data?.message || "Failed to fetch manageable employees";
+      const msg =
+        error.response?.data?.message || "Failed to fetch manageable employees";
       setFetchError({ status, msg });
       showToast(msg, "error");
     }
@@ -72,27 +116,122 @@ const Permissions = () => {
 
   const handleEmployeeSelect = (emp) => {
     setSelectedEmployee(emp);
-    setCurrentPermissions(emp.permissions || []);
-    setCurrentDesignation(emp.designation || "Employee");
+    const perms = emp.permissions || [];
+    setCurrentPermissions(perms);
+    setCurrentRole(
+      emp.role && emp.role.toLowerCase() === "admin" ? "admin" : "employee",
+    );
+
+    // Auto-detect scopes from existing permissions to set the UI toggles correctly
+    const newScopes = {};
+    PERMISSION_MODULES.forEach((module) => {
+      const hasAllDept = perms.some(
+        (p) => p.startsWith(`${module.id}:`) && p.endsWith(":all_dept"),
+      );
+      newScopes[module.id] = hasAllDept ? "all_dept" : "own_dept";
+    });
+    setModuleScopes(newScopes);
   };
 
-  const grantModule = (module) => {
-    const allPerms = module.actions.map(a => `${module.id}:${a}`);
-    const isAdmin = user.role === "admin" || (user.designation || "").toLowerCase().includes("admin");
-    
-    let toAdd = [];
-    if (isAdmin) {
-      toAdd = allPerms;
-    } else {
-      toAdd = allPerms.filter(p => (user.permissions || []).includes(p));
+  const handleRoleChange = (newRole) => {
+    if (newRole === "admin" && !isSuperAdminOrAdmin) {
+      showToast("You don't have permission to assign Admin role", "error");
+      return;
     }
+    setCurrentRole(newRole);
+    if (newRole === "admin") {
+      // Auto-grant all available permissions at all_dept scope
+      const allPerms = [];
+      PERMISSION_MODULES.forEach((mod) => {
+        mod.actions.forEach((act) =>
+          allPerms.push(`${mod.id}:${act}:all_dept`),
+        );
+      });
+      setCurrentPermissions(allPerms);
 
-    setCurrentPermissions(prev => {
-      const filtered = prev.filter(p => !allPerms.includes(p));
-      return [...filtered, ...toAdd];
+      // Update UI toggles to all_dept
+      const newScopes = {};
+      PERMISSION_MODULES.forEach((mod) => (newScopes[mod.id] = "all_dept"));
+      setModuleScopes(newScopes);
+    } else {
+      // Revoke all permissions for employee role
+      setCurrentPermissions([]);
+    }
+  };
+
+  const setScopeForModule = (moduleId, scope) => {
+    // Block if grantor doesn't have this scope level
+    if (!isSuperAdminOrAdmin && scope === "all_dept" && grantorMaxScope(moduleId) !== "all_dept") {
+      showToast("You can only grant 'Own Department' scope for this module", "error");
+      return;
+    }
+    setModuleScopes((prev) => ({ ...prev, [moduleId]: scope }));
+
+    // Automatically migrate all currently checked permissions in this module to the new scope
+    setCurrentPermissions((prev) => {
+      const updated = prev.filter((p) => !p.startsWith(`${moduleId}:`)); // Remove all perms for this module
+      const oldPermsInModule = prev.filter((p) => p.startsWith(`${moduleId}:`));
+
+      const migratedPerms = oldPermsInModule
+        .map((p) => {
+          const parts = p.split(":");
+          return `${parts[0]}:${parts[1]}:${scope}`;
+        })
+        .filter(p => {
+          // Only keep if grantor has this permission
+          if (isSuperAdminOrAdmin) return true;
+          return grantorPermissions.includes(p);
+        });
+
+      return [...updated, ...migratedPerms];
     });
   };
 
+  const hasPermissionAnyScope = (moduleId, action) => {
+    return currentPermissions.some((p) =>
+      p.startsWith(`${moduleId}:${action}:`),
+    );
+  };
+
+  const togglePermission = (moduleId, action) => {
+    const currentScope = moduleScopes[moduleId] || "own_dept";
+    const permissionString = `${moduleId}:${action}:${currentScope}`;
+
+    // Block if grantor doesn't have this permission
+    if (!grantorHasPermission(moduleId, action, currentScope)) {
+      showToast(`You don't have '${action}' permission for this module at '${currentScope === 'all_dept' ? 'All Depts' : 'Own Dept'}' scope`, "error");
+      return;
+    }
+
+    setCurrentPermissions((prev) => {
+      const hasAny = prev.some((p) => p.startsWith(`${moduleId}:${action}:`));
+      if (hasAny) {
+        return prev.filter((p) => !p.startsWith(`${moduleId}:${action}:`));
+      } else {
+        return [...prev, permissionString];
+      }
+    });
+  };
+
+  const grantModule = (module) => {
+    const currentScope = moduleScopes[module.id] || "own_dept";
+    const allPerms = module.actions
+      .map((a) => `${module.id}:${a}:${currentScope}`)
+      .filter(p => {
+        if (isSuperAdminOrAdmin) return true;
+        return grantorPermissions.includes(p);
+      });
+
+    if (allPerms.length === 0) {
+      showToast("You don't have any permissions to grant for this module", "error");
+      return;
+    }
+
+    setCurrentPermissions((prev) => {
+      const filtered = prev.filter((p) => !p.startsWith(`${module.id}:`));
+      return [...filtered, ...allPerms];
+    });
+  };
 
   const handleSave = async () => {
     if (!selectedEmployee) return;
@@ -101,135 +240,101 @@ const Permissions = () => {
       await axios.post(`${API_BASE_URL}/permissions/update`, {
         targetEmployeeId: selectedEmployee._id,
         permissions: currentPermissions,
-        designation: currentDesignation, // Added designation update
-        grantorId: user._id
+        role: currentRole,
+        grantorId: user._id,
       });
       showToast("Security protocols updated successfully", "success");
-      setEmployees(prev => prev.map(emp => 
-        emp._id === selectedEmployee._id 
-          ? { ...emp, permissions: currentPermissions, designation: currentDesignation } 
-          : emp
-      ));
+      setEmployees((prev) =>
+        prev.map((emp) =>
+          emp._id === selectedEmployee._id
+            ? { ...emp, permissions: currentPermissions, role: currentRole }
+            : emp,
+        ),
+      );
     } catch (error) {
       console.error("Error saving permissions:", error);
-      showToast(error.response?.data?.message || "Protocol deployment failed", "error");
+      showToast(
+        error.response?.data?.message || "Protocol deployment failed",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
   };
 
-  const getEquivalentPermissions = (pageId, action) => {
-    const newFormat = `${pageId}:${action}`;
-    const legacyMap = {
-      "employees:manage": "manage_employees",
-      "employees:view": "view_employees",
-      "tasks:manage": "manage_tasks",
-      "tasks:view": "view_tasks",
-      "projects:manage": "manage_projects",
-      "projects:view": "view_projects",
-      "attendance:manage": "manage_attendance",
-      "attendance:view": "view_attendance",
-      "leave:manage": "manage_leave",
-      "leave:view": "view_leave",
-      "clients:manage": "manage_clients",
-      "clients:view": "view_clients",
-      "reports:manage": "manage_reports",
-      "reports:view": "view_reports",
-      "settings:manage": "manage_settings",
-      "settings:view": "view_settings",
-      "meetings:manage": "manage_meetings",
-      "meetings:view": "view_meetings",
-      "kanban:view": "global_workflow",
-      "task_pool:manage": "manage_task_pool",
-      "task_pool:view": "view_task_pool",
-      "dashboard:view": "view_admin_dashboard",
-      "company_overview:view": "view_company_overview",
-      "kpi_hub:view": "view_kpi_hub",
-    };
-    
-    const legacy = legacyMap[newFormat];
-    return legacy ? [newFormat, legacy] : [newFormat];
-  };
-
-  const hasPermission = (pageId, action) => {
-    const equivalents = getEquivalentPermissions(pageId, action);
-    return equivalents.some(p => (currentPermissions || []).includes(p));
-  };
-
-  const togglePermission = (pageId, action) => {
-    const newFormat = `${pageId}:${action}`;
-    const equivalents = getEquivalentPermissions(pageId, action);
-    const isAdmin = user.role === "admin" || (user.designation || "").toLowerCase().includes("admin");
-    
-    // Check if user has permission to grant this (in any format)
-    const canGrantThis = isAdmin || equivalents.some(p => (user.permissions || []).includes(p));
-
-    if (!canGrantThis) {
-        showToast("You cannot grant permissions you don't possess", "warning");
-        return;
-    }
-
-    setCurrentPermissions(prev => {
-      const hasAny = equivalents.some(p => prev.includes(p));
-      if (hasAny) {
-        // Remove all equivalents
-        return prev.filter(p => !equivalents.includes(p));
-      } else {
-        // Add new format
-        return [...prev, newFormat];
-      }
-    });
-  };
-
-  const canGrant = (pageId, action) => {
-    const isAdmin = user.role === "admin" || (user.designation || "").toLowerCase().includes("admin");
-    if (isAdmin) return true;
-    const equivalents = getEquivalentPermissions(pageId, action);
-    return equivalents.some(p => (user.permissions || []).includes(p));
-  };
-
   return (
-    <div className={`p-4 md:p-6 min-h-screen transition-all duration-500 ${isDarkMode ? "bg-[#0f172a] text-slate-200" : "bg-[#f8fafc] text-slate-800"}`}>
-      
-      <div className="w-full h-full">
+    <div
+      className={`p-4 md:p-6 min-h-screen transition-all duration-500 ${isDarkMode ? "bg-[#0B1120] text-slate-200" : "bg-slate-50 text-slate-800"}`}
+    >
+      <div className="w-full h-full max-w-screen-2xl mx-auto">
         <div className="flex flex-col lg:flex-row gap-6">
-          
-          {/* Employee Sidebar */}
-          <div className={`lg:w-72 flex-shrink-0 rounded-[2rem] overflow-hidden border backdrop-blur-xl transition-all duration-500 ${isDarkMode ? 'bg-slate-900/50 border-slate-800 shadow-2xl' : 'bg-white border-slate-200 shadow-xl shadow-indigo-100/50'}`}>
-            <div className={`p-6 border-b ${isDarkMode ? 'border-slate-800' : 'border-slate-100'}`}>
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40">Manageable Personnel</h3>
-            </div>
-            <div className="max-h-[70vh] overflow-y-auto custom-scrollbar">
+          {/* Employee Sidebar - Fixed/Sticky on scroll */}
+          <div
+            className={`lg:w-64 flex-shrink-0 lg:sticky lg:top-6 lg:self-start rounded-2xl overflow-hidden border backdrop-blur-2xl transition-all duration-500 ${isDarkMode ? "bg-slate-900/50 border-slate-800 shadow-xl" : "bg-white/80 border-slate-100 shadow-lg shadow-indigo-100/30"}`}
+          >
+            <div className="max-h-[calc(100vh-4rem)] overflow-y-auto custom-scrollbar p-2">
               {fetchError ? (
                 <div className="p-8 text-center">
-                  <p className="text-rose-500 font-black text-xs uppercase tracking-widest mb-2">
+                  <p className="text-rose-500 font-semibold text-sm mb-2">
                     {fetchError.status === 403 ? "Access Denied" : "Error"}
                   </p>
-                  <p className="text-gray-500 text-[10px] font-bold">{fetchError.msg}</p>
+                  <p className="text-gray-500 text-xs">{fetchError.msg}</p>
                 </div>
               ) : employees.length > 0 ? (
-                employees.map(emp => (
-                  <div 
-                    key={emp._id} 
+                employees.map((emp) => (
+                  <div
+                    key={emp._id}
                     onClick={() => handleEmployeeSelect(emp)}
-                    className={`p-4 mx-3 my-1 rounded-2xl flex items-center gap-4 cursor-pointer transition-all duration-300 group ${selectedEmployee?._id === emp._id 
-                      ? (isDarkMode ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/40' : 'bg-indigo-600 text-white shadow-lg shadow-indigo-200')
-                      : (isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-indigo-50/50')
+                    className={`p-3 my-1 rounded-xl flex items-center gap-3 cursor-pointer transition-all duration-300 ${
+                      selectedEmployee?._id === emp._id
+                        ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/20 translate-x-1"
+                        : isDarkMode
+                          ? "hover:bg-slate-800/80 hover:translate-x-1"
+                          : "hover:bg-white hover:shadow-sm hover:translate-x-1"
                     }`}
                   >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm transition-all duration-300 ${selectedEmployee?._id === emp._id ? 'bg-white/20' : (isDarkMode ? 'bg-slate-800 text-indigo-400' : 'bg-indigo-100 text-indigo-600')}`}>
-                      {emp.profilePicture ? (
-                        <img src={`${API_BASE_URL}${emp.profilePicture}`} className="w-full h-full rounded-xl object-cover" alt="" />
-                      ) : emp.fullName.charAt(0)}
+                    <div
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center font-semibold text-sm transition-all duration-300 ${selectedEmployee?._id === emp._id ? "bg-white/20 text-white border border-white/20" : isDarkMode ? "bg-slate-800 text-indigo-400 border border-slate-700" : "bg-indigo-50 text-indigo-600 border border-indigo-100"}`}
+                    >
+                      {emp.profilePicture && !imageErrors[emp._id] ? (
+                        <img
+                          src={`${API_BASE_URL}${emp.profilePicture}`}
+                          className="w-full h-full rounded-lg object-cover"
+                          alt=""
+                          onError={() => setImageErrors(prev => ({ ...prev, [emp._id]: true }))}
+                        />
+                      ) : (
+                        emp.fullName.charAt(0)
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`text-xs font-black truncate ${selectedEmployee?._id === emp._id ? 'text-white' : (isDarkMode ? 'text-slate-200' : 'text-slate-900')}`}>{emp.fullName}</p>
-                      <p className={`text-[9px] font-bold truncate uppercase tracking-tighter ${selectedEmployee?._id === emp._id ? 'text-indigo-100' : 'text-slate-500'}`}>{emp.designation || "Employee"}</p>
+                      <p
+                        className={`text-sm font-medium truncate ${selectedEmployee?._id === emp._id ? "text-white" : isDarkMode ? "text-slate-200" : "text-slate-900"}`}
+                      >
+                        {emp.fullName}
+                      </p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span
+                          className={`text-xs truncate ${selectedEmployee?._id === emp._id ? "text-indigo-100" : "text-slate-500"}`}
+                        >
+                          {emp.designation || "Employee"}
+                        </span>
+                        {(emp.role === "admin" ||
+                          emp.role === "superadmin") && (
+                          <span
+                            className={`text-[10px] px-1.5 py-0.5 rounded-md border font-medium ${selectedEmployee?._id === emp._id ? "bg-white/10 border-white/20 text-white" : "bg-amber-100 border-amber-200 text-amber-700"}`}
+                          >
+                            {emp.role}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="p-8 text-center text-gray-500 italic text-xs uppercase tracking-widest">No employees found</div>
+                <div className="p-8 text-center text-gray-500 italic text-sm">
+                  No employees found
+                </div>
               )}
             </div>
           </div>
@@ -237,105 +342,206 @@ const Permissions = () => {
           {/* Main Area */}
           <div className="flex-1 space-y-6">
             {selectedEmployee ? (
-              <>
-                {/* Modern Header */}
-                <div className={`p-6 rounded-[2rem] border transition-all duration-500 flex flex-col xl:flex-row justify-between items-center gap-6 ${isDarkMode ? 'bg-slate-900/40 border-slate-800 shadow-2xl' : 'bg-white border-slate-100 shadow-2xl shadow-indigo-100/40'}`}>
-                  <div className="flex items-center gap-6">
-                    <div className={`w-16 h-16 rounded-[1.2rem] flex items-center justify-center font-black text-xl shadow-2xl ${isDarkMode ? 'bg-slate-950 text-indigo-400 shadow-black' : 'bg-slate-900 text-white shadow-slate-200'}`}>
-                      {selectedEmployee.fullName.split(' ').map(n => n[0]).join('')}
+              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                {/* Modern Header Profile - Less rounded */}
+                <div
+                  className={`p-6 rounded-2xl border transition-all duration-500 flex flex-col xl:flex-row justify-between items-center gap-6 relative overflow-hidden ${isDarkMode ? "bg-slate-900/60 border-slate-800 shadow-xl backdrop-blur-xl" : "bg-white/80 border-slate-100 shadow-lg shadow-indigo-100/30 backdrop-blur-xl"}`}
+                >
+                  {/* Decorative Background Blob */}
+                  <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
+
+                  <div className="flex items-center gap-5 relative z-10">
+                    <div
+                      className={`w-14 h-14 rounded-xl flex items-center justify-center font-medium text-lg shadow-md border overflow-hidden ${isDarkMode ? "bg-slate-950 text-indigo-400 border-slate-800" : "bg-gradient-to-br from-slate-800 to-slate-900 text-white border-slate-700"}`}
+                    >
+                      {selectedEmployee.profilePicture && !imageErrors[selectedEmployee._id] ? (
+                        <img
+                          src={`${API_BASE_URL}${selectedEmployee.profilePicture}`}
+                          className="w-full h-full object-cover"
+                          alt=""
+                          onError={() => setImageErrors(prev => ({ ...prev, [selectedEmployee._id]: true }))}
+                        />
+                      ) : (
+                        selectedEmployee.fullName
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                      )}
                     </div>
                     <div>
-                      <h2 className={`text-xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{selectedEmployee.fullName}</h2>
-                      <div className="flex flex-wrap items-center gap-3 mt-1.5">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-500 text-[9px] font-black uppercase tracking-widest border border-indigo-500/20">
-                          {currentDesignation}
+                      <h2
+                        className={`text-lg font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                      >
+                        {selectedEmployee.fullName}
+                      </h2>
+                      <div className="flex flex-wrap items-center gap-3 mt-1">
+                        <span className="text-xs text-slate-500 bg-slate-500/10 px-2 py-0.5 rounded-md">
+                          ID: {selectedEmployee._id.slice(-6).toUpperCase()}
                         </span>
-                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">
-                          {selectedEmployee.department?.name || "Independent"} • ID: {selectedEmployee._id.slice(-6).toUpperCase()}
+                        <span className="text-xs text-slate-500">
+                          {selectedEmployee.department?.name || "Independent"}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto justify-end">
-                    <div className="flex flex-col min-w-[140px]">
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1 ml-1">Designation</span>
-                      <select 
-                        value={currentDesignation}
-                        onChange={(e) => setCurrentDesignation(e.target.value)}
-                        className={`px-3 py-2 rounded-xl border text-[10px] font-black uppercase tracking-widest outline-none cursor-pointer transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-300'}`}
+                  <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto justify-end relative z-10">
+                    <div className="flex flex-col min-w-[150px]">
+                      <span className="text-xs text-slate-500 mb-1.5 ml-1">
+                        System Role
+                      </span>
+                      <div
+                        className={`flex items-center p-1 rounded-xl border ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-slate-100 border-slate-200"}`}
                       >
-                        {DESIGNATIONS.map(d => <option key={d} value={d}>{d}</option>)}
-                      </select>
+                        <button
+                          onClick={() => handleRoleChange("employee")}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${currentRole === "employee" ? (isDarkMode ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-800 shadow-sm") : "text-slate-500 hover:text-slate-700"}`}
+                        >
+                          Employee
+                        </button>
+                        {isSuperAdminOrAdmin ? (
+                          <button
+                            onClick={() => handleRoleChange("admin")}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${currentRole === "admin" ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                          >
+                            Admin
+                          </button>
+                        ) : (
+                          <button
+                            disabled
+                            className="flex-1 px-3 py-1.5 text-xs font-medium rounded-lg text-slate-400 opacity-40 cursor-not-allowed"
+                            title="Only Admin/Super Admin can assign Admin role"
+                          >
+                            Admin 🔒
+                          </button>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="h-10 w-[1px] bg-slate-200 dark:bg-slate-800 hidden xl:block" />
+                    <div className="h-10 w-[1px] bg-slate-200 dark:bg-slate-800 hidden xl:block mx-2" />
 
-                    <button 
+                    <button
                       onClick={handleSave}
                       disabled={saving}
-                      className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-xl transition-all hover:scale-105 active:scale-95 border-none cursor-pointer
-                        ${saving ? 'bg-slate-400 cursor-not-allowed text-white' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-600/40'}
+                      className={`flex items-center gap-2 px-5 py-3 rounded-xl font-medium text-xs shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 border border-transparent
+                        ${saving ? "bg-slate-400 cursor-not-allowed text-white" : "bg-slate-900 text-white hover:bg-black hover:shadow-lg shadow-slate-900/20 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:shadow-indigo-900/30 dark:border-indigo-500/50"}
                       `}
                     >
-                      <FaSave className={saving ? 'animate-pulse' : ''} />
+                      <FaSave
+                        className={saving ? "animate-pulse" : ""}
+                        size={14}
+                      />
                       {saving ? "Deploying..." : "Commit Changes"}
                     </button>
                   </div>
                 </div>
 
                 {/* Section Title */}
-                <div className="flex items-center gap-4 px-2">
-                  <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">Permission Suites & Modules</span>
-                  <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-slate-200 dark:via-slate-800 to-transparent" />
+                <div className="flex items-center gap-4 px-2 mt-8 mb-6 opacity-70">
+                  <span className="text-xs font-medium text-slate-500 uppercase">
+                    Permission Suites & Scopes
+                  </span>
+                  <div className="h-[1px] flex-1 bg-gradient-to-r from-slate-200 via-slate-200 to-transparent dark:from-slate-800 dark:via-slate-800" />
                 </div>
 
-                {/* Modules Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pb-24">
-                  {PERMISSION_MODULES.map(module => {
-                    const totalPerms = module.actions.length;
-                    const activePerms = module.actions.filter(a => hasPermission(module.id, a)).length;
-                    
+                {/* Modules Grid - Softer rounding, lighter text */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 pb-24">
+                  {PERMISSION_MODULES.filter((module) => isSuperAdminOrAdmin || grantorHasModule(module.id)).map((module) => {
+                    const grantableActions = module.actions.filter(a => grantorHasAction(module.id, a));
+                    const totalPerms = grantableActions.length;
+                    const activePerms = grantableActions.filter((a) =>
+                      hasPermissionAnyScope(module.id, a),
+                    ).length;
+                    const currentScope = moduleScopes[module.id] || "own_dept";
+                    const isAllDept = currentScope === "all_dept";
+                    const canGrantAllDept = grantorMaxScope(module.id) === "all_dept";
+
                     return (
-                      <div key={module.id} className={`p-5 rounded-[1.5rem] border transition-all duration-500 relative group overflow-hidden ${isDarkMode ? 'bg-slate-900/30 border-slate-800 hover:border-indigo-500/30' : 'bg-white border-slate-100 hover:border-indigo-200 shadow-xl shadow-indigo-100/10'}`}>
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center gap-2.5">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm ${isDarkMode ? 'bg-slate-800 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
-                              {module.icon}
-                            </div>
-                            <div>
-                              <h4 className={`text-[10px] font-black uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{module.label}</h4>
-                              <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{activePerms} / {totalPerms} Active</p>
-                            </div>
-                          </div>
-                          <button 
-                            onClick={() => grantModule(module)}
-                            className={`px-2 py-1 rounded-md text-[8px] font-black uppercase tracking-widest transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'}`}
+                      <div
+                        key={module.id}
+                        className={`p-5 rounded-2xl border transition-all duration-300 relative group overflow-hidden ${isDarkMode ? "bg-slate-900/40 border-slate-800 hover:border-indigo-500/40 hover:shadow-md hover:shadow-indigo-500/5" : "bg-white border-slate-200 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-100/20"}`}
+                      >
+                        {/* Scope Toggle Header */}
+                        <div className="flex items-center justify-between mb-5">
+                          <div
+                            className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg border shadow-sm ${isDarkMode ? "bg-slate-950 border-slate-800 text-indigo-400" : "bg-gradient-to-br from-indigo-50 to-white border-indigo-100 text-indigo-600"}`}
                           >
-                            Grant
-                          </button>
+                            {module.icon}
+                          </div>
+
+                          {/* Beautiful Scope Pill */}
+                          <div
+                            className={`flex items-center p-0.5 rounded-xl border text-xs font-medium ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-slate-100 border-slate-200"}`}
+                          >
+                            <button
+                              onClick={() =>
+                                setScopeForModule(module.id, "own_dept")
+                              }
+                              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${!isAllDept ? (isDarkMode ? "bg-slate-800 text-white" : "bg-white text-slate-800 shadow-sm") : "text-slate-500 hover:text-slate-700"}`}
+                            >
+                              <FaSitemap size={10} /> Own
+                            </button>
+                            {canGrantAllDept && (
+                              <button
+                                onClick={() => setScopeForModule(module.id, "all_dept")}
+                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${isAllDept ? "bg-rose-500 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                              >
+                                <FaGlobe size={10} /> All
+                              </button>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-1.5">
-                          {module.actions.map(action => {
-                            const isSelected = hasPermission(module.id, action);
-                            const isGrantable = canGrant(module.id, action);
+                        <div className="mb-4">
+                          <h4
+                            className={`text-sm font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                          >
+                            {module.label}
+                          </h4>
+                          <div className="flex items-center justify-between mt-1">
+                            <p className="text-xs text-slate-500">
+                              {activePerms} / {totalPerms} Active
+                            </p>
+                            <button
+                              onClick={() => grantModule(module)}
+                              className={`text-xs font-medium transition-all hover:underline ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}
+                            >
+                              Grant All
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Action Checkboxes - only show actions the grantor has */}
+                        <div className="grid grid-cols-1 gap-2">
+                          {module.actions.filter(action => grantorHasAction(module.id, action)).map((action) => {
+                            const isSelected = hasPermissionAnyScope(
+                              module.id,
+                              action,
+                            );
                             return (
-                              <div 
+                              <div
                                 key={action}
-                                onClick={() => isGrantable && togglePermission(module.id, action)}
-                                className={`flex items-center gap-2.5 p-2 rounded-lg border transition-all duration-300 ${isSelected 
-                                  ? (isDarkMode ? 'bg-indigo-600/10 border-indigo-500/30' : 'bg-indigo-50/50 border-indigo-100') 
-                                  : (isDarkMode ? 'bg-slate-950/30 border-transparent hover:border-slate-700' : 'bg-slate-50/50 border-transparent hover:border-slate-100')
-                                } ${isGrantable ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'}`}
+                                onClick={() => togglePermission(module.id, action)}
+                                className={`flex items-center justify-between p-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+                                  isSelected
+                                    ? isDarkMode
+                                      ? "bg-indigo-500/10 border-indigo-500/30"
+                                      : "bg-indigo-50/80 border-indigo-200"
+                                    : isDarkMode
+                                      ? "bg-slate-950/30 border-slate-800/50 hover:border-slate-700"
+                                      : "bg-slate-50/50 border-slate-100 hover:border-slate-300 hover:bg-white"
+                                }`}
                               >
-                                <div className={`w-4 h-4 rounded flex items-center justify-center transition-all duration-300 border-2 ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-600/20' : (isDarkMode ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-white')}`}>
-                                  {isSelected && <FaCheckSquare size={8} />}
-                                </div>
-                                <span className={`text-[9px] font-bold uppercase tracking-tight ${isSelected ? (isDarkMode ? 'text-indigo-400' : 'text-indigo-700') : 'text-slate-500'}`}>
-                                  {action.replace('_', ' ')}
+                                <span
+                                  className={`text-xs capitalize ${isSelected ? (isDarkMode ? "text-indigo-300 font-medium" : "text-indigo-800 font-medium") : "text-slate-500"}`}
+                                >
+                                  {action.replace("_", " ")}
                                 </span>
+                                <div
+                                  className={`w-4 h-4 rounded-[4px] flex items-center justify-center transition-all duration-300 border ${isSelected ? "bg-indigo-500 border-indigo-500 text-white shadow-sm" : isDarkMode ? "border-slate-700 bg-slate-900" : "border-slate-300 bg-white"}`}
+                                >
+                                  {isSelected && <FaCheckSquare size={10} />}
+                                </div>
                               </div>
                             );
                           })}
@@ -344,17 +550,24 @@ const Permissions = () => {
                     );
                   })}
                 </div>
-
-
-              </>
+              </div>
             ) : (
-              <div className={`h-[80vh] flex flex-col items-center justify-center rounded-[3rem] border border-dashed transition-all duration-500 ${isDarkMode ? 'bg-slate-900/20 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
-                <div className={`w-32 h-32 rounded-[2.5rem] flex items-center justify-center mb-8 animate-pulse ${isDarkMode ? 'bg-slate-800 text-slate-700 shadow-2xl' : 'bg-white text-slate-200 shadow-xl shadow-indigo-100/50'}`}>
-                  <FaShieldAlt size={64} />
+              <div
+                className={`h-[80vh] flex flex-col items-center justify-center rounded-[2rem] border border-dashed transition-all duration-500 ${isDarkMode ? "bg-slate-900/30 border-slate-800 backdrop-blur-sm" : "bg-slate-50/50 border-slate-200 backdrop-blur-sm"}`}
+              >
+                <div
+                  className={`w-32 h-32 rounded-2xl flex items-center justify-center mb-6 ${isDarkMode ? "bg-slate-950 border border-slate-800 text-slate-700 shadow-xl" : "bg-white text-slate-200 shadow-xl shadow-indigo-100/30 border border-slate-100"}`}
+                >
+                  <FaShieldAlt size={50} />
                 </div>
-                <h3 className={`text-xl font-black tracking-tight mb-3 ${isDarkMode ? 'text-slate-400' : 'text-slate-400'}`}>Secure Terminal Idle</h3>
-                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-[0.4em] text-center max-w-sm leading-relaxed">
-                  Select a personnel profile from the directory to begin access level recalibration
+                <h3
+                  className={`text-xl font-medium mb-2 ${isDarkMode ? "text-slate-500" : "text-slate-500"}`}
+                >
+                  Security Gateway Idle
+                </h3>
+                <p className="text-sm text-slate-400 text-center max-w-sm leading-relaxed">
+                  Select a personnel profile from the directory to configure
+                  access levels.
                 </p>
               </div>
             )}

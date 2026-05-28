@@ -6,6 +6,7 @@ import { useTheme } from "../../../context/ThemeContext";
 import { useToast } from "../../../context/ToastContext";
 import { useConfirm } from "../../../context/ConfirmContext";
 import { useNavigate } from "react-router-dom";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 import {
   FaPlus,
   FaEdit,
@@ -68,12 +69,12 @@ const AdminProject = () => {
       setLoading(true);
       let projRes;
       if (isAdmin) {
-        projRes = await axios.get(`${API_BASE_URL}/projects`);
+        projRes = await axios.get(`${API_BASE_URL}/projects?userId=${user._id}`);
       } else {
         projRes = await axios.get(`${API_BASE_URL}/projects/tl/${user._id}`);
       }
 
-      const empRes = await axios.get(`${API_BASE_URL}/employees`);
+      const empRes = await axios.get(`${API_BASE_URL}/employees?userId=${user._id}`);
       const clientRes = await axios.get(`${API_BASE_URL}/clients`);
       const deptRes = await axios.get(`${API_BASE_URL}/departments`);
 
@@ -268,12 +269,14 @@ const AdminProject = () => {
         </div>
 
         {isAdmin && (
-          <button
-            onClick={openAddModal}
-            className="w-full sm:w-auto bg-blue-600 text-white px-4 py-2 rounded-xl font-black uppercase text-[9px] tracking-[0.2em] shadow-2xl shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-3 cursor-pointer border-none"
-          >
-            <FaPlus /> CREATE NEW PROJECT
-          </button>
+          <PermissionGate permissions={["projects:add"]}>
+            <button
+              onClick={openAddModal}
+              className="w-full sm:w-auto bg-blue-600 text-white px-4 py-2 rounded-xl font-black uppercase text-[9px] tracking-[0.2em] shadow-2xl shadow-blue-500/20 hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-3 cursor-pointer border-none"
+            >
+              <FaPlus /> CREATE NEW PROJECT
+            </button>
+          </PermissionGate>
         )}
       </div>
 
@@ -368,20 +371,24 @@ const AdminProject = () => {
               </div>
               {isAdmin && (
                 <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
-                  <button
-                    onClick={(e) => openEditModal(e, item)}
-                    className={`p-1.5 rounded-lg transition-all hover:scale-110 ${isDarkMode ? 'text-slate-400 hover:text-blue-400' : 'text-slate-400 hover:text-blue-600'}`}
-                    title="Edit Project Settings"
-                  >
-                    <FaEdit size={14} />
-                  </button>
-                  <button
-                    onClick={(e) => handleDelete(e, item._id)}
-                    className={`p-1.5 rounded-lg transition-all hover:scale-110 ${isDarkMode ? 'text-slate-400 hover:text-rose-500' : 'text-slate-400 hover:text-rose-600'}`}
-                    title="Archive Project"
-                  >
-                    <FaTrash size={14} />
-                  </button>
+                  <PermissionGate permissions={["projects:edit"]}>
+                    <button
+                      onClick={(e) => openEditModal(e, item)}
+                      className={`p-1.5 rounded-lg transition-all hover:scale-110 ${isDarkMode ? 'text-slate-400 hover:text-blue-400' : 'text-slate-400 hover:text-blue-600'}`}
+                      title="Edit Project Settings"
+                    >
+                      <FaEdit size={14} />
+                    </button>
+                  </PermissionGate>
+                  <PermissionGate permissions={["projects:delete"]}>
+                    <button
+                      onClick={(e) => handleDelete(e, item._id)}
+                      className={`p-1.5 rounded-lg transition-all hover:scale-110 ${isDarkMode ? 'text-slate-400 hover:text-rose-500' : 'text-slate-400 hover:text-rose-600'}`}
+                      title="Archive Project"
+                    >
+                      <FaTrash size={14} />
+                    </button>
+                  </PermissionGate>
                 </div>
               )}
             </div>

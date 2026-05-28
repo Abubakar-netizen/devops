@@ -63,7 +63,48 @@ export const getMyLeaves = async (req, res) => {
 // Get All Leaves (Admin)
 export const getAllLeaves = async (req, res) => {
   try {
-    const leaves = await Leave.find()
+    const { userId } = req.query;
+    let employeeFilter = {};
+
+    if (userId) {
+      const Employee = mongoose.model("Employee");
+      const Department = mongoose.model("Department");
+      const currentUser = await Employee.findById(userId).populate("department");
+      if (currentUser) {
+        const role = (currentUser.role || "").toLowerCase();
+        const designation = (currentUser.designation || "").toLowerCase().replace(/\s+/g, "");
+        const isSuperAdmin = role === "superadmin" || designation === "superadmin";
+
+        if (!isSuperAdmin) {
+          const permissions = currentUser.permissions || [];
+          const hasNewPerms = permissions.some(p => p.startsWith("leave:"));
+          let canViewAll = false;
+          let canViewOwn = false;
+
+          if (hasNewPerms) {
+            canViewAll = permissions.some(p => p.startsWith("leave:view:all_dept") || p.startsWith("leave:status_update:all_dept"));
+            canViewOwn = permissions.some(p => p.startsWith("leave:view:own_dept") || p.startsWith("leave:status_update:own_dept"));
+          } else {
+            canViewAll = permissions.includes("manage_leave") || role === "admin";
+          }
+
+          if (!canViewAll) {
+            const headOfDept = await Department.findOne({ head: userId });
+            if (headOfDept || canViewOwn) {
+              const deptId = headOfDept ? headOfDept._id : currentUser.department;
+              if (deptId) {
+                const deptEmployees = await Employee.find({ department: deptId }).select("_id");
+                employeeFilter = { employee: { $in: deptEmployees.map(e => e._id) } };
+              }
+            } else {
+              employeeFilter = { employee: currentUser._id };
+            }
+          }
+        }
+      }
+    }
+
+    const leaves = await Leave.find(employeeFilter)
       .populate("employee", "fullName department designation")
       .sort({ createdAt: -1 });
     res.status(200).json(leaves);

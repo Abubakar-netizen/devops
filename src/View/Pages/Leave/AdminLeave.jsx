@@ -3,17 +3,19 @@ import axios from "axios";
 import { API_BASE_URL } from "../../../config";
 import { useToast } from "../../../context/ToastContext";
 import { useTheme } from "../../../context/ThemeContext";
+import { useAuth } from "../../../context/AuthContext";
 import { IoCheckmarkCircle, IoCloseCircle } from "react-icons/io5";
 
 const AdminLeave = () => {
   const { isDarkMode } = useTheme();
   const { showToast } = useToast();
+  const { user } = useAuth();
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchLeaves = async () => {
     try {
-      const res = await axios.get(`${API_BASE_URL}/leave/all`);
+      const res = await axios.get(`${API_BASE_URL}/leave/all?userId=${user._id}`);
       // Filter out admins
       const nonAdminLeaves = res.data.filter(
         (l) => l.employee?.designation !== "Admin"
