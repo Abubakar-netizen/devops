@@ -42,7 +42,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await axios.get(`${API_BASE_URL}/admin/stats`);
+        const res = await axios.get(`${API_BASE_URL}/admin/stats${user?._id ? `?userId=${user._id}` : ''}`);
         setStatsData(res.data || {});
         setLoading(false);
       } catch (err) {
@@ -54,7 +54,7 @@ const AdminDashboard = () => {
     const fetchPendingIdleRequests = async () => {
       try {
         setLoadingIdle(true);
-        const res = await axios.get(`${API_BASE_URL}/admin/idle/pending`);
+        const res = await axios.get(`${API_BASE_URL}/admin/idle/pending${user?._id ? `?userId=${user._id}` : ''}`);
         setPendingIdleRequests(Array.isArray(res.data) ? res.data : []);
         setLoadingIdle(false);
       } catch (err) {
@@ -66,7 +66,7 @@ const AdminDashboard = () => {
     const fetchTaskApprovals = async () => {
       try {
         setLoadingTasks(true);
-        const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks`);
+        const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks${user?._id ? `?userId=${user._id}` : ''}`);
         setPendingTaskApprovals(Array.isArray(res.data) ? res.data : []);
         setLoadingTasks(false);
       } catch (err) {
@@ -166,7 +166,7 @@ const AdminDashboard = () => {
       }
 
       // Refresh the list
-      const res = await axios.get(`${API_BASE_URL}/admin/idle/pending`);
+      const res = await axios.get(`${API_BASE_URL}/admin/idle/pending${user?._id ? `?userId=${user._id}` : ''}`);
       setPendingIdleRequests(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("Error handling idle approval:", err);
@@ -181,9 +181,9 @@ const AdminDashboard = () => {
         approvedBy: user._id
       });
       // Refresh
-      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks`);
+      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks${user?._id ? `?userId=${user._id}` : ''}`);
       setPendingTaskApprovals(Array.isArray(res.data) ? res.data : []);
-      const statsRes = await axios.get(`${API_BASE_URL}/admin/stats`);
+      const statsRes = await axios.get(`${API_BASE_URL}/admin/stats${user?._id ? `?userId=${user._id}` : ''}`);
       setStatsData(statsRes.data);
       showToast("Task assignment approved successfully!", "success");
     } catch (err) {
@@ -205,7 +205,7 @@ const AdminDashboard = () => {
       showToast("Task updated successfully!", "success");
       setEditingApprovalTask(null);
       // Refresh
-      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks`);
+      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks${user?._id ? `?userId=${user._id}` : ''}`);
       setPendingTaskApprovals(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error("Error updating task:", err);
@@ -218,9 +218,9 @@ const AdminDashboard = () => {
     try {
       await axios.delete(`${API_BASE_URL}/admin/approve/tasks/${taskId}`);
       // Refresh
-      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks`);
+      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks${user?._id ? `?userId=${user._id}` : ''}`);
       setPendingTaskApprovals(Array.isArray(res.data) ? res.data : []);
-      const statsRes = await axios.get(`${API_BASE_URL}/admin/stats`);
+      const statsRes = await axios.get(`${API_BASE_URL}/admin/stats${user?._id ? `?userId=${user._id}` : ''}`);
       setStatsData(statsRes.data);
       showToast("Task assignment request rejected.", "info");
     } catch (err) {

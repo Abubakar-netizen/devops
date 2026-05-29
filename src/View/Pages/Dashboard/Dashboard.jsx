@@ -116,8 +116,8 @@ const Dashboard = ({ employeeId }) => {
     if (!hasAdminFeatures) return;
     try {
       const [statsRes, reviewRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/admin/stats`),
-        axios.get(`${API_BASE_URL}/admin/pending-reviews`)
+        axios.get(`${API_BASE_URL}/admin/stats${user?._id ? `?userId=${user._id}` : ''}`),
+        axios.get(`${API_BASE_URL}/admin/pending-reviews${user?._id ? `?userId=${user._id}` : ''}`)
       ]);
       setAdminStats(statsRes.data);
       setReviewQueue(Array.isArray(reviewRes.data) ? reviewRes.data : []);
@@ -131,7 +131,7 @@ const Dashboard = ({ employeeId }) => {
     if (!hasAdminFeatures) return;
     try {
       setLoadingTasks(true);
-      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks`);
+      const res = await axios.get(`${API_BASE_URL}/admin/approvals/tasks${user?._id ? `?userId=${user._id}` : ''}`);
       setPendingTaskApprovals(Array.isArray(res.data) ? res.data : []);
       setLoadingTasks(false);
     } catch (err) {
@@ -145,7 +145,7 @@ const Dashboard = ({ employeeId }) => {
     if (!hasAttendancePermission) return;
     try {
       setLoadingIdle(true);
-      const res = await axios.get(`${API_BASE_URL}/admin/idle/pending`);
+      const res = await axios.get(`${API_BASE_URL}/admin/idle/pending${user?._id ? `?userId=${user._id}` : ''}`);
       setPendingIdleRequests(Array.isArray(res.data) ? res.data : []);
       setLoadingIdle(false);
     } catch (err) {

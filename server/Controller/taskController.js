@@ -2192,7 +2192,35 @@ export const createSelfAssignedTask = async (req, res) => {
 
 export const getTasksWaitingApproval = async (req, res) => {
   try {
-    const tasks = await Task.find({ status: "Waiting Approval" })
+    const { userId } = req.query;
+    let filterQuery = { status: "Waiting Approval" };
+
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const Employee = (await import("../Model/employee.js")).default;
+      const employee = await Employee.findById(userId);
+      const userPermissions = employee?.permissions || [];
+      const role = (employee?.role?.toLowerCase() || "").trim();
+
+      const isGlobalAdmin = role === "superadmin"
+        || userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":all"));
+
+      if (!isGlobalAdmin) {
+        // Check for own_dept scope
+        const hasOwnDept = userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":own_department"));
+
+        if (hasOwnDept && employee.department) {
+          // Find all employees in the same department
+          const deptEmps = await Employee.find({ department: employee.department }).select("_id");
+          const deptMemberIds = deptEmps.map(e => e._id);
+          filterQuery.employee = { $in: deptMemberIds };
+        } else {
+          // No relevant scope — return empty
+          return res.json([]);
+        }
+      }
+    }
+
+    const tasks = await Task.find(filterQuery)
       .populate("employee", "fullName department")
       .populate("project", "name")
       .populate("client", "name")

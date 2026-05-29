@@ -2323,12 +2323,54 @@ export const logoutStop = async (req, res) => {
 
 export const getAdminStats = async (req, res) => {
   try {
-    const today = getTodayStart();
-    const totalEnrollments = await Employee.countDocuments({
-      designation: { $ne: "Admin" },
-    });
+    const { userId } = req.query;
+    let employeeFilter = { designation: { $ne: "Admin" } };
+    let taskFilter = {};
+    let reviewFilter = { status: { $in: ["Under Review", "Late Submission"] } };
+    let projectFilter = { "milestones.status": "Under Review" };
+    let idleFilter = { status: "running" };
+    let isGlobalAdmin = true;
+    let deptMemberIds = null;
 
-    const attendanceToday = await Attendance.find({ date: today });
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const employee = await Employee.findById(userId);
+      const userPermissions = employee?.permissions || [];
+      const role = (employee?.role?.toLowerCase() || "").trim();
+
+      isGlobalAdmin = role === "superadmin" || 
+        userPermissions.some(p => p.startsWith("attendance:") && p.endsWith(":all")) ||
+        userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":all"));
+
+      if (!isGlobalAdmin) {
+        const hasOwnDept = userPermissions.some(p => p.endsWith(":own_department"));
+        if (hasOwnDept && employee.department) {
+          const deptEmps = await Employee.find({ department: employee.department }).select("_id");
+          deptMemberIds = deptEmps.map(e => e._id);
+          
+          employeeFilter._id = { $in: deptMemberIds };
+          taskFilter.employee = { $in: deptMemberIds };
+          reviewFilter.employee = { $in: deptMemberIds };
+          idleFilter.employee = { $in: deptMemberIds };
+          
+          // For projects, we can either filter by team lead or members.
+          // To keep stats simple, if not global, we'll only count their own department's tasks under review.
+        } else {
+          // No scope
+          return res.json({
+             totalEnrollments: 0, active: 0, idle: 0, offline: 0, totalTasks: 0, tasksUnderReview: 0,
+             totalClients: 0, absent: 0, suspended: 0, totalProductiveHours: 0, totalClearedIdleHours: 0,
+             totalDoseOffIdleHours: 0, totalAwaitingAssignmentHours: 0
+          });
+        }
+      }
+    }
+
+    const today = getTodayStart();
+    const totalEnrollments = await Employee.countDocuments(employeeFilter);
+
+    const attendanceQuery = { date: today };
+    if (deptMemberIds) attendanceQuery.employee = { $in: deptMemberIds };
+    const attendanceToday = await Attendance.find(attendanceQuery);
 
     let active = 0;
     let idle = 0;
@@ -2353,11 +2395,11 @@ export const getAdminStats = async (req, res) => {
     offline += totalEnrollments - employeesWithRecord;
 
     const [tasksUnderReview, projectsWithMilestones, totalTasksCount, activeTasks, activeIdleSessions] = await Promise.all([
-      Task.countDocuments({ status: { $in: ["Under Review", "Late Submission"] } }),
-      Project.countDocuments({ "milestones.status": "Under Review" }),
-      Task.countDocuments({}),
-      findTasksAndKanbans({ status: "In Progress", activeSessionStart: { $ne: null } }),
-      Idle.find({ status: "running" })
+      Task.countDocuments(reviewFilter),
+      isGlobalAdmin ? Project.countDocuments(projectFilter) : 0, // Only global admins see milestone reviews in global stats for now
+      Task.countDocuments(taskFilter),
+      findTasksAndKanbans({ status: "In Progress", activeSessionStart: { $ne: null }, ...taskFilter }),
+      Idle.find(idleFilter)
     ]);
 
     // Calculate total productive and idle hours today (stored + live)
