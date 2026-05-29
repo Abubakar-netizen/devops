@@ -38,8 +38,10 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   const [localIdleSeconds, setLocalIdleSeconds] = useState(0);
   const [doseOffDuration, setDoseOffDuration] = useState(0);
   const [baseDoseOffDuration, setBaseDoseOffDuration] = useState(0);
-  const [awaitingAssignmentDuration, setAwaitingAssignmentDuration] = useState(0);
-  const [baseAwaitingAssignmentDuration, setBaseAwaitingAssignmentDuration] = useState(0);
+  const [awaitingAssignmentDuration, setAwaitingAssignmentDuration] =
+    useState(0);
+  const [baseAwaitingAssignmentDuration, setBaseAwaitingAssignmentDuration] =
+    useState(0);
   const [isAwaitingAssignment, setIsAwaitingAssignment] = useState(false);
   const [isDoseOffOverridden, setIsDoseOffOverridden] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -58,7 +60,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   const warningTime = 30000; // 30 seconds before idle
   const { isIdle, isPrompted } = useIdleTimer(
     Math.max(60000, idleThreshold * 1000),
-    Math.max(30000, (idleThreshold * 1000) - warningTime)
+    Math.max(30000, idleThreshold * 1000 - warningTime),
   );
 
   // Electron System Idle Tracking
@@ -82,20 +84,35 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     const handleActivity = () => {
       lastActionTimeRef.current = Date.now();
     };
-    const events = ["mousedown", "keydown", "mousemove", "wheel", "touchstart", "click", "scroll", "input"];
-    events.forEach(e => window.addEventListener(e, handleActivity));
+    const events = [
+      "mousedown",
+      "keydown",
+      "mousemove",
+      "wheel",
+      "touchstart",
+      "click",
+      "scroll",
+      "input",
+    ];
+    events.forEach((e) => window.addEventListener(e, handleActivity));
     lastActionTimeRef.current = Date.now(); // Initialize
 
     return () => {
-      events.forEach(e => window.removeEventListener(e, handleActivity));
+      events.forEach((e) => window.removeEventListener(e, handleActivity));
     };
   }, []);
 
   // Auto-switch based on logic (Now safe to use state)
   useEffect(() => {
     if (isInitialLoading) return;
-    if (isRunning && !isIdleStatus && !isBreak && !isStopped && !isCheckedOut && !isNamaz) {
-
+    if (
+      isRunning &&
+      !isIdleStatus &&
+      !isBreak &&
+      !isStopped &&
+      !isCheckedOut &&
+      !isNamaz
+    ) {
       // PREVENT INSTANT RE-TRIGGER:
       // If we just manually resumed, wait for real system activity (inputSeconds < threshold)
       // or at least 60 seconds of grace period.
@@ -109,7 +126,9 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           console.log("[DashTimer] Showing Idle Prompt (Warning Phase)");
           setShowIdlePrompt(true);
         } else if (isIdle && !idleStartTime && !isCooldownActive) {
-          console.log(`[DashTimer] Web Auto-Idle Triggered. Threshold: ${idleThreshold}s`);
+          console.log(
+            `[DashTimer] Web Auto-Idle Triggered. Threshold: ${idleThreshold}s`,
+          );
           const backdateSeconds = idleThreshold;
           setIdleStartTime(Date.now() - backdateSeconds * 1000);
           startIdle(backdateSeconds);
@@ -126,15 +145,29 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           lastManualResumeTimeRef.current = 0;
         }
 
-        if (systemIdleSeconds >= electronWarningThreshold && systemIdleSeconds < idleThreshold && !showIdlePrompt && !isCooldownActive) {
+        if (
+          systemIdleSeconds >= electronWarningThreshold &&
+          systemIdleSeconds < idleThreshold &&
+          !showIdlePrompt &&
+          !isCooldownActive
+        ) {
           setShowIdlePrompt(true);
-        } else if (systemIdleSeconds >= idleThreshold && !idleStartTime && !isCooldownActive) {
-          console.log(`[DashTimer] Electron Auto-Idle Triggered. Threshold: ${idleThreshold}s`);
+        } else if (
+          systemIdleSeconds >= idleThreshold &&
+          !idleStartTime &&
+          !isCooldownActive
+        ) {
+          console.log(
+            `[DashTimer] Electron Auto-Idle Triggered. Threshold: ${idleThreshold}s`,
+          );
           const backdateSeconds = Math.floor(systemIdleSeconds);
           setIdleStartTime(Date.now() - backdateSeconds * 1000);
           startIdle(backdateSeconds);
           setShowIdlePrompt(false);
-        } else if (systemIdleSeconds < electronWarningThreshold && showIdlePrompt) {
+        } else if (
+          systemIdleSeconds < electronWarningThreshold &&
+          showIdlePrompt
+        ) {
           setShowIdlePrompt(false);
         }
       }
@@ -155,7 +188,8 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     // ENSURE MODALS STAY OPEN: If we are idle, one of these MUST be open
     if (isIdleStatus) {
       if (isAwaitingAssignment && !showWaitingModal) setShowWaitingModal(true);
-      if (!isAwaitingAssignment && !showIdleReasonModal) setShowIdleReasonModal(true);
+      if (!isAwaitingAssignment && !showIdleReasonModal)
+        setShowIdleReasonModal(true);
     }
 
     // Update status ref for next cycle
@@ -165,7 +199,15 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     else if (isStopped) statusRef.current = "stopped";
     else if (isCheckedOut) statusRef.current = "checked-out";
     else if (isNamaz) statusRef.current = "namaz";
-    else if (!isRunning && !isBreak && !isStopped && !isCheckedOut && !isIdleStatus && !isNamaz) statusRef.current = "none";
+    else if (
+      !isRunning &&
+      !isBreak &&
+      !isStopped &&
+      !isCheckedOut &&
+      !isIdleStatus &&
+      !isNamaz
+    )
+      statusRef.current = "none";
 
     // 3. Fallback for manual backdated idle (Dose-Off banner)
     // Keep setIdleStartTime logic only for cases where auto-switch failed or not active
@@ -178,7 +220,14 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     }
 
     // 3. Auto Check-In Logic
-    if (!isRunning && !isBreak && !isStopped && !isCheckedOut && !isIdleStatus && !isNamaz) {
+    if (
+      !isRunning &&
+      !isBreak &&
+      !isStopped &&
+      !isCheckedOut &&
+      !isIdleStatus &&
+      !isNamaz
+    ) {
       if (isElectron && systemIdleSeconds < 30) {
         console.log("System Active & Not Started. Auto-Initializing Shift.");
         startWork();
@@ -193,7 +242,20 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       confirmCheckout();
     }
     */
-  }, [isRunning, isIdle, isIdleStatus, isBreak, isStopped, isCheckedOut, breakCountdown, isElectron, systemIdleSeconds, idleStartTime, isInitialLoading, isAwaitingAssignment]);
+  }, [
+    isRunning,
+    isIdle,
+    isIdleStatus,
+    isBreak,
+    isStopped,
+    isCheckedOut,
+    breakCountdown,
+    isElectron,
+    systemIdleSeconds,
+    idleStartTime,
+    isInitialLoading,
+    isAwaitingAssignment,
+  ]);
 
   // Format seconds → HH:MM:SS
   const formatTime = (secs) => {
@@ -208,7 +270,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   const fetchStats = async () => {
     try {
       const todayRes = await axios.get(
-        `${API_BASE_URL}/stats/today/${employeeId}`
+        `${API_BASE_URL}/stats/today/${employeeId}`,
       );
 
       const {
@@ -217,7 +279,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         totalDailySeconds,
         remainingBreakSeconds,
         productiveDuration: fetchedProd,
-        isTaskRunning: fetchedIsTaskRunning
+        isTaskRunning: fetchedIsTaskRunning,
       } = todayRes.data;
 
       // ONLY update baseline and main display if NOT running (or stopped/break vs working transition handled elsewhere)
@@ -243,8 +305,12 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       // Assuming these refs are declared elsewhere or will be added
       // baseDoseOffDurationRef.current = todayRes.data.doseOffSeconds || 0;
       // isDoseOffOverriddenRef.current = !!todayRes.data.isDoseOffOverridden;
-      setAwaitingAssignmentDuration(todayRes.data.awaitingAssignmentDuration || 0);
-      setBaseAwaitingAssignmentDuration(todayRes.data.awaitingAssignmentDuration || 0);
+      setAwaitingAssignmentDuration(
+        todayRes.data.awaitingAssignmentDuration || 0,
+      );
+      setBaseAwaitingAssignmentDuration(
+        todayRes.data.awaitingAssignmentDuration || 0,
+      );
       setIsAwaitingAssignment(!!todayRes.data.isAwaitingAssignment);
       setSyncTime(todayRes.data.serverTime || Date.now());
       setFirstCheckIn(todayRes.data.firstCheckIn);
@@ -260,11 +326,14 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
   // Heartbeat to keep lastDashboardActivity fresh on server
   useEffect(() => {
-    const heartbeat = setInterval(() => {
-      if (firstCheckIn && !isCheckedOut) {
-        fetchStats();
-      }
-    }, 5 * 60 * 1000); // 5 minutes
+    const heartbeat = setInterval(
+      () => {
+        if (firstCheckIn && !isCheckedOut) {
+          fetchStats();
+        }
+      },
+      5 * 60 * 1000,
+    ); // 5 minutes
     return () => clearInterval(heartbeat);
   }, [firstCheckIn, isCheckedOut]);
 
@@ -280,7 +349,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   const loadActive = async () => {
     try {
       const statusRes = await axios.get(
-        `${API_BASE_URL}/timer/status/${employeeId}`
+        `${API_BASE_URL}/timer/status/${employeeId}`,
       );
       const status = statusRes.data.status;
 
@@ -296,7 +365,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           const nowSync = Date.now();
           setSyncTime(nowSync);
           syncTimeRef.current = nowSync;
-          
+
           baseDailySecondsRef.current = t.data.totalWorkedSeconds || 0;
           baseProductiveDurationRef.current = t.data.productiveSeconds || 0;
           baseBreakSecondsRef.current = t.data.breakSeconds || 0;
@@ -322,7 +391,9 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           }
         }
       } else if (status === "idle") {
-        const idleData = await axios.get(`${API_BASE_URL}/idle/active/${employeeId}`);
+        const idleData = await axios.get(
+          `${API_BASE_URL}/idle/active/${employeeId}`,
+        );
         if (idleData.data) {
           setIsIdleStatus(true);
           setIsRunning(false);
@@ -331,7 +402,8 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           setIsCheckedOut(false);
 
           // Stabilize Start Time for idle too
-          const calculatedStart = Date.now() - idleData.data.elapsedSeconds * 1000;
+          const calculatedStart =
+            Date.now() - idleData.data.elapsedSeconds * 1000;
           if (!startTime || Math.abs(calculatedStart - startTime) > 2000) {
             setStartTime(calculatedStart);
           }
@@ -339,7 +411,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           // Sync local idle start time with server for duration calculation
           setIdleStartTime(new Date(idleData.data.startTime).getTime());
           setIsAwaitingAssignment(!!idleData.data.isAwaitingAssignment);
-          
+
           // CRITICAL: Anchor syncTime to now to prevent ticker from starting at 0
           const nowSync = Date.now();
           setSyncTime(nowSync);
@@ -348,18 +420,19 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           // Set base durations for immediate display
           if (idleData.data.isAwaitingAssignment) {
             setAwaitingAssignmentDuration(idleData.data.elapsedSeconds);
-            baseAwaitingAssignmentDurationRef.current = idleData.data.elapsedSeconds;
+            baseAwaitingAssignmentDurationRef.current =
+              idleData.data.elapsedSeconds;
             // Immediate modal pop for persistence
             setShowWaitingModal(true);
             setShowIdleReasonModal(false);
           } else {
             // Auto-pop inactivity modal if not awaiting (one-time check on refresh)
-            // But we already have the transition logic in the effect, 
+            // But we already have the transition logic in the effect,
             // so we don't strictly need it here unless we want it persistent.
           }
           setRunningIdleDuration(idleData.data.elapsedSeconds);
           baseIdleSecondsRef.current = idleData.data.elapsedSeconds;
-          
+
           // Initial status ref to prevent double-pop
           statusRef.current = "idle";
         }
@@ -451,7 +524,10 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             ? new Date(data.statusChangedAt).getTime()
             : Date.now();
           setStartTime(effectiveStartTime);
-        } else if (data.type === "idle" || data.type === "awaiting_assignment") {
+        } else if (
+          data.type === "idle" ||
+          data.type === "awaiting_assignment"
+        ) {
           setIsIdleStatus(true);
           setIsRunning(false);
           setIsBreak(false);
@@ -473,9 +549,14 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             // Anchor timer to firstCheckIn so accumulated work is correct
             const checkInTime = data.firstCheckIn
               ? new Date(data.firstCheckIn).getTime()
-              : (data.statusChangedAt ? new Date(data.statusChangedAt).getTime() : Date.now());
+              : data.statusChangedAt
+                ? new Date(data.statusChangedAt).getTime()
+                : Date.now();
             setStartTime(checkInTime);
-          } else if (data.status === "stopped" || data.status === "checked-out") {
+          } else if (
+            data.status === "stopped" ||
+            data.status === "checked-out"
+          ) {
             setIsRunning(false);
             setIsBreak(false);
             setIsStopped(data.status === "stopped");
@@ -500,15 +581,18 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     };
 
     const onNewTask = async (data) => {
-      const isTargetEmployee = data?.employeeId && String(data.employeeId) === String(employeeId);
+      const isTargetEmployee =
+        data?.employeeId && String(data.employeeId) === String(employeeId);
       if (isTargetEmployee) {
         if (isAwaitingAssignmentRef.current) {
           try {
-            const duration = idleStartTimeRef.current ? Math.floor((Date.now() - idleStartTimeRef.current) / 1000) : 0;
+            const duration = idleStartTimeRef.current
+              ? Math.floor((Date.now() - idleStartTimeRef.current) / 1000)
+              : 0;
             await axios.post(`${API_BASE_URL}/timer/idle/resume`, {
               employeeId,
               reason: "New task assigned automatically",
-              duration: duration > 0 ? duration : undefined
+              duration: duration > 0 ? duration : undefined,
             });
             setIsAwaitingAssignment(false);
             setShowWaitingModal(false);
@@ -602,7 +686,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     baseDoseOffDuration,
     baseAwaitingAssignmentDuration,
     isAwaitingAssignment,
-    isDoseOffOverridden
+    isDoseOffOverridden,
   ]);
 
   // Main Timer Loop (Unified 1s Ticks) - Pure Calculation based on 'Last Sync'
@@ -612,7 +696,10 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
       const now = Date.now();
       // Ensure elapsedSinceSync is never negative due to clock drift (server clock ahead of client)
-      const elapsedSinceSync = Math.max(0, Math.floor((now - syncTimeRef.current) / 1000));
+      const elapsedSinceSync = Math.max(
+        0,
+        Math.floor((now - syncTimeRef.current) / 1000),
+      );
 
       // 1. Total Shift (The Master Timer)
       setSeconds(baseDailySecondsRef.current + elapsedSinceSync);
@@ -620,20 +707,28 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       // 2. Sub-Durations (Calculated from sync time to prevent drift/jitter)
       // Live Break & Countdown
       if (isBreakRef.current) {
-        setCumulativeBreakSeconds(baseBreakSecondsRef.current + elapsedSinceSync);
-        setBreakCountdown(Math.max(0, baseBreakCountdownRef.current - elapsedSinceSync));
+        setCumulativeBreakSeconds(
+          baseBreakSecondsRef.current + elapsedSinceSync,
+        );
+        setBreakCountdown(
+          Math.max(0, baseBreakCountdownRef.current - elapsedSinceSync),
+        );
       }
 
       // Live Productive
       if (isRunningRef.current && isTaskRunningRef.current) {
-        setProductiveDuration(baseProductiveDurationRef.current + elapsedSinceSync);
+        setProductiveDuration(
+          baseProductiveDurationRef.current + elapsedSinceSync,
+        );
       }
 
       // Live Active Idle
       if (isIdleStatusRef.current) {
         setRunningIdleDuration(baseIdleSecondsRef.current + elapsedSinceSync);
         if (isAwaitingAssignmentRef.current) {
-          setAwaitingAssignmentDuration(baseAwaitingAssignmentDurationRef.current + elapsedSinceSync);
+          setAwaitingAssignmentDuration(
+            baseAwaitingAssignmentDurationRef.current + elapsedSinceSync,
+          );
         }
       }
 
@@ -654,7 +749,9 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
       // Live Local Idle Accumulation (working but unresponsive - browser idle)
       if (idleStartTimeRef.current) {
-        const liveIdleExtra = Math.floor((now - idleStartTimeRef.current) / 1000);
+        const liveIdleExtra = Math.floor(
+          (now - idleStartTimeRef.current) / 1000,
+        );
         setLocalIdleSeconds(localIdleSecondsRef.current + liveIdleExtra);
       }
     }, 1000);
@@ -682,14 +779,13 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     }
   };
 
-
   const startIdle = async (duration = 0) => {
     if (isIdleLoading) return;
     setIsIdleLoading(true);
     try {
       await axios.post(`${API_BASE_URL}/timer/idle/start`, {
         employeeId,
-        duration: duration > 0 ? duration : undefined
+        duration: duration > 0 ? duration : undefined,
       });
       setIsRunning(false);
       setIsBreak(false);
@@ -711,7 +807,8 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
   const resumeFromIdleWithReason = async (overrideReason) => {
     if (isResuming) return;
-    const finalReason = typeof overrideReason === 'string' ? overrideReason : idleReason;
+    const finalReason =
+      typeof overrideReason === "string" ? overrideReason : idleReason;
     if (!finalReason || finalReason.trim().length === 0) {
       alert("Please provide a reason for idle time");
       return;
@@ -719,11 +816,13 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
     setIsResuming(true);
     try {
-      const duration = idleStartTime ? Math.floor((Date.now() - idleStartTime) / 1000) : 0;
+      const duration = idleStartTime
+        ? Math.floor((Date.now() - idleStartTime) / 1000)
+        : 0;
       await axios.post(`${API_BASE_URL}/timer/idle/resume`, {
         employeeId,
         reason: finalReason.trim(),
-        duration: duration > 0 ? duration : undefined
+        duration: duration > 0 ? duration : undefined,
       });
       lastActionTimeRef.current = Date.now();
       lastManualResumeTimeRef.current = Date.now(); // Set cooldown
@@ -741,7 +840,13 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       if (onStatusChange) onStatusChange("working");
     } catch (err) {
       console.error(err);
-      if (err.response && err.response.status === 400 && err.response.data && err.response.data.message && err.response.data.message.toLowerCase().includes("idle")) {
+      if (
+        err.response &&
+        err.response.status === 400 &&
+        err.response.data &&
+        err.response.data.message &&
+        err.response.data.message.toLowerCase().includes("idle")
+      ) {
         // We're likely already resumed or not idle
         loadActive();
         fetchStats();
@@ -803,7 +908,10 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
   useEffect(() => {
     const handleQuit = async () => {
-      console.log("App quitting signal received. Pausing timers... Status:", statusRef.current);
+      console.log(
+        "App quitting signal received. Pausing timers... Status:",
+        statusRef.current,
+      );
       if (statusRef.current === "working" || statusRef.current === "break") {
         try {
           await axios.post(`${API_BASE_URL}/timer/pause`, { employeeId });
@@ -838,7 +946,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       await axios.post(`${API_BASE_URL}/timer/idle/resume`, {
         employeeId,
         reason: idleReason.trim(),
-        duration: localIdleSeconds // Pass the accumulated local idle time
+        duration: localIdleSeconds, // Pass the accumulated local idle time
       });
       setLocalIdleSeconds(0);
       localIdleSecondsRef.current = 0;
@@ -863,31 +971,46 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   };
 
   return (
-    <div className={`rounded-xl p-4 shadow-2xl flex flex-col justify-between relative overflow-hidden border transition-all duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/20" : "bg-white border-gray-100 shadow-blue-900/5"
-      }`}>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-4 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-          <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isDarkMode ? 'bg-blue-600/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
-            <span className="text-[10px]">⏱</span>
-          </div>
+    <div
+      className={`rounded-xl p-4 shadow-2xl flex flex-col justify-between h-full relative overflow-hidden border transition-all duration-300 ${
+        isDarkMode
+          ? "bg-slate-900 border-slate-800 shadow-blue-950/20"
+          : "bg-white border-gray-100 shadow-blue-900/5"
+      }`}
+    >
+      <div className="flex justify-between items-center mb-2">
+        <h2
+          className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+        >
           Total Shift Time
         </h2>
-        <span className={`text-[9px] font-black px-4 py-0.5 rounded-full border uppercase tracking-widest ${isDarkMode ? 'bg-blue-600/10 text-blue-400 border-blue-600/30' : 'bg-blue-50 text-blue-600 border-blue-100'
-          }`}>
+        <span
+          className={`text-[9px] font-black px-4 py-0.5 rounded-sm border uppercase tracking-widest ${
+            isDarkMode
+              ? "bg-blue-600/10 text-blue-400 border-blue-600/30"
+              : "bg-blue-50 text-blue-600 border-blue-100"
+          }`}
+        >
           SYNC: {employeeId.slice(-4)}
         </span>
       </div>
 
-
-
       {/* Dose-Off Notification Banner — shown when local idle >= threshold */}
       {localIdleSeconds >= idleThreshold && isRunning && !isCheckedOut && (
-        <div className={`mt-2 p-4 rounded-[20px] border flex items-center justify-between gap-3 ${isDarkMode ? 'bg-amber-950/20 border-amber-800/40' : 'bg-amber-50 border-amber-200'}`}>
+        <div
+          className={`mt-2 p-4 rounded-[20px] border flex items-center justify-between gap-3 ${isDarkMode ? "bg-amber-950/20 border-amber-800/40" : "bg-amber-50 border-amber-200"}`}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-amber-500 text-lg flex-shrink-0">⚠️</span>
             <div>
-              <p className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? 'text-amber-400' : 'text-amber-700'}`}>Dose-Off Time Piled Up</p>
-              <p className={`text-[11px] font-bold mt-0.5 ${isDarkMode ? 'text-amber-300' : 'text-amber-800'}`}>
+              <p
+                className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? "text-amber-400" : "text-amber-700"}`}
+              >
+                Dose-Off Time Piled Up
+              </p>
+              <p
+                className={`text-[11px] font-bold mt-0.5 ${isDarkMode ? "text-amber-300" : "text-amber-800"}`}
+              >
                 {formatTime(localIdleSeconds)} of idle time detected
               </p>
             </div>
@@ -901,42 +1024,59 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         </div>
       )}
 
-      <div className={`mt-2 p-4 rounded-[20px] border transition-colors ${isDarkMode ? 'bg-slate-950/40 border-slate-800' : 'bg-slate-50 border-gray-100 shadow-inner'}`}>
+      {/* Top Box: Shift Time Breakdown */}
+      <div
+        className={`mt-2 mb-4 p-4 rounded-[10px] border transition-colors h-[130px] flex flex-col justify-center ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
+      >
         <div className="flex justify-between items-center mb-4">
-          <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest">Shift Timeline Breakdown</p>
+          <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest">
+            Shift Time Breakdown
+          </p>
         </div>
 
         {/* Stacked Breakdown Bar */}
-        <div className={`h-1.5 w-full rounded-full overflow-hidden flex mb-4 ${isDarkMode ? 'bg-slate-900' : 'bg-gray-200'}`}>
+        <div
+          className={`h-1.5 w-full rounded-full overflow-hidden flex mb-4 ${isDarkMode ? "bg-slate-900" : "bg-gray-200"}`}
+        >
           <div
             className="h-full bg-blue-500 transition-all duration-500"
-            style={{ width: `${Math.min(100, (productiveDuration / Math.max(1, seconds)) * 100)}%` }}
+            style={{
+              width: `${Math.min(100, (productiveDuration / Math.max(1, seconds)) * 100)}%`,
+            }}
             title={`Productive: ${formatTime(productiveDuration)}`}
           ></div>
           <div
             className="h-full bg-purple-500 transition-all duration-500"
-            style={{ width: `${Math.min(100, (cumulativeBreakSeconds / Math.max(1, seconds)) * 100)}%` }}
+            style={{
+              width: `${Math.min(100, (cumulativeBreakSeconds / Math.max(1, seconds)) * 100)}%`,
+            }}
             title={`Break: ${formatTime(cumulativeBreakSeconds)}`}
           ></div>
           <div
-            style={{ width: `${Math.min(100, (approvedIdleDuration / Math.max(1, seconds)) * 100)}%` }}
+            style={{
+              width: `${Math.min(100, (approvedIdleDuration / Math.max(1, seconds)) * 100)}%`,
+            }}
             className="h-full bg-emerald-500 transition-all duration-500"
             title={`Clear Time: ${formatTime(approvedIdleDuration)}`}
           />
           <div
-            style={{ width: `${Math.min(100, (awaitingAssignmentDuration / Math.max(1, seconds)) * 100)}%` }}
+            style={{
+              width: `${Math.min(100, (awaitingAssignmentDuration / Math.max(1, seconds)) * 100)}%`,
+            }}
             className="h-full bg-orange-500 transition-all duration-500"
             title={`Awaiting Task: ${formatTime(awaitingAssignmentDuration)}`}
           />
           <div
             className="h-full bg-amber-500 transition-all duration-1000"
             style={{
-              width: `${Math.max(0, 100 -
-                ((productiveDuration / Math.max(1, seconds)) * 100) -
-                ((cumulativeBreakSeconds / Math.max(1, seconds)) * 100) -
-                ((approvedIdleDuration / Math.max(1, seconds)) * 100) -
-                ((awaitingAssignmentDuration / Math.max(1, seconds)) * 100)
-              )}%`
+              width: `${Math.max(
+                0,
+                100 -
+                  (productiveDuration / Math.max(1, seconds)) * 100 -
+                  (cumulativeBreakSeconds / Math.max(1, seconds)) * 100 -
+                  (approvedIdleDuration / Math.max(1, seconds)) * 100 -
+                  (awaitingAssignmentDuration / Math.max(1, seconds)) * 100,
+              )}%`,
             }}
             title={`Personal Dose Off: ${formatTime(doseOffDuration)}`}
           />
@@ -945,66 +1085,140 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         {/* Detailed Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Productivity</span>
-            <span className={`text-[9px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{formatTime(productiveDuration)}</span>
+            <span className="text-[7px] font-black text-blue-500 uppercase tracking-widest mb-0.5">
+              Productivity
+            </span>
+            <span
+              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+            >
+              {formatTime(productiveDuration)}
+            </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-purple-500 uppercase tracking-widest mb-0.5">Break Taken</span>
-            <span className={`text-[9px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{formatTime(cumulativeBreakSeconds)}</span>
+            <span className="text-[7px] font-black text-purple-500 uppercase tracking-widest mb-0.5">
+              Break Taken
+            </span>
+            <span
+              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+            >
+              {formatTime(cumulativeBreakSeconds)}
+            </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-emerald-500 uppercase tracking-widest mb-0.5">Clear Time</span>
-            <span className={`text-[9px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{formatTime(approvedIdleDuration)}</span>
+            <span className="text-[7px] font-black text-emerald-500 uppercase tracking-widest mb-0.5">
+              Clear Time
+            </span>
+            <span
+              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+            >
+              {formatTime(approvedIdleDuration)}
+            </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-orange-500 uppercase tracking-widest mb-0.5">Awaiting</span>
-            <span className={`text-[9px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{formatTime(awaitingAssignmentDuration)}</span>
+            <span className="text-[7px] font-black text-orange-500 uppercase tracking-widest mb-0.5">
+              Awaiting
+            </span>
+            <span
+              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+            >
+              {formatTime(awaitingAssignmentDuration)}
+            </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-amber-500 uppercase tracking-widest mb-0.5">My Dose Off</span>
-            <span className={`text-[9px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{formatTime(doseOffDuration)}</span>
+            <span className="text-[7px] font-black text-amber-500 uppercase tracking-widest mb-0.5">
+              My Dose Off
+            </span>
+            <span
+              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+            >
+              {formatTime(doseOffDuration)}
+            </span>
           </div>
         </div>
       </div>
 
-      <div className={`mt-4 text-center py-6 rounded-xl border mb-2 transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
-        <h1 className={`text-3xl font-mono font-black tracking-tighter tabular-nums drop-shadow-sm ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+      {/* Bottom Box: Main Timer */}
+      <div
+        className={`text-center p-6 rounded-xl border transition-colors duration-300 flex-1 flex flex-col justify-center ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-gray-50/50 border-gray-100"}`}
+      >
+        <h1
+          className={`text-3xl font-mono font-black tracking-tighter tabular-nums drop-shadow-sm ${isDarkMode ? "text-white" : "text-gray-900"}`}
+        >
           {formatTime(seconds)}
         </h1>
         <div className="mt-4 flex flex-col items-center gap-3">
           {isCheckedOut ? (
-            <span className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-rose-950/20 text-rose-400 border-rose-900/40' : 'bg-rose-50 text-rose-600 border-rose-100'
-              }`}>
+            <span
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                isDarkMode
+                  ? "bg-rose-950/20 text-rose-400 border-rose-900/40"
+                  : "bg-rose-50 text-rose-600 border-rose-100"
+              }`}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
               Operation Concluded
             </span>
           ) : isIdleStatus ? (
-            <span className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${isAwaitingAssignment ? (isDarkMode ? 'bg-orange-950/20 text-orange-400 border-orange-900/40' : 'bg-orange-50 text-orange-600 border-orange-100') : (isDarkMode ? 'bg-amber-950/20 text-amber-400 border-amber-900/40' : 'bg-amber-50 text-amber-600 border-amber-100')
-              }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${isAwaitingAssignment ? 'bg-orange-500 animate-ping' : 'bg-amber-500 animate-bounce'}`}></span>
-              {isAwaitingAssignment ? "Awaiting Task*: " : "Inactivity: "}{formatTime(Math.floor((Date.now() - (startTime || Date.now())) / 1000))}
+            <span
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                isAwaitingAssignment
+                  ? isDarkMode
+                    ? "bg-orange-950/20 text-orange-400 border-orange-900/40"
+                    : "bg-orange-50 text-orange-600 border-orange-100"
+                  : isDarkMode
+                    ? "bg-amber-950/20 text-amber-400 border-amber-900/40"
+                    : "bg-amber-50 text-amber-600 border-amber-100"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${isAwaitingAssignment ? "bg-orange-500 animate-ping" : "bg-amber-500 animate-bounce"}`}
+              ></span>
+              {isAwaitingAssignment ? "Awaiting Task*: " : "Inactivity: "}
+              {formatTime(
+                Math.floor((Date.now() - (startTime || Date.now())) / 1000),
+              )}
             </span>
           ) : isBreak ? (
-            <span className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-purple-950/20 text-purple-400 border-purple-900/40' : 'bg-purple-50 text-purple-600 border-purple-100'
-              }`}>
+            <span
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                isDarkMode
+                  ? "bg-purple-950/20 text-purple-400 border-purple-900/40"
+                  : "bg-purple-50 text-purple-600 border-purple-100"
+              }`}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse"></span>
               Recuperation: {formatTime(breakCountdown)}
             </span>
           ) : isRunning ? (
-            <span className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-emerald-950/20 text-emerald-400 border-emerald-900/40' : 'bg-emerald-50 text-emerald-600 border-emerald-100'
-              }`}>
+            <span
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                isDarkMode
+                  ? "bg-emerald-950/20 text-emerald-400 border-emerald-900/40"
+                  : "bg-emerald-50 text-emerald-600 border-emerald-100"
+              }`}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/20"></span>
               Session Active
             </span>
           ) : isStopped ? (
-            <span className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-gray-100 text-gray-500 border-gray-200'
-              }`}>
+            <span
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                isDarkMode
+                  ? "bg-slate-800 text-slate-400 border-slate-700"
+                  : "bg-gray-100 text-gray-500 border-gray-200"
+              }`}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
               Session Stopped
             </span>
           ) : (
-            <span className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-blue-950/20 text-blue-400 border-blue-900/40' : 'bg-blue-50 text-blue-600 border-blue-100'
-              }`}>
+            <span
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+                isDarkMode
+                  ? "bg-blue-950/20 text-blue-400 border-blue-900/40"
+                  : "bg-blue-50 text-blue-600 border-blue-100"
+              }`}
+            >
               Waiting for Initialization
             </span>
           )}
@@ -1012,7 +1226,11 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           {/* Action Buttons Integration */}
           {!isCheckedOut && (
             <div className="flex gap-2 justify-center w-full px-4 pt-1">
-              {(!isRunning && !isBreak && !isStopped && !isIdleStatus && !isNamaz) ? (
+              {!isRunning &&
+              !isBreak &&
+              !isStopped &&
+              !isIdleStatus &&
+              !isNamaz ? (
                 <button
                   onClick={startWork}
                   className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] uppercase tracking-widest shadow-lg active:scale-95 cursor-pointer"
@@ -1021,29 +1239,41 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                 </button>
               ) : (
                 <>
-                  {(isIdleStatus || isStopped || isBreak) ? (
+                  {isIdleStatus || isStopped || isBreak ? (
                     <button
-                      onClick={isAwaitingAssignment ? () => setShowWaitingModal(true) : isIdleStatus ? () => setShowIdleReasonModal(true) : startWork}
+                      onClick={
+                        isAwaitingAssignment
+                          ? () => setShowWaitingModal(true)
+                          : isIdleStatus
+                            ? () => setShowIdleReasonModal(true)
+                            : startWork
+                      }
                       className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] uppercase tracking-widest shadow-lg active:scale-95 cursor-pointer"
                     >
                       {isAwaitingAssignment ? "AWAITING..." : "RESUME"}
                     </button>
-                  ) : isRunning && (
-                    <button
-                      onClick={takeBreak}
-                      disabled={cumulativeBreakSeconds >= 3600}
-                      className={`flex-1 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest transition-all active:scale-95 ${cumulativeBreakSeconds >= 3600
-                        ? "bg-slate-800 text-slate-600 cursor-not-allowed"
-                        : "bg-purple-600 hover:bg-purple-700 text-white shadow-lg cursor-pointer"
+                  ) : (
+                    isRunning && (
+                      <button
+                        onClick={takeBreak}
+                        disabled={cumulativeBreakSeconds >= 3600}
+                        className={`flex-1 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest transition-all active:scale-95 ${
+                          cumulativeBreakSeconds >= 3600
+                            ? "bg-slate-800 text-slate-600 cursor-not-allowed"
+                            : "bg-purple-600 hover:bg-purple-700 text-white shadow-lg cursor-pointer"
                         }`}
-                    >
-                      BREAK
-                    </button>
+                      >
+                        BREAK
+                      </button>
+                    )
                   )}
                   <button
                     onClick={() => setShowCheckoutModal(true)}
-                    className={`flex-1 py-1.5 rounded-lg transition-all font-black text-[8px] uppercase tracking-widest cursor-pointer active:scale-95 border ${isDarkMode ? 'bg-slate-800/50 border-slate-700 text-slate-400 hover:text-rose-400' : 'bg-white border-gray-200 text-gray-400 hover:text-rose-600'
-                      }`}
+                    className={`flex-1 py-1.5 rounded-lg transition-all font-black text-[8px] uppercase tracking-widest cursor-pointer active:scale-95 border ${
+                      isDarkMode
+                        ? "bg-slate-800/50 border-slate-700 text-slate-400 hover:text-rose-400"
+                        : "bg-white border-gray-200 text-gray-400 hover:text-rose-600"
+                    }`}
                   >
                     CHECKOUT
                   </button>
@@ -1054,20 +1284,30 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         </div>
       </div>
 
-
-
       {/* Checkout Confirmation Modal */}
       {showCheckoutModal && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-          <div className={`rounded-xl p-4 max-w-sm w-full shadow-2xl border transition-colors duration-300 animate-zoomIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'
-            }`}>
+          <div
+            className={`rounded-xl p-4 max-w-sm w-full shadow-2xl border transition-colors duration-300 animate-zoomIn ${
+              isDarkMode
+                ? "bg-slate-900 border-slate-800"
+                : "bg-white border-gray-100"
+            }`}
+          >
             <div className="text-center">
-              <div className={`w-12 h-12 rounded-3xl flex items-center justify-center mx-auto mb-6 border shadow-sm ${isDarkMode ? 'bg-rose-950/20 border-rose-900/40' : 'bg-rose-50 border-rose-100/50'}`}>
+              <div
+                className={`w-12 h-12 rounded-3xl flex items-center justify-center mx-auto mb-6 border shadow-sm ${isDarkMode ? "bg-rose-950/20 border-rose-900/40" : "bg-rose-50 border-rose-100/50"}`}
+              >
                 <span className="text-4xl">🚪</span>
               </div>
-              <h2 className={`text-2xl font-black tracking-tighter mb-3 leading-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Terminate Shift?</h2>
+              <h2
+                className={`text-2xl font-black tracking-tighter mb-3 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+              >
+                Terminate Shift?
+              </h2>
               <p className="text-gray-400 mb-9 text-sm font-medium leading-relaxed">
-                Ending your session will finalize your daily log. You won't be able to resume until the next cycle.
+                Ending your session will finalize your daily log. You won't be
+                able to resume until the next cycle.
               </p>
               <div className="flex flex-col gap-4">
                 <button
@@ -1078,8 +1318,11 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                 </button>
                 <button
                   onClick={() => setShowCheckoutModal(false)}
-                  className={`w-full py-4.5 rounded-xl border transition-all font-black text-[10px] uppercase tracking-[0.3em] cursor-pointer active:scale-95 shadow-sm ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-400' : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-400'
-                    }`}
+                  className={`w-full py-4.5 rounded-xl border transition-all font-black text-[10px] uppercase tracking-[0.3em] cursor-pointer active:scale-95 shadow-sm ${
+                    isDarkMode
+                      ? "bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-400"
+                      : "bg-white hover:bg-gray-50 border-gray-200 text-gray-400"
+                  }`}
                 >
                   NEGATE / RETURN
                 </button>
@@ -1092,24 +1335,34 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       {/* Are you still working? Warning Modal */}
       {showIdlePrompt && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className={`w-full max-w-md rounded-[32px] p-4 border animate-in zoom-in duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'
-            }`}>
+          <div
+            className={`w-full max-w-md rounded-[32px] p-4 border animate-in zoom-in duration-300 ${
+              isDarkMode
+                ? "bg-slate-900 border-slate-800"
+                : "bg-white border-gray-100"
+            }`}
+          >
             <div className="text-center">
               <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-6">
                 <span className="text-4xl animate-bounce">⏳</span>
               </div>
-              <h3 className={`text-2xl font-black mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+              <h3
+                className={`text-2xl font-black mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+              >
                 Are you still working?
               </h3>
-              <p className={`text-sm mb-8 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                We've detected some inactivity. To keep your work timer running, please confirm you're still here.
+              <p
+                className={`text-sm mb-8 ${isDarkMode ? "text-slate-400" : "text-gray-500"}`}
+              >
+                We've detected some inactivity. To keep your work timer running,
+                please confirm you're still here.
               </p>
               <button
                 onClick={() => {
                   setShowIdlePrompt(false);
                   lastActionTimeRef.current = Date.now();
                   // Forcing a small mouse move event to reset the hook if needed
-                  window.dispatchEvent(new MouseEvent('mousemove'));
+                  window.dispatchEvent(new MouseEvent("mousemove"));
                 }}
                 className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-500/25 active:scale-[0.98]"
               >
@@ -1123,40 +1376,60 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       {/* Idle Reason Modal */}
       {showIdleReasonModal && !isAwaitingAssignment && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn pointer-events-auto">
-          <div className={`rounded-[40px] p-6 max-w-md w-full shadow-2xl border transition-colors duration-300 animate-zoomIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+          <div
+            className={`rounded-[40px] p-6 max-w-md w-full shadow-2xl border transition-colors duration-300 animate-zoomIn ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+          >
             <div className="text-center">
-              <div className={`w-12 h-12 rounded-3xl flex items-center justify-center mx-auto mb-6 border shadow-sm ${isDarkMode ? 'bg-amber-950/20 border-amber-900/40' : 'bg-amber-50 border-amber-100/50'}`}>
+              <div
+                className={`w-12 h-12 rounded-3xl flex items-center justify-center mx-auto mb-6 border shadow-sm ${isDarkMode ? "bg-amber-950/20 border-amber-900/40" : "bg-amber-50 border-amber-100/50"}`}
+              >
                 <span className="text-4xl">⏸️</span>
               </div>
-              <h2 className={`text-3xl font-black tracking-tighter mb-3 leading-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Idle Time Detected</h2>
-              <p className={`text-[10px] font-bold mb-1 uppercase tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
-                Time away: <span className={`font-black ${isDarkMode ? 'text-amber-400' : 'text-amber-600'}`}>{formatTime(runningIdleDuration || localIdleSeconds)}</span>
+              <h2
+                className={`text-3xl font-black tracking-tighter mb-3 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+              >
+                Idle Time Detected
+              </h2>
+              <p
+                className={`text-[10px] font-bold mb-1 uppercase tracking-widest ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
+              >
+                Time away:{" "}
+                <span
+                  className={`font-black ${isDarkMode ? "text-amber-400" : "text-amber-600"}`}
+                >
+                  {formatTime(runningIdleDuration || localIdleSeconds)}
+                </span>
               </p>
               <p className="text-gray-400 mb-6 text-[11px] font-medium leading-relaxed uppercase tracking-widest text-center">
-                Please explain what you were doing during this idle period before resuming work.
+                Please explain what you were doing during this idle period
+                before resuming work.
               </p>
               <div className="flex flex-col gap-3">
                 <textarea
                   value={idleReason}
-                  onChange={e => setIdleReason(e.target.value)}
+                  onChange={(e) => setIdleReason(e.target.value)}
                   placeholder="e.g. Meeting with team, lunch break, power cut..."
                   rows={3}
                   className={`w-full px-4 py-3 rounded-2xl text-sm font-medium border resize-none outline-none transition-all ${
                     isDarkMode
-                      ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500 focus:border-blue-500'
-                      : 'bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500'
+                      ? "bg-slate-800 border-slate-700 text-white placeholder-slate-500 focus:border-blue-500"
+                      : "bg-gray-50 border-gray-200 text-gray-900 placeholder-gray-400 focus:border-blue-500"
                   }`}
                 />
                 <button
-                  onClick={() => isIdleStatus ? resumeFromIdleWithReason(idleReason) : submitIdleRequest()}
+                  onClick={() =>
+                    isIdleStatus
+                      ? resumeFromIdleWithReason(idleReason)
+                      : submitIdleRequest()
+                  }
                   disabled={!idleReason.trim() || isResuming}
                   className={`w-full py-4 rounded-xl text-white font-black text-[10px] uppercase tracking-[0.3em] shadow-xl transition-all active:scale-95 ${
                     !idleReason.trim() || isResuming
-                      ? 'bg-slate-500 cursor-not-allowed opacity-60'
-                      : 'bg-blue-600 hover:bg-blue-700 shadow-blue-900/20 cursor-pointer'
+                      ? "bg-slate-500 cursor-not-allowed opacity-60"
+                      : "bg-blue-600 hover:bg-blue-700 shadow-blue-900/20 cursor-pointer"
                   }`}
                 >
-                  {isResuming ? 'Submitting...' : 'SUBMIT & RESUME WORK'}
+                  {isResuming ? "Submitting..." : "SUBMIT & RESUME WORK"}
                 </button>
               </div>
             </div>
@@ -1167,24 +1440,39 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       {/* Dedicated Waiting for Assignment Modal */}
       {showWaitingModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn pointer-events-auto">
-          <div className={`rounded-[40px] p-6 max-w-md w-full shadow-2xl border transition-colors duration-300 animate-zoomIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+          <div
+            className={`rounded-[40px] p-6 max-w-md w-full shadow-2xl border transition-colors duration-300 animate-zoomIn ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+          >
             <div className="text-center">
-              <div className={`w-12 h-12 rounded-3xl flex items-center justify-center mx-auto mb-6 border shadow-sm ${isDarkMode ? 'bg-blue-950/20 border-blue-900/40' : 'bg-blue-50 border-blue-100/50'}`}>
+              <div
+                className={`w-12 h-12 rounded-3xl flex items-center justify-center mx-auto mb-6 border shadow-sm ${isDarkMode ? "bg-blue-950/20 border-blue-900/40" : "bg-blue-50 border-blue-100/50"}`}
+              >
                 <span className="text-4xl animate-pulse">⏳</span>
               </div>
-              <h2 className={`text-3xl font-black tracking-tighter mb-4 leading-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Awaiting Assignment</h2>
+              <h2
+                className={`text-3xl font-black tracking-tighter mb-4 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+              >
+                Awaiting Assignment
+              </h2>
               <div className="flex flex-col items-center mb-6">
-                <p className={`text-4xl font-mono font-black ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
+                <p
+                  className={`text-4xl font-mono font-black ${isDarkMode ? "text-blue-400" : "text-blue-600"}`}
+                >
                   {formatTime(awaitingAssignmentDuration || 0)}
                 </p>
-                <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1">Waiting Duration</p>
+                <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1">
+                  Waiting Duration
+                </p>
               </div>
               <p className="text-gray-400 mb-8 text-[11px] font-medium leading-relaxed uppercase tracking-widest text-center">
-                YOUR NOTIFICATION HAS BEEN SENT TO THE ADMINS. PLEASE WAIT UNTIL A NEW TASK IS ASSIGNED TO YOU.
+                YOUR NOTIFICATION HAS BEEN SENT TO THE ADMINS. PLEASE WAIT UNTIL
+                A NEW TASK IS ASSIGNED TO YOU.
               </p>
               <div className="flex flex-col gap-4">
                 <button
-                  onClick={() => resumeFromIdleWithReason("Manually stopped waiting time")}
+                  onClick={() =>
+                    resumeFromIdleWithReason("Manually stopped waiting time")
+                  }
                   className="w-full py-4.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] uppercase tracking-[0.3em] shadow-xl shadow-emerald-900/20 transition-all active:scale-95 cursor-pointer"
                 >
                   STOP WAITING & RESUME
@@ -1196,19 +1484,33 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
       )}
       {/* Idle Warning Modal */}
       {(isRunning || isBreak) && isPrompted && !isIdle && (
-        <div className={`absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md animate-fadeIn ${isDarkMode ? 'bg-slate-950/60' : 'bg-white/60'}`}>
-          <div className={`text-center p-6 border rounded-[40px] shadow-2xl transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
-            <div className={`w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4 border ${isDarkMode ? 'bg-amber-950/20 border-amber-900/40' : 'bg-amber-50 border-amber-100/50'}`}>
+        <div
+          className={`absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md animate-fadeIn ${isDarkMode ? "bg-slate-950/60" : "bg-white/60"}`}
+        >
+          <div
+            className={`text-center p-6 border rounded-[40px] shadow-2xl transition-colors duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+          >
+            <div
+              className={`w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-4 border ${isDarkMode ? "bg-amber-950/20 border-amber-900/40" : "bg-amber-50 border-amber-100/50"}`}
+            >
               <span className="text-4xl animate-bounce">⚠️</span>
             </div>
-            <h3 className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+            <h3
+              className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+            >
               Presence Required
             </h3>
             <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mb-6 px-10">
-              Auto-Idle sequence in <span className="text-blue-600 font-black">30S</span>
+              Auto-Idle sequence in{" "}
+              <span className="text-blue-600 font-black">30S</span>
             </p>
-            <div className={`text-[10px] font-black uppercase tracking-[0.2em] px-4 py-4 rounded-full animate-pulse border ${isDarkMode ? 'bg-blue-600/10 text-blue-400 border-blue-600/30' : 'bg-blue-50 text-blue-600 border-blue-100'
-              }`}>
+            <div
+              className={`text-[10px] font-black uppercase tracking-[0.2em] px-4 py-4 rounded-full animate-pulse border ${
+                isDarkMode
+                  ? "bg-blue-600/10 text-blue-400 border-blue-600/30"
+                  : "bg-blue-50 text-blue-600 border-blue-100"
+              }`}
+            >
               Interact or move mouse to stay active
             </div>
             <button

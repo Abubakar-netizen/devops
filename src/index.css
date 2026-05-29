@@ -30,6 +30,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-main);
   font-family: "Poppins", "Gill SansMT", Calibri, "Trebuchet MS", sans-serif;
+  letter-spacing: 0.05em;
 }
 
 @layer utilities {

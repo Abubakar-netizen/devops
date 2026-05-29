@@ -195,7 +195,7 @@ export const getPendingIdleRequests = async (req, res) => {
       const userPermissions = employee?.permissions || [];
       const role = (employee?.role?.toLowerCase() || "").trim();
 
-      const isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin") || userPermissions.includes("attendance:approve:all");
+      const isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin") || userPermissions.includes("attendance:approve:all") || userPermissions.includes("manage_attendance");
 
       if (!isGlobalAdmin) {
         const Department = (await import("../Model/department.js")).default;

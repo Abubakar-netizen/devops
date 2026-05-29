@@ -539,6 +539,11 @@ const KanbanBoard = () => {
             }
             const finalStatus = targetStatus || 'Assigned to';
             const bulletPoints = bullets.filter(b => b.trim() !== '').map(b => ({ text: b, isCompleted: false }));
+            
+            if (bulletPoints.length === 0) {
+                showToast("Please add at least one bullet point before assigning this task.", "error");
+                return;
+            }
 
             // CLONE LOGIC: If moving forward from a persistent phase, create a NEW item
             const isPersistentPhase = ["Filter Data", "Requirements", "Assigned to", "Review"].includes(currentItem.status);
@@ -642,6 +647,11 @@ const KanbanBoard = () => {
             // Always process and filter bullet points if they exist
             if (payload.bulletPoints) {
                 payload.bulletPoints = payload.bulletPoints.filter(b => b.trim() !== '').map(text => ({ text, isCompleted: false }));
+            }
+
+            if (["Assigned to", "Review", "Complete"].includes(payload.status) && (!payload.bulletPoints || payload.bulletPoints.length === 0)) {
+                showToast("Please add at least one bullet point before assigning this task.", "error");
+                return;
             }
 
             await axios.post(`${API_BASE_URL}/kanban`, payload);

@@ -338,6 +338,10 @@ const AdminTask = () => {
       showToast("Please fill all required fields (Title, Deadline, Description).", "warning");
       return;
     }
+    if (!newTask.checklist || newTask.checklist.length === 0) {
+      showToast("Please add at least one bullet point (checklist item) to the task.", "warning");
+      return;
+    }
     if (newTask.projectId && !newTask.milestoneId) {
       showToast("Please select a milestone for this project task.", "warning");
       return;
@@ -1580,16 +1584,25 @@ const AdminTask = () => {
               </div>
 
               <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                <div className="flex justify-between items-center mb-3">
-                  <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">TASK PROGRESS</p>
-                  <span className="text-[11px] font-black text-blue-500 font-mono">{selectedTask.progress || 0}%</span>
-                </div>
-                <div className={`h-2.5 rounded-full overflow-hidden shadow-inner ${isDarkMode ? 'bg-slate-900' : 'bg-gray-200'}`}>
-                  <div
-                    className="h-full bg-blue-600 shadow-[0_0_12px_rgba(59,130,246,0.5)] transition-all duration-1000"
-                    style={{ width: `${selectedTask.progress || 0}%` }}
-                  ></div>
-                </div>
+                {(() => {
+                  const completedBullets = selectedTask.checklist?.filter(c => c.completed).length || 0;
+                  const totalBullets = selectedTask.checklist?.length || 0;
+                  const calculatedProgress = totalBullets > 0 ? Math.round((completedBullets / totalBullets) * 100) : 0;
+                  return (
+                    <>
+                      <div className="flex justify-between items-center mb-3">
+                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">TASK PROGRESS</p>
+                        <span className="text-[11px] font-black text-blue-500 font-mono">{calculatedProgress}%</span>
+                      </div>
+                      <div className={`h-2.5 rounded-full overflow-hidden shadow-inner ${isDarkMode ? 'bg-slate-900' : 'bg-gray-200'}`}>
+                        <div
+                          className="h-full bg-blue-600 shadow-[0_0_12px_rgba(59,130,246,0.5)] transition-all duration-1000"
+                          style={{ width: `${calculatedProgress}%` }}
+                        ></div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {selectedTask.checklist && selectedTask.checklist.length > 0 && (
