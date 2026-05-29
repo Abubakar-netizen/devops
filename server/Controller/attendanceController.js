@@ -2343,21 +2343,27 @@ export const getAdminStats = async (req, res) => {
 
       if (!isGlobalAdmin) {
         const Department = (await import("../Model/department.js")).default;
+        const Project = (await import("../Model/project.js")).default;
         const headOfDept = await Department.findOne({ head: userId });
         const hasOwnDept = headOfDept || userPermissions.some(p => p.endsWith(":own_department"));
 
+        const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
+        const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
+
+        let deptMemberIds = [];
         if (hasOwnDept && (employee.department || headOfDept)) {
           const queryDept = headOfDept ? headOfDept._id : employee.department;
           const deptEmps = await Employee.find({ department: queryDept }).select("_id");
           deptMemberIds = deptEmps.map(e => e._id);
-          
-          employeeFilter._id = { $in: deptMemberIds };
-          taskFilter.employee = { $in: deptMemberIds };
-          reviewFilter.employee = { $in: deptMemberIds };
-          idleFilter.employee = { $in: deptMemberIds };
-          
-          // For projects, we can either filter by team lead or members.
-          // To keep stats simple, if not global, we'll only count their own department's tasks under review.
+        }
+
+        const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
+
+        if (allVisibleMembers.length > 0) {
+          employeeFilter._id = { $in: allVisibleMembers };
+          taskFilter.employee = { $in: allVisibleMembers };
+          reviewFilter.employee = { $in: allVisibleMembers };
+          idleFilter.employee = { $in: allVisibleMembers };
         } else {
           // No scope
           return res.json({

@@ -800,7 +800,7 @@ const Dashboard = ({ employeeId }) => {
           <div className="px-4 pt-8">
             <h3 className={`text-[10px] font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-2 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
               <span className="w-8 h-[1px] bg-current opacity-20"></span>
-              Company-wide Overview
+              Team Overview
               <span className="flex-1 h-[1px] bg-current opacity-20"></span>
             </h3>
             <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-6 gap-2 mb-2">
