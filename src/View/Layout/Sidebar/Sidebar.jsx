@@ -123,10 +123,10 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       show: isSuperAdmin,
     },
     {
-      text: "Company Overview",
+      text: "Team Overview",
       icon: <IoPieChartOutline size={18} />,
       path: "/company-overview",
-      show: hasPermission("company_overview:view") || hasPermission("view_admin_dashboard"),
+      show: hasPermission("company_overview:view") || hasPermission("view_admin_dashboard") || isSuperAdmin,
     },
     {
       text: "Manage Task",

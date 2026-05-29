@@ -12,23 +12,72 @@ import Idle from "../Model/idle.js";
 
 export const getCompanyOverview = async (req, res) => {
     try {
+        const { userId } = req.query;
+        let empQuery = {};
+        let taskQuery = {};
+        let projectQuery = {};
+        let attendanceQuery = {};
+        let leaveQuery = {};
+        let idleQuery = { status: "running" };
+
+        if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+            const employee = await Employee.findById(userId);
+            const userPermissions = employee?.permissions || [];
+            const role = (employee?.role?.toLowerCase() || "").trim();
+
+            const isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin") || 
+              userPermissions.some(p => p.startsWith("company_overview:view") || p.endsWith(":all"));
+
+            if (!isGlobalAdmin) {
+                const headOfDept = await Department.findOne({ head: userId });
+                const hasOwnDept = headOfDept || userPermissions.some(p => p.endsWith(":own_department"));
+
+                if (hasOwnDept && (employee.department || headOfDept)) {
+                    const queryDept = headOfDept ? headOfDept._id : employee.department;
+                    const deptEmps = await Employee.find({ department: queryDept }).select("_id");
+                    const deptMemberIds = deptEmps.map(e => e._id);
+
+                    empQuery._id = { $in: deptMemberIds };
+                    taskQuery.employees = { $in: deptMemberIds };
+                    attendanceQuery.employee = { $in: deptMemberIds };
+                    leaveQuery.employee = { $in: deptMemberIds };
+                    idleQuery.employee = { $in: deptMemberIds };
+                    
+                    // Scope projects to those involving department members
+                    projectQuery.members = { $in: deptMemberIds };
+                } else {
+                    // Unauthorized or empty scope
+                    empQuery._id = { $in: [] };
+                    taskQuery._id = { $in: [] };
+                    projectQuery._id = { $in: [] };
+                    attendanceQuery._id = { $in: [] };
+                    leaveQuery._id = { $in: [] };
+                }
+            }
+        }
+
         const todayStart = getTodayStart();
         const thirtyDaysAgo = getLastDaysStart(29);
 
+        attendanceQuery.date = { $gte: thirtyDaysAgo };
+        leaveQuery.status = "Approved";
+        leaveQuery.fromDate = { $lte: todayStart };
+        leaveQuery.toDate = { $gte: thirtyDaysAgo };
+
         // Run lookups in parallel for performance
         const [employees, projects, clients, tasks, attendanceHistory, leaveHistory, activeIdleSessions] = await Promise.all([
-            Employee.find().select("-password").populate("department").lean(),
-            Project.find().populate("client").populate("teamLead", "fullName").populate("members", "fullName").lean(),
+            Employee.find(empQuery).select("-password").populate("department").lean(),
+            Project.find(projectQuery).populate("client").populate("teamLead", "fullName").populate("members", "fullName").lean(),
             Client.find().lean(),
-            Task.find()
+            Task.find(taskQuery)
                 .populate("employees", "fullName avatar")
                 .populate("project", "name")
                 .populate("client", "name")
                 .sort({ updatedAt: -1 })
                 .lean(),
-            Attendance.find({ date: { $gte: thirtyDaysAgo } }).select("date employee firstCheckIn").lean(),
-            Leave.find({ status: "Approved", fromDate: { $lte: todayStart }, toDate: { $gte: thirtyDaysAgo } }).lean(),
-            Idle.find({ status: "running" }).lean()
+            Attendance.find(attendanceQuery).select("date employee firstCheckIn").lean(),
+            Leave.find(leaveQuery).lean(),
+            Idle.find(idleQuery).lean()
         ]);
 
         const nonAdminEmployees = employees.filter(e => e.role !== 'admin');
@@ -103,7 +152,8 @@ export const getCompanyOverview = async (req, res) => {
         };
 
         // Fetch today's attendance specifically for the matrix
-        const todayAttendance = await Attendance.find({ date: todayStart }).lean();
+        const todayAttendanceQuery = { ...attendanceQuery, date: todayStart };
+        const todayAttendance = await Attendance.find(todayAttendanceQuery).lean();
 
         // Calculate aggregated stats
         const activeEmployees = employees.filter(e => e.role !== 'admin' && e.status !== 'inactive').length;

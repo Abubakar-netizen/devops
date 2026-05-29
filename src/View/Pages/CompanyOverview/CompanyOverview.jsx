@@ -206,8 +206,8 @@ const CompanyOverview = () => {
   const fetchAll = useCallback(async () => {
     try {
       const [overviewRes, adminStatsRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/company-overview`),
-        axios.get(`${API_BASE_URL}/admin/stats`),
+        axios.get(`${API_BASE_URL}/company-overview?userId=${user._id}`),
+        axios.get(`${API_BASE_URL}/admin/stats?userId=${user._id}`),
       ]);
       if (overviewRes.data.success) setData(overviewRes.data.data);
       if (adminStatsRes.data) setLiveStats(adminStatsRes.data);
@@ -221,7 +221,8 @@ const CompanyOverview = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const isAdmin = user?.role === "admin" || user?.role === "superadmin" || (user?.designation?.toLowerCase() || "").includes("admin");
+  const isAdmin = user?.role === "admin" || user?.role === "superadmin" || (user?.designation?.toLowerCase() || "").includes("admin") ||
+    (user?.permissions || []).includes("company_overview:view") || (user?.permissions || []).includes("view_admin_dashboard");
 
   // ── Unified Intelligence Matrix Solver ──────────────────────────────────────────
   const matrix = useMemo(() => {
@@ -239,7 +240,7 @@ const CompanyOverview = () => {
       });
   }, [data, searchTerm]);
 
-  if (!isAdmin) return <div className="h-screen flex items-center justify-center text-rose-500 font-black tracking-[0.5em]">UNAUKHORIZED ACCESS</div>;
+  if (!isAdmin) return <div className="h-screen flex items-center justify-center text-rose-500 font-black tracking-[0.5em]">UNAUTHORIZED ACCESS</div>;
 
   if (loading || !data) return (
     <div className={`h-screen flex flex-col items-center justify-center gap-10 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
@@ -273,7 +274,7 @@ const CompanyOverview = () => {
               <FaChartLine size={20} />
             </div>
             <div>
-              <h1 className={`text-xl font-black tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>Company <span className="text-blue-600">Overview</span></h1>
+              <h1 className={`text-xl font-black tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>Team <span className="text-blue-600">Overview</span></h1>
               <p className={`text-[9px] font-black uppercase tracking-[0.2em] mt-0.5 ${isDarkMode ? "text-slate-500" : "text-gray-500"}`}>Strategic Command Dashboard</p>
             </div>
           </div>
