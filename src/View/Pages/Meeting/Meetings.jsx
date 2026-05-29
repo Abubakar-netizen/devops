@@ -503,16 +503,18 @@ export default function Meetings() {
     user?.role === "superadmin" ||
     (user?.permissions || []).includes("view_admin_dashboard");
 
-  const canAccess =
+  const canSchedule =
     user?.role === "admin" || 
     user?.role === "superadmin" ||
     (user?.designation || "").toLowerCase().includes("admin") ||
-    (user?.permissions || []).includes("manage_meetings");
+    (user?.permissions || []).includes("manage_meetings") ||
+    (user?.designation || "").toLowerCase().includes("head") ||
+    (user?.permissions || []).some(p => p.endsWith(":own_department") || p.endsWith(":own_dept"));
 
   const fetchMeetings = useCallback(async () => {
     try {
       setLoading(true);
-      const endpoint = canAccess
+      const endpoint = isAdmin
         ? `${API_BASE_URL}/meetings?adminId=${user._id}`
         : `${API_BASE_URL}/meetings/mine/${user._id}`;
       const res = await axios.get(endpoint);
@@ -524,17 +526,17 @@ export default function Meetings() {
     } finally {
       setLoading(false);
     }
-  }, [canAccess, user._id]);
+  }, [isAdmin, user._id]);
 
   useEffect(() => {
-    if (!canAccess) return;
+    if (!user?._id) return;
     fetchMeetings();
     const interval = setInterval(fetchMeetings, 60000);
     return () => clearInterval(interval);
-  }, [fetchMeetings, canAccess]);
+  }, [fetchMeetings, user?._id]);
 
-  // ── Access guard — after all hooks ──
-  if (!canAccess) return <Navigate to="/" replace />;
+  // ── Access guard — all employees can view meetings ──
+  if (!user) return <Navigate to="/" replace />;
 
   const handleCancel = async (id) => {
     if (confirm("Are you sure you want to cancel this meeting?")) {
@@ -585,7 +587,7 @@ export default function Meetings() {
             )}
           </p>
         </div>
-        {isAdmin && (
+        {canSchedule && (
           <button
             onClick={() => setShowSchedule(true)}
             className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl hover:opacity-90 transition-all active:scale-95 shadow-lg shadow-indigo-500/25"
@@ -643,7 +645,7 @@ export default function Meetings() {
           <p className={`text-sm font-bold ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
             {tab === "upcoming" ? "No upcoming meetings" : "No past meetings"}
           </p>
-          {isAdmin && tab === "upcoming" && (
+          {canSchedule && tab === "upcoming" && (
             <button
               onClick={() => setShowSchedule(true)}
               className="text-xs text-indigo-500 font-bold hover:underline"

@@ -2,7 +2,6 @@ import Meeting from "../Model/meeting.js";
 import Employee from "../Model/employee.js";
 import { v4 as uuidv4 } from "uuid";
 
-// ─── Helper: check permission ──────────────────────────────────────────────
 const checkMeetingPermission = async (userId) => {
   if (!userId) return false;
   try {
@@ -10,12 +9,21 @@ const checkMeetingPermission = async (userId) => {
     if (!employee) return false;
     
     // Admin role, Super Admin, or Admin designation
-    return (
+    if (
       employee.role === "admin" || 
       employee.role === "superadmin" ||
       (employee.designation || "").toLowerCase().includes("admin") ||
-      (employee.permissions || []).includes("manage_meetings")
-    );
+      (employee.designation || "").toLowerCase().includes("head") ||
+      (employee.permissions || []).includes("manage_meetings") ||
+      (employee.permissions || []).some(p => p.endsWith(":own_department") || p.endsWith(":own_dept"))
+    ) {
+      return true;
+    }
+
+    // Check if they are a department head
+    const Department = (await import("../Model/department.js")).default;
+    const headOfDept = await Department.findOne({ head: userId });
+    return !!headOfDept;
   } catch (err) {
     return false;
   }

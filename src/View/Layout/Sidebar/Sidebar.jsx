@@ -106,7 +106,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileMenuOpen, setIsMobileMen
       text: "Meetings",
       icon: <IoVideocamOutline size={18} />,
       path: "/meetings",
-      show: user?.role === "admin" || userPermissions.includes("manage_meetings"),
+      show: true,
     },
     {
       text: "My Setting",
