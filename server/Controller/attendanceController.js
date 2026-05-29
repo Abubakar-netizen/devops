@@ -2369,7 +2369,9 @@ export const getAdminStats = async (req, res) => {
             idleFilter.employee = { $in: [] };
           }
           
-          const taskOr = [];
+          const taskOr = [
+            { assignedBy: userId }
+          ];
           if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
           if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
           

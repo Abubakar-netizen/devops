@@ -2205,19 +2205,34 @@ export const getTasksWaitingApproval = async (req, res) => {
         || userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":all"));
 
       if (!isGlobalAdmin) {
-        // Check for own_dept scope or if they are department head
         const Department = (await import("../Model/department.js")).default;
+        const Project = (await import("../Model/project.js")).default;
+
         const headOfDept = await Department.findOne({ head: userId });
         const hasOwnDept = headOfDept || userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":own_department"));
 
+        const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
+        const managedProjectIds = managedProjects.map(p => p._id);
+        const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
+
+        let deptMemberIds = [];
         if (hasOwnDept && (employee.department || headOfDept)) {
-          // Find all employees in the same department
           const queryDept = headOfDept ? headOfDept._id : employee.department;
           const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-          const deptMemberIds = deptEmps.map(e => e._id);
-          filterQuery.employee = { $in: deptMemberIds };
+          deptMemberIds = deptEmps.map(e => e._id);
+        }
+
+        const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
+
+        if (allVisibleMembers.length > 0 || managedProjectIds.length > 0) {
+          const taskOr = [
+            { assignedBy: userId }
+          ];
+          if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
+          if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
+          
+          filterQuery.$or = taskOr;
         } else {
-          // No relevant scope — return empty
           return res.json([]);
         }
       }

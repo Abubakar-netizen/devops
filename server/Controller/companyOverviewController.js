@@ -58,7 +58,9 @@ export const getCompanyOverview = async (req, res) => {
                         idleQuery._id = { $in: [] };
                     }
 
-                    const taskOr = [];
+                    const taskOr = [
+                        { assignedBy: userId }
+                    ];
                     if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
                     if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
 
