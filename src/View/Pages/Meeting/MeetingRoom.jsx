@@ -307,6 +307,10 @@ export default function MeetingRoom() {
     socket.off("participant_joined");
     socket.off("webrtc_signal");
     socket.off("participant_left");
+  };
+
+  const handleExit = () => {
+    leaveMeeting();
     navigate("/meetings");
   };
 
@@ -439,7 +443,7 @@ export default function MeetingRoom() {
         } backdrop-blur-md`}>
         <div className="flex items-center gap-3">
           <button
-            onClick={leaveMeeting}
+            onClick={handleExit}
             className="flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors text-xs font-bold cursor-pointer"
           >
             <IoArrowBackOutline size={16} />
@@ -675,7 +679,7 @@ export default function MeetingRoom() {
               <div className="w-px h-8 bg-slate-700 mx-2" />
 
               <button
-                onClick={leaveMeeting}
+                onClick={handleExit}
                 className="px-6 h-12 bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black rounded-2xl transition-all shadow-xl shadow-rose-600/20 flex items-center gap-2 active:scale-95"
               >
                 <IoCallOutline size={18} />
