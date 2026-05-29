@@ -2337,14 +2337,18 @@ export const getAdminStats = async (req, res) => {
       const userPermissions = employee?.permissions || [];
       const role = (employee?.role?.toLowerCase() || "").trim();
 
-      isGlobalAdmin = role === "superadmin" || 
+      isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin") || 
         userPermissions.some(p => p.startsWith("attendance:") && p.endsWith(":all")) ||
         userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":all"));
 
       if (!isGlobalAdmin) {
-        const hasOwnDept = userPermissions.some(p => p.endsWith(":own_department"));
-        if (hasOwnDept && employee.department) {
-          const deptEmps = await Employee.find({ department: employee.department }).select("_id");
+        const Department = (await import("../Model/department.js")).default;
+        const headOfDept = await Department.findOne({ head: userId });
+        const hasOwnDept = headOfDept || userPermissions.some(p => p.endsWith(":own_department"));
+
+        if (hasOwnDept && (employee.department || headOfDept)) {
+          const queryDept = headOfDept ? headOfDept._id : employee.department;
+          const deptEmps = await Employee.find({ department: queryDept }).select("_id");
           deptMemberIds = deptEmps.map(e => e._id);
           
           employeeFilter._id = { $in: deptMemberIds };

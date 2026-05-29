@@ -23,8 +23,8 @@ export const getPendingReviews = async (req, res) => {
       employeeDept = employee?.department;
       const role = (employee?.role?.toLowerCase() || "").trim();
 
-      // Master Admin: role must be 'superadmin', or they have :all scope for tasks:approve
-      isGlobalAdmin = role === "superadmin" || userPermissions.includes("tasks:approve:all");
+      // Master Admin: role must be 'superadmin'/'admin', or they have :all scope for tasks:approve
+      isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin") || userPermissions.includes("tasks:approve:all");
 
       console.log(`[getPendingReviews] User: ${userId}, role: ${role}, isGlobalAdmin: ${isGlobalAdmin}`);
 
@@ -34,10 +34,15 @@ export const getPendingReviews = async (req, res) => {
         const managedProjectIds = managedProjects.map(p => p._id);
         const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
-        // If they have own_dept permission, include all employees in their department
+        // If they have own_dept permission OR they are the head of a department
         let deptMemberIds = [];
-        if (employeeDept && userPermissions.includes("tasks:approve:own_department")) {
-            const deptEmps = await Employee.find({ department: employeeDept }).select("_id");
+        const Department = (await import("../Model/department.js")).default;
+        const headOfDept = await Department.findOne({ head: uid });
+        const hasOwnDept = headOfDept || userPermissions.includes("tasks:approve:own_department");
+
+        if (hasOwnDept && (employeeDept || headOfDept)) {
+            const queryDept = headOfDept ? headOfDept._id : employeeDept;
+            const deptEmps = await Employee.find({ department: queryDept }).select("_id");
             deptMemberIds = deptEmps.map(e => e._id);
         }
 
@@ -185,11 +190,16 @@ export const getPendingIdleRequests = async (req, res) => {
       const userPermissions = employee?.permissions || [];
       const role = (employee?.role?.toLowerCase() || "").trim();
 
-      const isGlobalAdmin = role === "superadmin" || userPermissions.includes("attendance:approve:all");
+      const isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin") || userPermissions.includes("attendance:approve:all");
 
       if (!isGlobalAdmin) {
-        if (userPermissions.includes("attendance:approve:own_department") && employee.department) {
-           const deptEmps = await Employee.find({ department: employee.department }).select("_id");
+        const Department = (await import("../Model/department.js")).default;
+        const headOfDept = await Department.findOne({ head: userId });
+        const hasOwnDept = headOfDept || userPermissions.includes("attendance:approve:own_department");
+
+        if (hasOwnDept && (employee.department || headOfDept)) {
+           const queryDept = headOfDept ? headOfDept._id : employee.department;
+           const deptEmps = await Employee.find({ department: queryDept }).select("_id");
            const deptMemberIds = deptEmps.map(e => e._id);
            filterQuery.employee = { $in: deptMemberIds };
         } else {
