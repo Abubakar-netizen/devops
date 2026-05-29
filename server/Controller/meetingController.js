@@ -13,9 +13,7 @@ const checkMeetingPermission = async (userId) => {
       employee.role === "admin" || 
       employee.role === "superadmin" ||
       (employee.designation || "").toLowerCase().includes("admin") ||
-      (employee.designation || "").toLowerCase().includes("head") ||
-      (employee.permissions || []).includes("manage_meetings") ||
-      (employee.permissions || []).some(p => p.endsWith(":own_department") || p.endsWith(":own_dept"))
+      (employee.permissions || []).includes("manage_meetings")
     ) {
       return true;
     }

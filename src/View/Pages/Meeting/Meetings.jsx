@@ -497,6 +497,21 @@ export default function Meetings() {
   const [notesTarget, setNotesTarget] = useState(null);
   const [summaryTarget, setSummaryTarget] = useState(null);
   const [chatTarget, setChatTarget] = useState(null);
+  const [isDeptHead, setIsDeptHead] = useState(false);
+
+  useEffect(() => {
+    if (!user?._id) return;
+    axios.get(`${API_BASE_URL}/departments`)
+      .then(res => {
+        const depts = res.data.departments || res.data || [];
+        const isHead = depts.some(d => {
+          const headId = d.head?._id || d.head;
+          return headId && String(headId) === String(user._id);
+        });
+        setIsDeptHead(isHead);
+      })
+      .catch(() => {});
+  }, [user?._id]);
 
   const isAdmin =
     user?.role === "admin" ||
@@ -508,8 +523,7 @@ export default function Meetings() {
     user?.role === "superadmin" ||
     (user?.designation || "").toLowerCase().includes("admin") ||
     (user?.permissions || []).includes("manage_meetings") ||
-    (user?.designation || "").toLowerCase().includes("head") ||
-    (user?.permissions || []).some(p => p.endsWith(":own_department") || p.endsWith(":own_dept"));
+    isDeptHead;
 
   const fetchMeetings = useCallback(async () => {
     try {
