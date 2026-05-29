@@ -46,17 +46,22 @@ export const getPendingReviews = async (req, res) => {
             deptMemberIds = deptEmps.map(e => e._id);
         }
 
-        const allVisibleMembers = [...memberIds, ...deptMemberIds, uid];
+        const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
+        visibleMemberSet.delete(uid.toString());
+        const allVisibleMembers = [...visibleMemberSet];
 
         console.log(`[getPendingReviews] Managed Projects: ${managedProjectIds.length}, Team Members: ${memberIds.length}, Dept Members: ${deptMemberIds.length}`);
 
+        const taskOr = [
+          { assignedBy: uid },
+          { assignedBy: null, employees: { $in: [uid] } } // Allow approving own self-assigned tasks
+        ];
+        if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
+        if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
+
         taskQuery = {
           ...taskQuery,
-          $or: [
-            { project: { $in: managedProjectIds } },
-            { assignedBy: uid },
-            { employee: { $in: allVisibleMembers } }
-          ]
+          $or: taskOr
         };
         projectSelectionQuery._id = { $in: managedProjectIds };
       }

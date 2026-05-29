@@ -2358,7 +2358,12 @@ export const getAdminStats = async (req, res) => {
           deptMemberIds = deptEmps.map(e => e._id);
         }
 
-        const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
+        const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString()), userId.toString()]);
+        const allVisibleMembers = [...visibleMemberSet];
+
+        const reviewMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
+        reviewMemberSet.delete(userId.toString());
+        const reviewMembers = [...reviewMemberSet];
 
         if (allVisibleMembers.length > 0 || managedProjectIds.length > 0) {
           if (allVisibleMembers.length > 0) {
@@ -2376,7 +2381,15 @@ export const getAdminStats = async (req, res) => {
           if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
           
           taskFilter.$or = taskOr;
-          reviewFilter.$or = taskOr;
+
+          const reviewOr = [
+            { assignedBy: userId },
+            { assignedBy: null, employees: { $in: [userId] } } // Allow approving own self-assigned tasks
+          ];
+          if (reviewMembers.length > 0) reviewOr.push({ employees: { $in: reviewMembers } });
+          if (managedProjectIds.length > 0) reviewOr.push({ project: { $in: managedProjectIds } });
+
+          reviewFilter.$or = reviewOr;
         } else {
           // No scope
           return res.json({

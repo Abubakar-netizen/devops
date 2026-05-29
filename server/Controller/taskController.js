@@ -2195,46 +2195,53 @@ export const getTasksWaitingApproval = async (req, res) => {
     const { userId } = req.query;
     let filterQuery = { status: "Waiting Approval" };
 
-    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
-      const Employee = (await import("../Model/employee.js")).default;
-      const employee = await Employee.findById(userId);
-      const userPermissions = employee?.permissions || [];
-      const role = (employee?.role?.toLowerCase() || "").trim();
+    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ message: "Invalid or missing userId" });
+    }
 
-      const isGlobalAdmin = role === "superadmin" || role === "admin" || (employee?.designation?.toLowerCase()?.trim() === "admin")
-        || userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":all"));
+    const Employee = (await import("../Model/employee.js")).default;
+    const employee = await Employee.findById(userId);
+    if (!employee) return res.status(404).json({ message: "User not found" });
 
-      if (!isGlobalAdmin) {
-        const Department = (await import("../Model/department.js")).default;
-        const Project = (await import("../Model/project.js")).default;
+    const userPermissions = employee.permissions || [];
+    const role = (employee.role?.toLowerCase() || "").trim();
 
-        const headOfDept = await Department.findOne({ head: userId });
-        const hasOwnDept = headOfDept || userPermissions.some(p => p.startsWith("tasks:") && p.endsWith(":own_department"));
+    const isGlobalAdmin = role === "superadmin" || role === "admin" || (employee.designation?.toLowerCase()?.trim() === "admin")
+      || userPermissions.includes("tasks:approve:all");
 
-        const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
-        const managedProjectIds = managedProjects.map(p => p._id);
-        const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
+    if (!isGlobalAdmin) {
+      const Department = (await import("../Model/department.js")).default;
+      const Project = (await import("../Model/project.js")).default;
 
-        let deptMemberIds = [];
-        if (hasOwnDept && (employee.department || headOfDept)) {
-          const queryDept = headOfDept ? headOfDept._id : employee.department;
-          const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-          deptMemberIds = deptEmps.map(e => e._id);
-        }
+      const headOfDept = await Department.findOne({ head: userId });
+      const hasOwnDept = headOfDept || userPermissions.includes("tasks:approve:own_department");
 
-        const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
+      const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
+      const managedProjectIds = managedProjects.map(p => p._id);
+      const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
-        if (allVisibleMembers.length > 0 || managedProjectIds.length > 0) {
-          const taskOr = [
-            { assignedBy: userId }
-          ];
-          if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
-          if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
-          
-          filterQuery.$or = taskOr;
-        } else {
-          return res.json([]);
-        }
+      let deptMemberIds = [];
+      if (hasOwnDept && (employee.department || headOfDept)) {
+        const queryDept = headOfDept ? headOfDept._id : employee.department;
+        const deptEmps = await Employee.find({ department: queryDept }).select("_id");
+        deptMemberIds = deptEmps.map(e => e._id);
+      }
+
+      const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
+      visibleMemberSet.delete(userId.toString()); // Remove self to prevent approving tasks assigned by others
+      const otherVisibleMembers = [...visibleMemberSet];
+
+      if (hasOwnDept || managedProjectIds.length > 0) {
+        const taskOr = [
+          { assignedBy: userId },
+          { assignedBy: null, employees: { $in: [userId] } } // Allow approving own self-assigned tasks
+        ];
+        if (otherVisibleMembers.length > 0) taskOr.push({ employees: { $in: otherVisibleMembers } });
+        if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
+        
+        filterQuery.$or = taskOr;
+      } else {
+        return res.json([]);
       }
     }
 
