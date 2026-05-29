@@ -2348,6 +2348,7 @@ export const getAdminStats = async (req, res) => {
         const hasOwnDept = headOfDept || userPermissions.some(p => p.endsWith(":own_department"));
 
         const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
+        const managedProjectIds = managedProjects.map(p => p._id);
         const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
         let deptMemberIds = [];
@@ -2359,11 +2360,21 @@ export const getAdminStats = async (req, res) => {
 
         const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
 
-        if (allVisibleMembers.length > 0) {
-          employeeFilter._id = { $in: allVisibleMembers };
-          taskFilter.employee = { $in: allVisibleMembers };
-          reviewFilter.employee = { $in: allVisibleMembers };
-          idleFilter.employee = { $in: allVisibleMembers };
+        if (allVisibleMembers.length > 0 || managedProjectIds.length > 0) {
+          if (allVisibleMembers.length > 0) {
+            employeeFilter._id = { $in: allVisibleMembers };
+            idleFilter.employee = { $in: allVisibleMembers };
+          } else {
+            employeeFilter._id = { $in: [] };
+            idleFilter.employee = { $in: [] };
+          }
+          
+          const taskOr = [];
+          if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
+          if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
+          
+          taskFilter.$or = taskOr;
+          reviewFilter.$or = taskOr;
         } else {
           // No scope
           return res.json({

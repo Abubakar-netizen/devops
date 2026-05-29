@@ -45,18 +45,30 @@ export const getCompanyOverview = async (req, res) => {
 
                 const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
 
-                if (allVisibleMembers.length > 0) {
-                    empQuery._id = { $in: allVisibleMembers };
-                    taskQuery.employees = { $in: allVisibleMembers };
-                    attendanceQuery.employee = { $in: allVisibleMembers };
-                    leaveQuery.employee = { $in: allVisibleMembers };
-                    idleQuery.employee = { $in: allVisibleMembers };
+                if (allVisibleMembers.length > 0 || managedProjectIds.length > 0) {
+                    if (allVisibleMembers.length > 0) {
+                        empQuery._id = { $in: allVisibleMembers };
+                        attendanceQuery.employee = { $in: allVisibleMembers };
+                        leaveQuery.employee = { $in: allVisibleMembers };
+                        idleQuery.employee = { $in: allVisibleMembers };
+                    } else {
+                        empQuery._id = { $in: [] };
+                        attendanceQuery._id = { $in: [] };
+                        leaveQuery._id = { $in: [] };
+                        idleQuery._id = { $in: [] };
+                    }
+
+                    const taskOr = [];
+                    if (allVisibleMembers.length > 0) taskOr.push({ employees: { $in: allVisibleMembers } });
+                    if (managedProjectIds.length > 0) taskOr.push({ project: { $in: managedProjectIds } });
+
+                    taskQuery.$or = taskOr;
                     
                     // Scope projects to those involving visible members OR where user is team lead
-                    projectQuery.$or = [
-                        { members: { $in: allVisibleMembers } },
-                        { teamLead: userId }
-                    ];
+                    const projectOr = [];
+                    if (allVisibleMembers.length > 0) projectOr.push({ members: { $in: allVisibleMembers } });
+                    if (managedProjectIds.length > 0) projectOr.push({ teamLead: userId });
+                    projectQuery.$or = projectOr;
                 } else {
                     // Unauthorized or empty scope
                     empQuery._id = { $in: [] };
