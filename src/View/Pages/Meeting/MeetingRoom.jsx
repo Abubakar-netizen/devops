@@ -68,8 +68,7 @@ export default function MeetingRoom() {
   const peersRef = useRef({}); // Ref to keep track of connections without triggering re-renders for every small change
 
   // Access guard
-  const canAccess =
-    user?.role === "admin" || (user?.permissions || []).includes("manage_meetings");
+  const canAccess = !!user;
 
   // Fetch meeting if needed
   useEffect(() => {
@@ -77,12 +76,24 @@ export default function MeetingRoom() {
       axios
         .get(`${API_BASE_URL}/meetings/${id}`)
         .then((r) => {
-          setMeeting(r.data.meeting);
-          if (r.data.meeting.chatHistory) {
-            setMessages(r.data.meeting.chatHistory);
+          const fetchedMeeting = r.data.meeting;
+          
+          // Verify user is attendee or organizer
+          const isOrganizer = fetchedMeeting.organizer?._id === user._id || fetchedMeeting.organizer === user._id;
+          const isAttendee = fetchedMeeting.attendees?.some(a => a._id === user._id || a === user._id);
+          const isGlobalAdmin = user?.role === "admin" || user?.role === "superadmin" || (user?.permissions || []).includes("manage_meetings");
+
+          if (!isOrganizer && !isAttendee && !isGlobalAdmin) {
+            navigate("/meetings");
+            return;
+          }
+
+          setMeeting(fetchedMeeting);
+          if (fetchedMeeting.chatHistory) {
+            setMessages(fetchedMeeting.chatHistory);
           }
           // If already started (e.g. refresh), join automatically
-          if (r.data.meeting.status === "ongoing") {
+          if (fetchedMeeting.status === "ongoing") {
             handleJoin();
           }
         })
