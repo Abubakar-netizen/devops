@@ -828,6 +828,12 @@ export const updateTask = async (req, res) => {
     }
 
     if (status !== undefined) task.status = status;
+
+    // Record submission timestamp when employee submits task
+    if (["Under Review", "Late Submission", "Review"].includes(status)) {
+      task.submittedAt = new Date();
+      if (employeeId) task.submittedBy = employeeId;
+    }
     if (feedback !== undefined) task.feedback = feedback;
     if (req.body.submissionLink !== undefined)
       task.submissionLink = req.body.submissionLink;
@@ -1288,6 +1294,10 @@ export const stopTask = async (req, res) => {
         } else {
           task.status = isKanban ? "Review" : "Under Review";
         }
+
+        // Record submission timestamp
+        task.submittedAt = new Date();
+        if (employeeId) task.submittedBy = employeeId;
 
         // Notify Lead via Push
         if (employeeId) {
