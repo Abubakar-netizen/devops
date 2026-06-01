@@ -983,12 +983,12 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     >
       <div className="flex justify-between items-center mb-2">
         <h2
-          className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+          className={`text-[10px] font-black capitalize tracking-widest flex items-center gap-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}
         >
           Total Shift Time
         </h2>
         <span
-          className={`text-[9px] font-black px-4 py-0.5 rounded-sm border uppercase tracking-widest ${
+          className={`text-[9px] font-black px-4 py-0.5 rounded-sm border capitalize tracking-widest ${
             isDarkMode
               ? "bg-blue-600/10 text-blue-400 border-blue-600/30"
               : "bg-blue-50 text-blue-600 border-blue-100"
@@ -1007,7 +1007,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             <span className="text-amber-500 text-lg flex-shrink-0">⚠️</span>
             <div>
               <p
-                className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? "text-amber-400" : "text-amber-700"}`}
+                className={`text-[9px] font-black capitalize tracking-widest ${isDarkMode ? "text-amber-400" : "text-amber-700"}`}
               >
                 Dose-Off Time Piled Up
               </p>
@@ -1020,7 +1020,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           </div>
           <button
             onClick={() => setShowIdleReasonModal(true)}
-            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer active:scale-95 flex-shrink-0"
+            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[9px] font-black capitalize tracking-widest transition-all cursor-pointer active:scale-95 flex-shrink-0"
           >
             Make Request
           </button>
@@ -1032,7 +1032,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         className={`mt-2 mb-4 p-4 rounded-[10px] border transition-colors h-[130px] flex flex-col justify-center ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
       >
         <div className="flex justify-between items-center mb-4">
-          <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest">
+          <p className="text-[8px] font-black text-gray-500 capitalize tracking-widest">
             Shift Time Breakdown
           </p>
         </div>
@@ -1088,7 +1088,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         {/* Detailed Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-blue-500 uppercase tracking-widest mb-0.5">
+            <span className="text-[7px] font-black text-blue-500 capitalize tracking-widest mb-0.5">
               Productivity
             </span>
             <span
@@ -1098,7 +1098,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-purple-500 uppercase tracking-widest mb-0.5">
+            <span className="text-[7px] font-black text-purple-500 capitalize tracking-widest mb-0.5">
               Break Taken
             </span>
             <span
@@ -1108,7 +1108,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-emerald-500 uppercase tracking-widest mb-0.5">
+            <span className="text-[7px] font-black text-emerald-500 capitalize tracking-widest mb-0.5">
               Clear Time
             </span>
             <span
@@ -1118,7 +1118,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-orange-500 uppercase tracking-widest mb-0.5">
+            <span className="text-[7px] font-black text-orange-500 capitalize tracking-widest mb-0.5">
               Awaiting
             </span>
             <span
@@ -1128,7 +1128,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-amber-500 uppercase tracking-widest mb-0.5">
+            <span className="text-[7px] font-black text-amber-500 capitalize tracking-widest mb-0.5">
               My Dose Off
             </span>
             <span
@@ -1152,7 +1152,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         <div className="mt-4 flex flex-col items-center gap-3">
           {isCheckedOut ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-rose-950/20 text-rose-400 border-rose-900/40"
                   : "bg-rose-50 text-rose-600 border-rose-100"
@@ -1163,7 +1163,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isIdleStatus ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
                 isAwaitingAssignment
                   ? isDarkMode
                     ? "bg-orange-950/20 text-orange-400 border-orange-900/40"
@@ -1183,7 +1183,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isBreak ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-purple-950/20 text-purple-400 border-purple-900/40"
                   : "bg-purple-50 text-purple-600 border-purple-100"
@@ -1194,7 +1194,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isRunning ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-emerald-950/20 text-emerald-400 border-emerald-900/40"
                   : "bg-emerald-50 text-emerald-600 border-emerald-100"
@@ -1205,7 +1205,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isStopped ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-slate-800 text-slate-400 border-slate-700"
                   : "bg-gray-100 text-gray-500 border-gray-200"
@@ -1216,7 +1216,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-blue-950/20 text-blue-400 border-blue-900/40"
                   : "bg-blue-50 text-blue-600 border-blue-100"
@@ -1236,7 +1236,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
               !isNamaz ? (
                 <button
                   onClick={startWork}
-                  className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] uppercase tracking-widest shadow-lg active:scale-95 cursor-pointer"
+                  className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] capitalize tracking-widest shadow-lg active:scale-95 cursor-pointer"
                 >
                   INITIALIZE SHIFT
                 </button>
@@ -1251,7 +1251,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                             ? () => setShowIdleReasonModal(true)
                             : startWork
                       }
-                      className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] uppercase tracking-widest shadow-lg active:scale-95 cursor-pointer"
+                      className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] capitalize tracking-widest shadow-lg active:scale-95 cursor-pointer"
                     >
                       {isAwaitingAssignment ? "AWAITING..." : "RESUME"}
                     </button>
@@ -1260,7 +1260,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                       <button
                         onClick={takeBreak}
                         disabled={cumulativeBreakSeconds >= breakAllowance}
-                        className={`flex-1 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest transition-all active:scale-95 ${
+                        className={`flex-1 py-1.5 rounded-lg font-black text-[8px] capitalize tracking-widest transition-all active:scale-95 ${
                           cumulativeBreakSeconds >= breakAllowance
                             ? "bg-slate-800 text-slate-600 cursor-not-allowed"
                             : "bg-purple-600 hover:bg-purple-700 text-white shadow-lg cursor-pointer"
@@ -1272,7 +1272,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                   )}
                   <button
                     onClick={() => setShowCheckoutModal(true)}
-                    className={`flex-1 py-1.5 rounded-lg transition-all font-black text-[8px] uppercase tracking-widest cursor-pointer active:scale-95 border ${
+                    className={`flex-1 py-1.5 rounded-lg transition-all font-black text-[8px] capitalize tracking-widest cursor-pointer active:scale-95 border ${
                       isDarkMode
                         ? "bg-slate-800/50 border-slate-700 text-slate-400 hover:text-rose-400"
                         : "bg-white border-gray-200 text-gray-400 hover:text-rose-600"
@@ -1315,13 +1315,13 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
               <div className="flex flex-col gap-4">
                 <button
                   onClick={confirmCheckout}
-                  className="w-full py-4.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[10px] uppercase tracking-[0.3em] shadow-xl shadow-rose-900/20 transition-all active:scale-95 cursor-pointer"
+                  className="w-full py-4.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[10px] capitalize tracking-[0.3em] shadow-xl shadow-rose-900/20 transition-all active:scale-95 cursor-pointer"
                 >
                   YES, TERMINATE
                 </button>
                 <button
                   onClick={() => setShowCheckoutModal(false)}
-                  className={`w-full py-4.5 rounded-xl border transition-all font-black text-[10px] uppercase tracking-[0.3em] cursor-pointer active:scale-95 shadow-sm ${
+                  className={`w-full py-4.5 rounded-xl border transition-all font-black text-[10px] capitalize tracking-[0.3em] cursor-pointer active:scale-95 shadow-sm ${
                     isDarkMode
                       ? "bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-400"
                       : "bg-white hover:bg-gray-50 border-gray-200 text-gray-400"
@@ -1367,7 +1367,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                   // Forcing a small mouse move event to reset the hook if needed
                   window.dispatchEvent(new MouseEvent("mousemove"));
                 }}
-                className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest transition-all shadow-lg shadow-blue-500/25 active:scale-[0.98]"
+                className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black capitalize tracking-widest transition-all shadow-lg shadow-blue-500/25 active:scale-[0.98]"
               >
                 Yes, I am here!
               </button>
@@ -1394,7 +1394,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                 Idle Time Detected
               </h2>
               <p
-                className={`text-[10px] font-bold mb-1 uppercase tracking-widest ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
+                className={`text-[10px] font-bold mb-1 capitalize tracking-widest ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
               >
                 Time away:{" "}
                 <span
@@ -1403,7 +1403,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                   {formatTime(runningIdleDuration || localIdleSeconds)}
                 </span>
               </p>
-              <p className="text-gray-400 mb-6 text-[11px] font-medium leading-relaxed uppercase tracking-widest text-center">
+              <p className="text-gray-400 mb-6 text-[11px] font-medium leading-relaxed capitalize tracking-widest text-center">
                 Please explain what you were doing during this idle period
                 before resuming work.
               </p>
@@ -1426,7 +1426,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                       : submitIdleRequest()
                   }
                   disabled={!idleReason.trim() || isResuming}
-                  className={`w-full py-4 rounded-xl text-white font-black text-[10px] uppercase tracking-[0.3em] shadow-xl transition-all active:scale-95 ${
+                  className={`w-full py-4 rounded-xl text-white font-black text-[10px] capitalize tracking-[0.3em] shadow-xl transition-all active:scale-95 ${
                     !idleReason.trim() || isResuming
                       ? "bg-slate-500 cursor-not-allowed opacity-60"
                       : "bg-blue-600 hover:bg-blue-700 shadow-blue-900/20 cursor-pointer"
@@ -1463,11 +1463,11 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                 >
                   {formatTime(awaitingAssignmentDuration || 0)}
                 </p>
-                <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1">
+                <p className="text-[10px] font-black text-gray-500 capitalize tracking-widest mt-1">
                   Waiting Duration
                 </p>
               </div>
-              <p className="text-gray-400 mb-8 text-[11px] font-medium leading-relaxed uppercase tracking-widest text-center">
+              <p className="text-gray-400 mb-8 text-[11px] font-medium leading-relaxed capitalize tracking-widest text-center">
                 YOUR NOTIFICATION HAS BEEN SENT TO THE ADMINS. PLEASE WAIT UNTIL
                 A NEW TASK IS ASSIGNED TO YOU.
               </p>
@@ -1476,7 +1476,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                   onClick={() =>
                     resumeFromIdleWithReason("Manually stopped waiting time")
                   }
-                  className="w-full py-4.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] uppercase tracking-[0.3em] shadow-xl shadow-emerald-900/20 transition-all active:scale-95 cursor-pointer"
+                  className="w-full py-4.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] capitalize tracking-[0.3em] shadow-xl shadow-emerald-900/20 transition-all active:scale-95 cursor-pointer"
                 >
                   STOP WAITING & RESUME
                 </button>
@@ -1503,12 +1503,12 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             >
               Presence Required
             </h3>
-            <p className="text-gray-400 text-sm font-bold uppercase tracking-widest mb-6 px-10">
+            <p className="text-gray-400 text-sm font-bold capitalize tracking-widest mb-6 px-10">
               Auto-Idle sequence in{" "}
               <span className="text-blue-600 font-black">30S</span>
             </p>
             <div
-              className={`text-[10px] font-black uppercase tracking-[0.2em] px-4 py-4 rounded-full animate-pulse border ${
+              className={`text-[10px] font-black capitalize tracking-[0.2em] px-4 py-4 rounded-full animate-pulse border ${
                 isDarkMode
                   ? "bg-blue-600/10 text-blue-400 border-blue-600/30"
                   : "bg-blue-50 text-blue-600 border-blue-100"
@@ -1523,7 +1523,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                 // The hook will reset itself on the next tick because isPrompted depends on interaction
                 // or we can wait for a real event.
               }}
-              className="mt-6 w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[9px] uppercase tracking-widest transition-all active:scale-95 cursor-pointer"
+              className="mt-6 w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[9px] capitalize tracking-widest transition-all active:scale-95 cursor-pointer"
             >
               I am working
             </button>
