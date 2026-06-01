@@ -80,6 +80,8 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
 
       const payload = {
         ...formData,
+        firstCheckIn: formData.firstCheckIn ? new Date(formData.firstCheckIn).toISOString() : null,
+        lastCheckOut: formData.lastCheckOut ? new Date(formData.lastCheckOut).toISOString() : null,
         workDurationSeconds: workSecs,
         productiveDurationSeconds: prodSecs,
         breakDurationSeconds: breakSecs,

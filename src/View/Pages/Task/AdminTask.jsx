@@ -357,7 +357,7 @@ const AdminTask = () => {
         assignedBy: user?._id,
         title: newTask.title,
         description: newTask.description,
-        date: newTask.dueDate,
+        date: newTask.dueDate ? new Date(newTask.dueDate).toISOString() : undefined,
         checklist: newTask.checklist,
         isPool: newTask.isPool,
         poolType: newTask.poolType,
@@ -415,6 +415,7 @@ const AdminTask = () => {
     try {
       await axios.post(`${API_BASE_URL}/tasks/bulk`, {
         ...bulkData,
+        dueDate: bulkData.dueDate ? new Date(bulkData.dueDate).toISOString() : undefined,
         assignments: validAssignments,
         assignedBy: user._id,
         assignedByName: user.fullName
@@ -450,6 +451,8 @@ const AdminTask = () => {
     try {
       await axios.post(`${API_BASE_URL}/tasks/manual`, {
         ...manualTask,
+        date: manualTask.date ? new Date(manualTask.date).toISOString() : undefined,
+        assignDate: manualTask.assignDate ? new Date(manualTask.assignDate).toISOString() : undefined,
         employeeId: manualTask.employeeIds, // send as array, backend handles it
         totalWorkedSeconds: totalSeconds,
         assignedBy: manualTask.assignedBy || user?._id,
@@ -551,7 +554,7 @@ const AdminTask = () => {
       await axios.patch(`${API_BASE_URL}/tasks/admin/${editingTask._id}`, {
         title: editingTask.title,
         description: editingTask.description,
-        date: editingTask.date,
+        date: editingTask.date ? new Date(editingTask.date).toISOString() : undefined,
         projectId: editingTask.project,
         client: editingTask.client,
         milestoneId: editingTask.milestoneId || undefined,
