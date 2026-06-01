@@ -1396,6 +1396,14 @@ export const reviewTask = async (req, res) => {
       task.status = isKanban ? "Complete" : "Completed";
       task.progress = 100;
       task.feedback = feedback || "Task approved";
+      
+      if (userId && req.body.userName) {
+        task.lastModifiedBy = {
+          userId,
+          userName: req.body.userName,
+          timestamp: new Date()
+        };
+      }
 
       // Reset logic for pool tasks
       if (task.isPool && task.isTemplate && task.isResetable) {

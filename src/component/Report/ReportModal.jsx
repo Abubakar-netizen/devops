@@ -462,6 +462,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     {(stats.tasks.all || []).map((task, idx) => {
                       const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
                       const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
+                      const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "Admin") : "---";
                       const overdueStr = task.overdueTime || (task.wasOriginallyLate && getOverdueString(task) ? getOverdueString(task) : 'On Time');
                       return (
                         <tr key={idx}>
@@ -471,7 +472,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{new Date(assignedDate).toLocaleDateString()}</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.status === "Completed" ? new Date(task.updatedAt).toLocaleDateString() : "---"}</td>
                           <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{assignedByName}</td>
-                          <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{task.status === "Completed" ? (task.lastModifiedBy?.userName || "Admin") : "---"}</td>
+                          <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{approvedByName}</td>
                           <td className="px-1 py-2"><span className="px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold uppercase text-[6px]">{task.status}</span></td>
                           <td className="px-1 py-2 text-center font-mono font-black text-slate-800 text-[10px]">{formatSecs(task.totalWorkedSeconds || 0)}</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.progress || 0}%</td>
@@ -786,7 +787,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
                             const completedDate = task.status === "Completed" ? task.updatedAt : null;
                             const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
-                            const approvedByName = task.status === "Completed" ? (task.assignedBy?.fullName || task.assignedByInfo?.userName || task.lastModifiedBy?.userName || "---") : "---";
+                            const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
                             return (
                               <tr key={idx}>
                                 <td className="px-1 py-2 font-bold text-slate-400 text-[10px]">{idx + 1}</td>
