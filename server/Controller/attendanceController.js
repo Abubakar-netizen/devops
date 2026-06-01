@@ -1684,11 +1684,15 @@ export const getEmployeeReportStats = async (req, res) => {
       // Use time from range-specific tracking
       let myTime = taskRangeTimeMap[tid] || 0;
 
-      // Fallback/Safety: If no range-specific data exists but task was completed in this period, 
-      // we could show total time, but that's what caused the "doesn't match" issue.
-      // Better to stick to tracked range time. 
-      // For tasks worked on BEFORE this patch, they will show 0 in range reports, 
-      // which is cleaner than showing the wrong (cumulative) time.
+      // Fallback to cumulative time if no range tracking exists (legacy tasks)
+      if (myTime === 0) {
+        if (t.contributions) {
+          const myContrib = t.contributions.find(c => c.employee.toString() === employeeId.toString());
+          if (myContrib) myTime = myContrib.timeContributed;
+        } else {
+          myTime = t.totalWorkedSeconds || 0;
+        }
+      }
 
       if (myTime > 0) {
         if (!projectAllocationMap[projectName]) {
@@ -2191,9 +2195,18 @@ export const getEmployeeReportStats = async (req, res) => {
         }).map(t => {
           const taskObj = t.toObject();
           const tid = t._id.toString();
-          const rangeTime = taskRangeTimeMap[tid] || 0;
+          let rangeTime = taskRangeTimeMap[tid] || 0;
           
-          // Override duration for the report view to reflect only this range
+          if (rangeTime === 0) {
+            if (taskObj.contributions) {
+              const myContrib = taskObj.contributions.find(c => c.employee.toString() === employeeId.toString());
+              if (myContrib) rangeTime = myContrib.timeContributed;
+            } else {
+              rangeTime = taskObj.totalWorkedSeconds || 0;
+            }
+          }
+          
+          // Override duration for the report view to reflect only this range (or fallback)
           taskObj.totalWorkedSeconds = rangeTime;
           if (taskObj.contributions) {
             taskObj.contributions.forEach(c => {
