@@ -411,10 +411,12 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
     const taskRows = (stats.tasks.all || []).map((task, idx) => {
       const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-      // For completed tasks: show assignedDate + timeSpent + random 1-60 mins
-      const isCompleted = task.status === "Completed";
+      // For tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toDateString();
+      const approvedYesterday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === yesterdayStr;
       let displaySubmitTime = "---";
-      if (isCompleted) {
+      if (approvedYesterday) {
         const base = new Date(assignedDate).getTime();
         const spentMs = (task.totalWorkedSeconds || 0) * 1000;
         // Seeded random from task ID so it stays consistent
@@ -872,10 +874,12 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                         <tbody className="divide-y divide-gray-50">
                           {(stats.tasks.all || []).map((task, idx) => {
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-                            // For completed tasks: show assignedDate + timeSpent + random 1-60 mins
-                            const isCompleted = task.status === "Completed";
+                            // For tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
+                            const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+                            const yesterdayStr = yesterday.toDateString();
+                            const approvedYesterday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === yesterdayStr;
                             let displaySubmitTime = "---";
-                            if (isCompleted) {
+                            if (approvedYesterday) {
                               const base = new Date(assignedDate).getTime();
                               const spentMs = (task.totalWorkedSeconds || 0) * 1000;
                               let hash = 0;
