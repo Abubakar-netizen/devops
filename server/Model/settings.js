@@ -41,6 +41,10 @@ const settingsSchema = new mongoose.Schema(
         duration: { type: Number, required: true, default: 900 },
       },
     ],
+    breakAllowance: {
+      type: Number,
+      default: 3600, // 1 hour in seconds
+    },
     dayShiftResetHour: {
       type: Number,
       default: 0, // midnight

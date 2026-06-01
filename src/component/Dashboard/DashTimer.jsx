@@ -9,7 +9,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   const { isDarkMode } = useTheme();
   // State Initialization (Moved up to fix ReferenceError)
   const [seconds, setSeconds] = useState(0); // Main display (Work + Break)
-  const [breakCountdown, setBreakCountdown] = useState(3600); // Break display (goes down)
+  const [breakCountdown, setBreakCountdown] = useState(3600); // Break display (goes down) - will be updated from settings
   const [isRunning, setIsRunning] = useState(false);
   const [isBreak, setIsBreak] = useState(false);
   const [isStopped, setIsStopped] = useState(false);
@@ -20,6 +20,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
   const [baseDailySeconds, setBaseDailySeconds] = useState(0); // Total display base
   const [baseBreakSeconds, setBaseBreakSeconds] = useState(0); // Break base
   const [baseBreakCountdown, setBaseBreakCountdown] = useState(3600); // Snapshot for stable countdown
+  const [breakAllowance, setBreakAllowance] = useState(3600); // Dynamic break limit from settings
   const [cumulativeBreakSeconds, setCumulativeBreakSeconds] = useState(0);
   const [idleCountdown, setIdleCountdown] = useState(0); // Idle time elapsed
   const [baseIdleSeconds, setBaseIdleSeconds] = useState(0); // Base idle time
@@ -341,6 +342,8 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     try {
       const res = await axios.get(`${API_BASE_URL}/system/settings`);
       setIdleThreshold(res.data.idleThreshold || 600);
+      const ba = res.data.breakAllowance || 3600;
+      setBreakAllowance(ba);
     } catch (err) {
       console.error("Error fetching settings:", err);
     }
@@ -1256,9 +1259,9 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                     isRunning && (
                       <button
                         onClick={takeBreak}
-                        disabled={cumulativeBreakSeconds >= 3600}
+                        disabled={cumulativeBreakSeconds >= breakAllowance}
                         className={`flex-1 py-1.5 rounded-lg font-black text-[8px] uppercase tracking-widest transition-all active:scale-95 ${
-                          cumulativeBreakSeconds >= 3600
+                          cumulativeBreakSeconds >= breakAllowance
                             ? "bg-slate-800 text-slate-600 cursor-not-allowed"
                             : "bg-purple-600 hover:bg-purple-700 text-white shadow-lg cursor-pointer"
                         }`}

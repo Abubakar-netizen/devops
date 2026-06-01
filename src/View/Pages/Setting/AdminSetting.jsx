@@ -278,6 +278,33 @@ const AdminSettings = () => {
                   </p>
                 </div>
 
+                {/* Break Allowance Configuration */}
+                <div className="pt-4 border-t border-dashed border-gray-200/10">
+                  <div className="flex justify-between items-center mb-3">
+                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">
+                      Break Allowance
+                    </label>
+                    <span className={`text-[10px] font-mono font-black ${isDarkMode ? 'text-purple-400 bg-purple-400/10' : 'text-purple-600 bg-purple-50'} px-2 py-0.5 rounded-md`}>
+                      {systemSettings.breakAllowance || 3600}s
+                    </span>
+                  </div>
+
+                  <div className="relative group">
+                    <input
+                      type="number"
+                      min="1"
+                      max="480"
+                      value={Math.floor((systemSettings.breakAllowance || 3600) / 60)}
+                      onChange={(e) => setSystemSettings({ ...systemSettings, breakAllowance: parseInt(e.target.value) * 60 })}
+                      className={`w-full pl-5 pr-12 py-4 rounded-2xl border outline-none transition-all font-mono font-black text-lg ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-600 focus:ring-4 focus:ring-purple-600/10' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-500/10 focus:border-purple-500'}`}
+                    />
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-gray-400 uppercase tracking-widest">MIN</span>
+                  </div>
+                  <p className="mt-3 text-[10px] font-bold text-gray-500 leading-relaxed px-1">
+                    Maximum <span className="text-purple-500">break time</span> allowed per day for each employee.
+                  </p>
+                </div>
+
                 {/* Multiple Namaz Configuration */}
                 <div className="pt-4 border-t border-dashed border-gray-200/10 space-y-4">
                   <div className="flex justify-between items-center">

@@ -38,7 +38,7 @@ const findTasksAndKanbans = async (query, populateOptions = []) => {
   const [tasks, kanbans] = await Promise.all([tq, kq]);
   return [...tasks, ...kanbans];
 };
-export const calculateLiveAttendanceStats = (record, activeIdleSessions = [], tasks = [], effectiveNow, isStale) => {
+export const calculateLiveAttendanceStats = (record, activeIdleSessions = [], tasks = [], effectiveNow, isStale, breakAllowance = 3600) => {
   if (!record) return null;
 
   const status = record.status;
@@ -64,7 +64,7 @@ export const calculateLiveAttendanceStats = (record, activeIdleSessions = [], ta
     if (status === "namaz") {
       liveNamaz = elapsed;
     } else if (status === "break") {
-      const remainingBreak = Math.max(0, 3600 - breakDuration);
+      const remainingBreak = Math.max(0, breakAllowance - breakDuration);
       const addedBreak = Math.min(elapsed, remainingBreak);
       breakDuration += addedBreak;
       liveIdle += Math.max(0, elapsed - addedBreak);
@@ -195,7 +195,8 @@ export const startTimer = async (req, res) => {
       const elapsed = Math.max(0, (Date.now() - statusChangeTime) / 1000);
       attendance.workDuration = Math.max(0, (Date.now() - attendance.firstCheckIn.getTime()) / 1000);
       if (attendance.status === "break") {
-        const remaining = 3600 - attendance.breakDuration;
+        const breakAllowance = (await Settings.findOne({ effectiveTo: null }))?.breakAllowance || 3600;
+        const remaining = breakAllowance - attendance.breakDuration;
         const addedBreak = Math.max(0, Math.min(elapsed, remaining));
         const addedIdle = Math.max(0, elapsed - addedBreak);
 
@@ -572,7 +573,8 @@ export const pauseTimer = async (req, res) => {
     const statusChangeTime = attendance.lastStatusChange ? attendance.lastStatusChange.getTime() : (attendance.createdAt?.getTime() || now.getTime());
     const elapsed = Math.max(0, (now.getTime() - statusChangeTime) / 1000);
     if (attendance.status === "break") {
-      const remaining = 3600 - attendance.breakDuration;
+      const breakAllowance = (await Settings.findOne({ effectiveTo: null }))?.breakAllowance || 3600;
+      const remaining = breakAllowance - attendance.breakDuration;
       const addedBreak = Math.max(0, Math.min(elapsed, remaining));
       const addedIdle = Math.max(0, elapsed - addedBreak);
 
@@ -608,7 +610,8 @@ export const startNamazTimer = async (req, res) => {
     const statusChangeTime = attendance.lastStatusChange ? attendance.lastStatusChange.getTime() : (attendance.createdAt?.getTime() || now.getTime());
     const elapsed = (now - statusChangeTime) / 1000;
     if (attendance.status === "break") {
-      const remaining = 3600 - attendance.breakDuration;
+      const breakAllowance = (await Settings.findOne({ effectiveTo: null }))?.breakAllowance || 3600;
+      const remaining = breakAllowance - attendance.breakDuration;
       const addedBreak = Math.max(0, Math.min(elapsed, remaining));
       const addedIdle = Math.max(0, elapsed - addedBreak);
       attendance.breakDuration += addedBreak;
@@ -816,7 +819,8 @@ export const checkout = async (req, res) => {
       // Update workDuration to the full span from check-in to now (User's 'unstopped' rule)
       attendance.workDuration = Math.max(0, (nowDateValue - attendance.firstCheckIn.getTime()) / 1000);
       if (attendance.status === "break") {
-        const remaining = 3600 - attendance.breakDuration;
+        const breakAllowance = (await Settings.findOne({ effectiveTo: null }))?.breakAllowance || 3600;
+        const remaining = breakAllowance - attendance.breakDuration;
         const addedBreak = Math.max(0, Math.min(elapsed, remaining));
         const addedIdle = Math.max(0, elapsed - addedBreak);
 
@@ -1033,7 +1037,7 @@ export const getStatsToday = async (req, res) => {
             cumulativeWorkSeconds: 0,
             cumulativeBreakSeconds: 0,
             totalDailySeconds: 0,
-            remainingBreakSeconds: 3600,
+            remainingBreakSeconds: (await Settings.findOne({ effectiveTo: null }))?.breakAllowance || 3600,
             cumulativeShortage: 0,
             todayRequiredSeconds: 8 * 3600,
         });
@@ -1067,7 +1071,8 @@ export const getStatsToday = async (req, res) => {
     if (attendance.status === "working") {
       liveWork += elapsed;
     } else if (attendance.status === "break") {
-      const remaining = Math.max(0, 3600 - attendance.breakDuration);
+      const breakAllowance = settings?.breakAllowance || 3600;
+      const remaining = Math.max(0, breakAllowance - attendance.breakDuration);
       const addedBreak = Math.min(elapsed, remaining);
       const addedIdle = Math.max(0, elapsed - addedBreak);
       liveBreak += addedBreak;
@@ -1189,7 +1194,7 @@ export const getStatsToday = async (req, res) => {
       ? attendance.doseOffDuration + (
         ((attendance.status === 'idle' && !isLiveAwaiting) || 
          (attendance.status === 'working' && !isActiveAndRunning) || 
-         (attendance.status === 'break' && (liveBreak + elapsed) > 3600))
+         (attendance.status === 'break' && (liveBreak + elapsed) > (settings?.breakAllowance || 3600)))
         ? elapsed : 0
       )
       : Math.max(0, totalInCompanySeconds - (liveProd + (attendance.approvedIdleDuration || 0) + (attendance.awaitingAssignmentDuration || 0) + liveBreak));
@@ -1223,7 +1228,8 @@ export const getStatsToday = async (req, res) => {
       cumulativeWorkSeconds: totalWorkingSeconds,
       cumulativeBreakSeconds: attendance.breakDuration,
       totalDailySeconds: totalInCompanySeconds,
-      remainingBreakSeconds: Math.max(0, 3600 - liveBreak),
+      remainingBreakSeconds: Math.max(0, (settings?.breakAllowance || 3600) - liveBreak),
+      breakAllowance: settings?.breakAllowance || 3600,
       todayRequiredSeconds: requiredSeconds,
       prevCumulativeShortage: Number(prevCumulative) || 0,
       isNamazActive,
@@ -1366,7 +1372,7 @@ export const getAllAttendanceAdmin = async (req, res) => {
       const isStale = (now - lastActivity) > (STALE_THRESHOLD_SECONDS * 1000);
       const effectiveNow = isStale ? lastActivity : now;
 
-      const stats = record ? calculateLiveAttendanceStats(record, activeIdleSessions, tasks, effectiveNow, isStale) : null;
+      const stats = record ? calculateLiveAttendanceStats(record, activeIdleSessions, tasks, effectiveNow, isStale, settings?.breakAllowance || 3600) : null;
 
       const isWeeklyOff = getActiveOffDays(emp, today, globalWeeklyOffs).includes(dayOfWeek);
 
@@ -2623,7 +2629,7 @@ export const getMyAttendance = async (req, res) => {
         if (record.status === "working") {
           // No separate increment needed, covered by span above
         } else if (record.status === "break") {
-          r.breakDuration += Math.min(elapsed, 3600 - record.breakDuration);
+          r.breakDuration += Math.min(elapsed, (settings?.breakAllowance || 3600) - record.breakDuration);
         } else if (record.status === "idle") {
           r.idleDuration = (r.idleDuration || 0) + elapsed;
           if (activeIdle && activeIdle.isAwaitingAssignment) {
@@ -2661,7 +2667,7 @@ export const getMyAttendance = async (req, res) => {
           isToday && (
             (record.status === "idle" && (!activeIdle || !activeIdle.isAwaitingAssignment)) ||
             (record.status === "working" && !activeTask) ||
-            (record.status === "break" && (r.breakDuration + ((Date.now() - new Date(record.lastStatusChange).getTime()) / 1000)) > 3600)
+            (record.status === "break" && (r.breakDuration + ((Date.now() - new Date(record.lastStatusChange).getTime()) / 1000)) > (settings?.breakAllowance || 3600))
           ) ? (Date.now() - new Date(record.lastStatusChange).getTime()) / 1000 : 0
         );
       } else {

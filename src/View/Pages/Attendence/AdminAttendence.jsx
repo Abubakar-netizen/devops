@@ -426,7 +426,7 @@ const AdminAttendance = () => {
               // Task time handled below
             } else if (status === "break") {
               const currentBreak = newAtt.breakDuration || 0;
-              if (currentBreak < 3600) {
+              if (currentBreak < (settings?.breakAllowance || 3600)) {
                 newAtt.breakDuration = currentBreak + 1;
               }
             } else if (status === "namaz") {

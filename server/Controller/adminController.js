@@ -383,7 +383,7 @@ export const getSystemSettings = async (req, res) => {
 // Update Global System Settings
 export const updateSystemSettings = async (req, res) => {
   try {
-    const { idleThreshold, namazTime, namazDuration, namazSettings } = req.body;
+    const { idleThreshold, namazTime, namazDuration, namazSettings, breakAllowance, dayShiftResetHour, nightShiftResetHour, nightShiftStartThreshold } = req.body;
     let settings = await Settings.findOne({ effectiveTo: null });
 
     if (!settings) {
@@ -393,7 +393,14 @@ export const updateSystemSettings = async (req, res) => {
     if (idleThreshold !== undefined) settings.idleThreshold = idleThreshold;
     if (namazTime !== undefined) settings.namazTime = namazTime;
     if (namazDuration !== undefined) settings.namazDuration = namazDuration;
-    if (namazSettings !== undefined) settings.namazSettings = namazSettings;
+    if (namazSettings !== undefined) {
+      settings.namazSettings = namazSettings;
+      settings.markModified('namazSettings');
+    }
+    if (breakAllowance !== undefined) settings.breakAllowance = breakAllowance;
+    if (dayShiftResetHour !== undefined) settings.dayShiftResetHour = dayShiftResetHour;
+    if (nightShiftResetHour !== undefined) settings.nightShiftResetHour = nightShiftResetHour;
+    if (nightShiftStartThreshold !== undefined) settings.nightShiftStartThreshold = nightShiftStartThreshold;
 
     await settings.save();
     res.json({ message: "Settings updated successfully", settings });

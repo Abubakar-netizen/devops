@@ -9,6 +9,7 @@ import { getTodayStart, getLastDaysStart } from "../utils/dateUtils.js";
 import mongoose from "mongoose";
 import { calculateLiveAttendanceStats } from "./attendanceController.js";
 import Idle from "../Model/idle.js";
+import Settings from "../Model/settings.js";
 
 export const getCompanyOverview = async (req, res) => {
     try {
@@ -194,7 +195,8 @@ export const getCompanyOverview = async (req, res) => {
             let todayStats = null;
             if (attendance) {
                 // Use shared logic for live-calculated stats
-                const liveStats = calculateLiveAttendanceStats(attendance, activeIdleSessions, tasks);
+                const currentSettings = await Settings.findOne({ effectiveTo: null });
+                const liveStats = calculateLiveAttendanceStats(attendance, activeIdleSessions, tasks, undefined, undefined, currentSettings?.breakAllowance || 3600);
                 todayStats = {
                     production: liveStats.productiveDuration,
                     doseOff: liveStats.doseOffDuration,

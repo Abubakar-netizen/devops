@@ -1087,7 +1087,9 @@ export const startTask = async (req, res) => {
         const elapsed = Math.max(0, (now - (attendance.lastStatusChange || attendance.firstCheckIn).getTime()) / 1000);
         
         if (attendance.status === "break") {
-          const remaining = 3600 - (attendance.breakDuration || 0);
+          const SettingsModel = mongoose.model("Settings");
+          const breakAllowance = (await SettingsModel.findOne({ effectiveTo: null }))?.breakAllowance || 3600;
+          const remaining = breakAllowance - (attendance.breakDuration || 0);
           const addedBreak = Math.max(0, Math.min(elapsed, remaining));
           const addedIdle = Math.max(0, elapsed - addedBreak);
           attendance.breakDuration = (attendance.breakDuration || 0) + addedBreak;
