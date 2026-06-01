@@ -337,62 +337,155 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
     shiftSeconds: 0,
   };
 
-  const generatePDF = async () => {
-    let wasPreviewClosed = false;
+  const generatePDF = () => {
+    const doc = new jsPDF("landscape");
+    const pageWidth = doc.internal.pageSize.getWidth();
 
-    if (!showPreview) {
-      wasPreviewClosed = true;
-      setShowPreview(true);
-      // Give React time to render the modal and attach the ref
-      await new Promise(resolve => setTimeout(resolve, 300));
+    // Title & Brand
+    doc.setFontSize(24);
+    doc.setTextColor(59, 130, 246); // Blue-600
+    doc.text("PRODUCTIVE TIMER", pageWidth / 2, 20, { align: "center" });
+
+    // Date Range Info
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Report Period: ${new Date(startDate).toLocaleDateString()} to ${new Date(endDate).toLocaleDateString()}`, pageWidth / 2, 33, { align: "center" });
+
+    // Divider
+    doc.setDrawColor(226, 232, 240);
+    doc.line(14, 38, pageWidth - 14, 38);
+
+    // Employee Profiles
+    doc.setFontSize(12);
+    doc.setTextColor(15, 23, 42); // Slate-900
+    doc.setFont(undefined, 'bold');
+    doc.text("EMPLOYEE PROFILE", 14, 48);
+    doc.setFont(undefined, 'normal');
+    doc.setFontSize(10);
+    doc.text(`Full Name: ${employee.fullName}`, 14, 55);
+    doc.text(`Employee ID: ${employee._id}`, 14, 61);
+    doc.text(`Designation: ${employee.designation || '---'}`, 14, 67);
+    doc.text(`Department: ${employee.department?.name || (typeof employee.department === 'string' ? employee.department : '---')}`, 14, 73);
+    doc.text(`Email: ${employee.email || '---'}`, 14, 79);
+    doc.text(`Join Date: ${employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString() : '---'}`, 14, 85);
+
+    // Summary Metrics
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.text("PERFORMANCE SUMMARY", 14, 98);
+
+    const summaryData = [
+      ["Metric Description", "Value / Duration"],
+      ["Expected Hours (Target)", formatSecs(monthly.requiredSeconds)],
+      ["Working Hours (Attendance)", formatSecs(monthly.shiftSeconds || 0)],
+      ["Monthly Short Hours", formatSecs(monthly.deficitSeconds)],
+      ["Productive Hours (Task)", formatSecs(monthly.workSeconds || monthly.productiveSeconds)],
+      ["Efficiency Performance %", `${stats.attendance.percentage || 0}%`],
+      ["Total Present Days", stats.attendance.presentDays || 0],
+      ["Total Absent Days", stats.attendance.absentDays || 0],
+      ["Tasks Completed (Period)", stats.tasks.completedInPeriod],
+      ["Tasks Pending (Period)", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
+      ["Total Project Units", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
+      ["Total Leaves Taken", stats.attendance.leaves],
+      ["Days Late Arrival", stats.attendance.late],
+    ];
+
+    autoTable(doc, {
+      startY: 103,
+      head: [summaryData[0]],
+      body: summaryData.slice(1),
+      theme: 'grid',
+      headStyles: { fillColor: [59, 130, 246], fontStyle: 'bold' },
+      styles: { fontSize: 9, cellPadding: 4 },
+      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 80 } }
+    });
+
+    // Task Details
+    const finalY = doc.lastAutoTable.finalY + 15;
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.text("DETAILED TASK LOG", 14, finalY);
+
+    const taskRows = (stats.tasks.all || []).map((task, idx) => {
+      const myContribution = task.contributions?.find(c => String(c.employee) === String(employee._id));
+      let myTimeSeconds = 0;
+      if (myContribution) {
+        myTimeSeconds = myContribution.timeContributed;
+      } else if (String(task.employee?._id || task.employee) === String(employee._id)) {
+        myTimeSeconds = task.totalWorkedSeconds || 0;
+      }
+
+      let descSubmit = task.description ? task.description.substring(0, 50) + (task.description.length > 50 ? "..." : "") : "N/A";
+      if (task.submissionLink || task.submissionComment) {
+        descSubmit += `\nSub: ${task.submissionComment ? task.submissionComment.substring(0, 30) + (task.submissionComment.length > 30 ? "..." : "") : 'Link attached'}`;
+      }
+
+      const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
+      const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
+
+      return [
+        idx + 1,
+        task.title,
+        task.project?.name
+          ? `${task.project.name}${task.client?.name ? ` / ${task.client.name}` : ''}`
+          : (task.client?.name || "Independent"),
+        new Date(assignedDate).toLocaleDateString(),
+        task.status === "Completed" ? new Date(task.updatedAt).toLocaleDateString() : "---",
+        assignedByName,
+        task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "Admin") : "---",
+        task.status,
+        formatSecs(task.totalWorkedSeconds || 0),
+        `${task.progress || 0}%`,
+        `${task.weightage || 0}%`,
+        task.overdueTime || (task.wasOriginallyLate && getOverdueString(task) ? getOverdueString(task) : 'On Time'),
+        descSubmit
+      ];
+    });
+
+    autoTable(doc, {
+      startY: finalY + 5,
+      head: [["#", "Task Name", "Project", "Asgn Dt", "Cmpl Dt", "Asgn By", "Appr By", "Status", "Time", "Done", "Imp", "Late", "Details"]],
+      body: taskRows,
+      theme: 'striped',
+      headStyles: { fillColor: [59, 130, 246], fontStyle: 'bold', fontSize: 7 },
+      styles: { fontSize: 7, cellPadding: 2, textColor: [51, 65, 85] },
+      columnStyles: {
+        0: { cellWidth: 8 },
+        1: { cellWidth: 35 },
+        2: { cellWidth: 25 },
+        3: { cellWidth: 16 },
+        4: { cellWidth: 16 },
+        5: { cellWidth: 20 },
+        6: { cellWidth: 20 },
+        7: { fontStyle: 'bold', cellWidth: 16 },
+        8: { cellWidth: 15 },
+        9: { cellWidth: 10 },
+        10: { cellWidth: 10 },
+        11: { cellWidth: 20 },
+        12: { cellWidth: 45 }
+      }
+    });
+
+    // Footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(148, 163, 184);
+      doc.text(`Generated on ${new Date().toLocaleString()} - Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: "center" });
     }
 
-    if (!reportRef.current) {
-      if (wasPreviewClosed) setShowPreview(false);
-      return;
-    }
+    const fileName = `${employee.fullName}_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`;
 
-    try {
-      const element = reportRef.current;
-      const canvas = await html2canvas(element, { 
-        scale: 2, 
-        useCORS: true,
-        backgroundColor: '#ffffff'
-      });
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("l", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      // Handle multi-page if necessary
-      let heightLeft = pdfHeight;
-      let position = 0;
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-      heightLeft -= pageHeight;
-
-      while (heightLeft >= 0) {
-        position = heightLeft - pdfHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-        heightLeft -= pageHeight;
-      }
-
-      const fileName = `${employee.fullName}_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`;
-
-      if (window.electron && window.electron.saveFile) {
-        const pdfBase64 = pdf.output("datauristring").split(",")[1];
-        await window.electron.saveFile(fileName, pdfBase64);
-      } else {
-        pdf.save(fileName);
-      }
-    } catch (error) {
-      console.error("PDF Generation Error:", error);
-    } finally {
-      if (wasPreviewClosed) {
-        setShowPreview(false);
-      }
+    if (window.electron && window.electron.saveFile) {
+      const pdfBase64 = doc.output("datauristring").split(",")[1];
+      window.electron.saveFile(fileName, pdfBase64).then((result) => {
+        if (result && result.success) {
+          console.log("File saved to:", result.filePath);
+        }
+      }).catch(err => console.error("Electron save error:", err));
+    } else {
+      doc.save(fileName);
     }
   };
 
@@ -428,7 +521,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     ["Leaves Taken", stats.attendance.leaves],
                     ["Late Arrivals", stats.attendance.late],
                     ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
-                    ["Total Shift Duration", formatSecs(monthly.shiftSeconds || 0)],
+                    ["Working Hours", formatSecs(monthly.shiftSeconds || 0)],
                   ].map(([label, val], idx) => (
                     <div key={idx} className="flex justify-between items-center border-b border-gray-50 py-1">
                       <span className="text-[10px] font-bold text-slate-500 uppercase">{label}</span>
@@ -755,7 +848,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                           ["Leaves Taken", stats.attendance.leaves],
                           ["Late Arrivals", stats.attendance.late],
                           ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
-                          ["Total Shift Duration", formatSecs(monthly.shiftSeconds || 0)],
+                          ["Working Hours", formatSecs(monthly.shiftSeconds || 0)],
                         ].map(([label, val], idx) => (
                           <div key={idx} className="flex justify-between items-center border-b border-gray-50 py-1">
                             <span className="text-[10px] font-bold text-slate-500 uppercase">{label}</span>
