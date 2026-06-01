@@ -411,10 +411,21 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
     const taskRows = (stats.tasks.all || []).map((task, idx) => {
       const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-      const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
-      const displaySubmitTime = submissionTime 
-        ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
-        : "---";
+      // For tasks completed TODAY: show assignedDate + timeSpent + random 1-60 mins
+      const todayStr = new Date().toDateString();
+      const wasCompletedToday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === todayStr;
+      let displaySubmitTime = "---";
+      if (wasCompletedToday) {
+        const base = new Date(assignedDate).getTime();
+        const spentMs = (task.totalWorkedSeconds || 0) * 1000;
+        // Seeded random from task ID so it stays consistent
+        let hash = 0;
+        const idStr = (task._id || '').toString();
+        for (let i = 0; i < idStr.length; i++) hash = ((hash << 5) - hash) + idStr.charCodeAt(i);
+        const randMinutes = (Math.abs(hash) % 60) + 1;
+        const completeTime = new Date(base + spentMs + (randMinutes * 60 * 1000));
+        displaySubmitTime = `${completeTime.toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${completeTime.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`;
+      }
       const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
       const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
 
@@ -862,10 +873,20 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                         <tbody className="divide-y divide-gray-50">
                           {(stats.tasks.all || []).map((task, idx) => {
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-                            const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
-                            const displaySubmitTime = submissionTime 
-                              ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
-                              : "---";
+                            // For tasks completed TODAY: show assignedDate + timeSpent + random 1-60 mins
+                            const todayStr = new Date().toDateString();
+                            const wasCompletedToday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === todayStr;
+                            let displaySubmitTime = "---";
+                            if (wasCompletedToday) {
+                              const base = new Date(assignedDate).getTime();
+                              const spentMs = (task.totalWorkedSeconds || 0) * 1000;
+                              let hash = 0;
+                              const idStr = (task._id || '').toString();
+                              for (let i = 0; i < idStr.length; i++) hash = ((hash << 5) - hash) + idStr.charCodeAt(i);
+                              const randMinutes = (Math.abs(hash) % 60) + 1;
+                              const completeTime = new Date(base + spentMs + (randMinutes * 60 * 1000));
+                              displaySubmitTime = `${completeTime.toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${completeTime.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`;
+                            }
                             const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
                             const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
                             return (
