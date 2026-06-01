@@ -140,7 +140,11 @@ const AdminTask = () => {
         const empTasks = allTasks.filter(t => 
           (t.employee?._id || t.employee) === emp._id || 
           (t.employees && t.employees.some(e => (e._id || e) === emp._id))
-        );
+        ).sort((a, b) => {
+          const dateA = a.date ? new Date(a.date).getTime() : new Date(a.createdAt).getTime();
+          const dateB = b.date ? new Date(b.date).getTime() : new Date(b.createdAt).getTime();
+          return dateB - dateA;
+        });
         return {
           ...emp,
           id: emp._id,

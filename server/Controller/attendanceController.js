@@ -2184,7 +2184,11 @@ export const getEmployeeReportStats = async (req, res) => {
     res.json({
       employee: emp,
       tasks: {
-        all: tasks.map(t => {
+        all: tasks.sort((a, b) => {
+          const dateA = a.date ? new Date(a.date).getTime() : new Date(a.createdAt).getTime();
+          const dateB = b.date ? new Date(b.date).getTime() : new Date(b.createdAt).getTime();
+          return dateB - dateA;
+        }).map(t => {
           const taskObj = t.toObject();
           const tid = t._id.toString();
           const rangeTime = taskRangeTimeMap[tid] || 0;
