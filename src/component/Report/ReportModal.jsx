@@ -411,7 +411,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
     const taskRows = (stats.tasks.all || []).map((task, idx) => {
       const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-      const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
+      const submissionTime = task.status === "Completed" ? (task.submittedAt || task.updatedAt) : null;
       let displaySubmitTime = submissionTime 
         ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
         : "---";
@@ -878,7 +878,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                         <tbody className="divide-y divide-gray-50">
                           {(stats.tasks.all || []).map((task, idx) => {
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-                            const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
+                            const submissionTime = task.status === "Completed" ? (task.submittedAt || task.updatedAt) : null;
                             let displaySubmitTime = submissionTime 
                               ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
                               : "---";
