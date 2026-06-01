@@ -185,6 +185,9 @@ export const getCompanyOverview = async (req, res) => {
         // Calculate aggregated stats
         const activeEmployees = employees.filter(e => e.role !== 'admin' && e.status !== 'inactive').length;
         
+        const currentSettings = await Settings.findOne({ effectiveTo: null });
+        const breakAllowance = currentSettings?.breakAllowance || 3600;
+
         // Map attendance and active tasks to employees for the matrix
         const enrichedEmployees = employees.map(emp => {
             if (emp.role === 'admin') return emp;
@@ -195,8 +198,7 @@ export const getCompanyOverview = async (req, res) => {
             let todayStats = null;
             if (attendance) {
                 // Use shared logic for live-calculated stats
-                const currentSettings = await Settings.findOne({ effectiveTo: null });
-                const liveStats = calculateLiveAttendanceStats(attendance, activeIdleSessions, tasks, undefined, undefined, currentSettings?.breakAllowance || 3600);
+                const liveStats = calculateLiveAttendanceStats(attendance, activeIdleSessions, tasks, undefined, undefined, breakAllowance);
                 todayStats = {
                     production: liveStats.productiveDuration,
                     doseOff: liveStats.doseOffDuration,
