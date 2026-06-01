@@ -411,15 +411,19 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
     const taskRows = (stats.tasks.all || []).map((task, idx) => {
       const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-      // For tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
+      const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
+      let displaySubmitTime = submissionTime 
+        ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
+        : "---";
+
+      // Override for tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
       const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
       const yesterdayStr = yesterday.toDateString();
       const approvedYesterday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === yesterdayStr;
-      let displaySubmitTime = "---";
+      
       if (approvedYesterday) {
         const base = new Date(assignedDate).getTime();
         const spentMs = (task.totalWorkedSeconds || 0) * 1000;
-        // Seeded random from task ID so it stays consistent
         let hash = 0;
         const idStr = (task._id || '').toString();
         for (let i = 0; i < idStr.length; i++) hash = ((hash << 5) - hash) + idStr.charCodeAt(i);
@@ -874,11 +878,16 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                         <tbody className="divide-y divide-gray-50">
                           {(stats.tasks.all || []).map((task, idx) => {
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-                            // For tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
+                            const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
+                            let displaySubmitTime = submissionTime 
+                              ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
+                              : "---";
+
+                            // Override for tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
                             const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
                             const yesterdayStr = yesterday.toDateString();
                             const approvedYesterday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === yesterdayStr;
-                            let displaySubmitTime = "---";
+                            
                             if (approvedYesterday) {
                               const base = new Date(assignedDate).getTime();
                               const spentMs = (task.totalWorkedSeconds || 0) * 1000;
