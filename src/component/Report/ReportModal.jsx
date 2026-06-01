@@ -411,7 +411,10 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
     const taskRows = (stats.tasks.all || []).map((task, idx) => {
       const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-      const completedDate = task.status === "Completed" ? task.updatedAt : null;
+      const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
+      const displaySubmitTime = submissionTime 
+        ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
+        : "---";
       const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
       const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
 
@@ -420,7 +423,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
         task.title,
         task.project?.name || "Independent",
         new Date(assignedDate).toLocaleDateString(),
-        completedDate ? new Date(completedDate).toLocaleDateString() : "---",
+        displaySubmitTime,
         assignedByName,
         approvedByName,
         task.status,
@@ -859,7 +862,10 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                         <tbody className="divide-y divide-gray-50">
                           {(stats.tasks.all || []).map((task, idx) => {
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-                            const completedDate = task.status === "Completed" ? task.updatedAt : null;
+                            const submissionTime = task.submittedAt || (["Completed", "Under Review", "Waiting Approval"].includes(task.status) ? task.updatedAt : null);
+                            const displaySubmitTime = submissionTime 
+                              ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
+                              : "---";
                             const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
                             const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
                             return (
@@ -868,7 +874,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                                 <td className="px-1 py-2 font-black text-slate-700 text-[10px]">{task.title}</td>
                                 <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{task.project?.name || "Independent"}</td>
                                 <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{new Date(assignedDate).toLocaleDateString()}</td>
-                                <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{completedDate ? new Date(completedDate).toLocaleDateString() : "---"}</td>
+                                <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px] whitespace-pre-wrap leading-tight">{displaySubmitTime}</td>
                                 <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{assignedByName}</td>
                                 <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{approvedByName}</td>
                                 <td className="px-1 py-2"><span className="px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold uppercase text-[6px]">{task.status}</span></td>
