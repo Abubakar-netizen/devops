@@ -418,18 +418,18 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
               <div className="mb-10">
                 <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
                 <div className="grid grid-cols-2 gap-y-3 gap-x-8">
-                    [
-                      ["Target Hours", formatSecs(monthly.requiredSeconds)],
-                      ["Productive Time", formatSecs(monthly.workSeconds)],
-                      ["Present Days", stats.attendance.presentDays],
-                      ["Absent Days", stats.attendance.absentDays],
-                      ["Tasks Completed", stats.tasks.completedInPeriod],
-                      ["Tasks Pending", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
-                      ["Leaves Taken", stats.attendance.leaves],
-                      ["Late Arrivals", stats.attendance.late],
-                      ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
-                      ["Total Shift Duration", formatSecs(monthly.shiftSeconds || 0)],
-                    ].map(([label, val], idx) => (
+                  {[
+                    ["Target Hours", formatSecs(monthly.requiredSeconds)],
+                    ["Productive Time", formatSecs(monthly.workSeconds)],
+                    ["Present Days", stats.attendance.presentDays],
+                    ["Absent Days", stats.attendance.absentDays],
+                    ["Tasks Completed", stats.tasks.completedInPeriod],
+                    ["Tasks Pending", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
+                    ["Leaves Taken", stats.attendance.leaves],
+                    ["Late Arrivals", stats.attendance.late],
+                    ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
+                    ["Total Shift Duration", formatSecs(monthly.shiftSeconds || 0)],
+                  ].map(([label, val], idx) => (
                     <div key={idx} className="flex justify-between items-center border-b border-gray-50 py-1">
                       <span className="text-[10px] font-bold text-slate-500 uppercase">{label}</span>
                       <span className="text-[11px] font-black text-slate-800">{val}</span>
@@ -744,7 +744,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     <div className="mb-10">
                       <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
                       <div className="grid grid-cols-2 gap-y-3 gap-x-8">
-                        [
+                        {[
                           ["Target Hours", formatSecs(monthly.requiredSeconds)],
                           ["Productive Time", formatSecs(monthly.workSeconds)],
                           ["Present Days", stats.attendance.presentDays],
