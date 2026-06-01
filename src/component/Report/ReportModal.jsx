@@ -337,8 +337,77 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
     shiftSeconds: 0,
   };
 
-  const generatePDF = () => {
-    window.print();
+  const generatePDF = async () => {
+    let wasPreviewClosed = false;
+
+    if (!showPreview) {
+      wasPreviewClosed = true;
+      setShowPreview(true);
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+
+    if (!reportRef.current) {
+      if (wasPreviewClosed) setShowPreview(false);
+      return;
+    }
+
+    try {
+      const element = reportRef.current;
+      
+      const originalHeight = element.style.height;
+      const originalOverflow = element.style.overflow;
+      element.style.height = 'max-content';
+      element.style.overflow = 'visible';
+
+      const canvas = await html2canvas(element, { 
+        scale: 1.5, 
+        useCORS: true,
+        backgroundColor: '#ffffff'
+      });
+
+      element.style.height = originalHeight;
+      element.style.overflow = originalOverflow;
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const pdf = new jsPDF("p", "mm", "a4");
+      
+      const pdfWidth = 210; 
+      const pdfHeight = 297; 
+      
+      const canvasRatio = canvas.height / canvas.width;
+      const imgHeight = pdfWidth * canvasRatio;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
+
+      while (heightLeft > 0) {
+        position -= pdfHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
+
+      const fileName = `${employee.fullName}_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+
+      if (window.electron && window.electron.saveFile) {
+        const pdfBase64 = pdf.output("datauristring").split(",")[1];
+        window.electron.saveFile(fileName, pdfBase64).then((result) => {
+          if (result && result.success) {
+            console.log("File saved to:", result.filePath);
+          }
+        }).catch(err => console.error("Electron save error:", err));
+      } else {
+        pdf.save(fileName);
+      }
+      
+      if (wasPreviewClosed) setShowPreview(false);
+    } catch (error) {
+      console.error(error);
+      if (wasPreviewClosed) setShowPreview(false);
+    }
   };
 
   if (isPrintMode) {
