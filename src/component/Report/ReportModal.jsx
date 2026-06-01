@@ -337,75 +337,8 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
     shiftSeconds: 0,
   };
 
-  const generatePDF = async () => {
-    let wasPreviewClosed = false;
-
-    if (!showPreview) {
-      wasPreviewClosed = true;
-      setShowPreview(true);
-      // Give React time to render the modal and attach the ref
-      await new Promise(resolve => setTimeout(resolve, 300));
-    }
-
-    if (!reportRef.current) {
-      if (wasPreviewClosed) setShowPreview(false);
-      return;
-    }
-
-    try {
-      const element = reportRef.current;
-      
-      const originalHeight = element.style.height;
-      element.style.height = 'max-content';
-
-      const canvas = await html2canvas(element, { 
-        scale: 2, 
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        windowWidth: element.scrollWidth,
-        windowHeight: element.scrollHeight
-      });
-
-      element.style.height = originalHeight;
-
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      // Handle multi-page if necessary
-      let heightLeft = pdfHeight;
-      let position = 0;
-      const pageHeight = pdf.internal.pageSize.getHeight();
-
-      pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-      heightLeft -= pageHeight;
-
-      while (heightLeft >= 0) {
-        position = heightLeft - pdfHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, position, pdfWidth, pdfHeight);
-        heightLeft -= pageHeight;
-      }
-
-      const fileName = `${employee.fullName}_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`;
-
-      if (window.electron && window.electron.saveFile) {
-        const pdfBase64 = pdf.output("datauristring").split(",")[1];
-        window.electron.saveFile(fileName, pdfBase64).then((result) => {
-          if (result && result.success) {
-            console.log("File saved to:", result.filePath);
-          }
-        }).catch(err => console.error("Electron save error:", err));
-      } else {
-        pdf.save(fileName);
-      }
-      
-      if (wasPreviewClosed) setShowPreview(false);
-    } catch (error) {
-      console.error(error);
-      if (wasPreviewClosed) setShowPreview(false);
-    }
+  const generatePDF = () => {
+    window.print();
   };
 
   if (isPrintMode) {
@@ -738,7 +671,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
             </div>
 
             <div className="flex-1 w-full max-w-[297mm] bg-white shadow-2xl overflow-y-auto custom-scrollbar border-8 border-white/5">
-              <div ref={reportRef} className="bg-white p-[15mm] text-gray-900 w-full min-h-max">
+              <div id="print-mount" ref={reportRef} className="bg-white p-[15mm] text-gray-900 w-full min-h-max">
                 {stats && (
                   <>
                     <div className="border-b-4 border-blue-600 pb-4 mb-8 flex justify-between items-end">

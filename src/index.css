@@ -172,3 +172,25 @@ body {
 .animate-spin-slow {
   animation: spin-slow 8s linear infinite;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-mount, #print-mount * {
+    visibility: visible;
+  }
+  #print-mount {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+}
