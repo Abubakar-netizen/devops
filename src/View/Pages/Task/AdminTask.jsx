@@ -66,6 +66,10 @@ const AdminTask = () => {
   const [manualModalOpen, setManualModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const tasksPerPage = 20;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedEmployee?.id]);
   const [manualTask, setManualTask] = useState({
     employeeIds: [],
     projectId: "",

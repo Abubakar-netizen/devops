@@ -17,7 +17,7 @@ import {
 import { Bar, Doughnut, Line } from "react-chartjs-2";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { toPng } from "html-to-image";
+import html2canvas from "html2canvas";
 import {
   FaChevronDown,
   FaChevronUp,
@@ -354,15 +354,15 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
     try {
       const element = reportRef.current;
-      const imgData = await toPng(element, { 
-        backgroundColor: '#ffffff',
-        pixelRatio: 2,
-        skipFonts: true,
+      const canvas = await html2canvas(element, { 
+        scale: 2, 
+        useCORS: true,
+        backgroundColor: '#ffffff'
       });
+      const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF("l", "mm", "a4");
-      const imgProps = pdf.getImageProperties(imgData);
       const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
       // Handle multi-page if necessary
       let heightLeft = pdfHeight;
