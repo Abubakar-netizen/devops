@@ -1686,9 +1686,13 @@ export const getEmployeeReportStats = async (req, res) => {
 
       // Fallback to cumulative time if no range tracking exists (legacy tasks)
       if (myTime === 0) {
-        if (t.contributions) {
+        if (t.contributions && t.contributions.length > 0) {
           const myContrib = t.contributions.find(c => c.employee.toString() === employeeId.toString());
-          if (myContrib) myTime = myContrib.timeContributed;
+          if (myContrib) {
+            myTime = myContrib.timeContributed;
+          } else {
+            myTime = t.totalWorkedSeconds || 0;
+          }
         } else {
           myTime = t.totalWorkedSeconds || 0;
         }
@@ -2198,9 +2202,13 @@ export const getEmployeeReportStats = async (req, res) => {
           let rangeTime = taskRangeTimeMap[tid] || 0;
           
           if (rangeTime === 0) {
-            if (taskObj.contributions) {
+            if (taskObj.contributions && taskObj.contributions.length > 0) {
               const myContrib = taskObj.contributions.find(c => c.employee.toString() === employeeId.toString());
-              if (myContrib) rangeTime = myContrib.timeContributed;
+              if (myContrib) {
+                rangeTime = myContrib.timeContributed;
+              } else {
+                rangeTime = taskObj.totalWorkedSeconds || 0;
+              }
             } else {
               rangeTime = taskObj.totalWorkedSeconds || 0;
             }
