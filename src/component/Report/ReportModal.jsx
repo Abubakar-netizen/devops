@@ -337,76 +337,136 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
     shiftSeconds: 0,
   };
 
-  const generatePDF = async () => {
-    let wasPreviewClosed = false;
+  const generatePDF = () => {
+    const doc = new jsPDF("p", "mm", "a4");
+    const pageWidth = doc.internal.pageSize.getWidth();
 
-    if (!showPreview) {
-      wasPreviewClosed = true;
-      setShowPreview(true);
-      await new Promise(resolve => setTimeout(resolve, 300));
-    }
+    // 1. Header
+    doc.setFontSize(24);
+    doc.setTextColor(30, 58, 138); // text-blue-800
+    doc.setFont(undefined, 'bold');
+    doc.text(employee.fullName.toUpperCase(), 15, 20);
 
-    if (!reportRef.current) {
-      if (wasPreviewClosed) setShowPreview(false);
-      return;
-    }
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139); // text-slate-500
+    doc.text(`${employee.designation || 'EMPLOYEE'} - ${employee.department?.name || employee._id}`.toUpperCase(), 15, 27);
 
-    try {
-      const element = reportRef.current;
-      
-      const originalHeight = element.style.height;
-      const originalOverflow = element.style.overflow;
-      element.style.height = 'max-content';
-      element.style.overflow = 'visible';
+    // Right-aligned header
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184); // text-slate-400
+    doc.text("PERIOD AUDIT REPORT", pageWidth - 15, 20, { align: "right" });
+    
+    doc.setFontSize(10);
+    doc.setTextColor(71, 85, 105); // text-slate-600
+    doc.text(`${new Date(startDate).toLocaleDateString()} - ${new Date(endDate).toLocaleDateString()}`, pageWidth - 15, 27, { align: "right" });
 
-      const canvas = await html2canvas(element, { 
-        scale: 1.5, 
-        useCORS: true,
-        backgroundColor: '#ffffff'
-      });
+    // Divider line
+    doc.setDrawColor(37, 99, 235); // border-blue-600
+    doc.setLineWidth(1.5);
+    doc.line(15, 32, pageWidth - 15, 32);
 
-      element.style.height = originalHeight;
-      element.style.overflow = originalOverflow;
+    // 2. Performance Summary
+    doc.setFontSize(11);
+    doc.setTextColor(37, 99, 235); // text-blue-600
+    doc.setFont(undefined, 'bold');
+    doc.text("PERFORMANCE SUMMARY", 15, 45);
 
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
-      const pdf = new jsPDF("p", "mm", "a4");
-      
-      const pdfWidth = 210; 
-      const pdfHeight = 297; 
-      
-      const canvasRatio = canvas.height / canvas.width;
-      const imgHeight = pdfWidth * canvasRatio;
+    // Sub divider
+    doc.setDrawColor(243, 244, 246); // border-gray-100
+    doc.setLineWidth(0.5);
+    doc.line(15, 48, 65, 48);
 
-      let heightLeft = imgHeight;
-      let position = 0;
+    const summaryData = [
+      ["TARGET HOURS", formatSecs(monthly.requiredSeconds), "PRODUCTIVE TIME", formatSecs(monthly.workSeconds)],
+      ["PRESENT DAYS", String(stats.attendance.presentDays), "ABSENT DAYS", String(stats.attendance.absentDays)],
+      ["TASKS COMPLETED", String(stats.tasks.completedInPeriod), "TASKS PENDING", String(stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod)],
+      ["LEAVES TAKEN", String(stats.attendance.leaves), "LATE ARRIVALS", String(stats.attendance.late)],
+      ["PROJECT ALLOCATION", String(stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0), "WORKING HOURS", formatSecs(monthly.shiftSeconds || 0)]
+    ];
 
-      pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight);
-      heightLeft -= pdfHeight;
+    autoTable(doc, {
+      startY: 52,
+      body: summaryData,
+      theme: 'plain',
+      styles: { fontSize: 8, cellPadding: 3, textColor: [71, 85, 105] },
+      columnStyles: {
+        0: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] },
+        1: { fontStyle: 'bold', cellWidth: 45, textColor: [30, 41, 59] },
+        2: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] },
+        3: { fontStyle: 'bold', cellWidth: 45, textColor: [30, 41, 59] },
+      },
+      margin: { left: 15 }
+    });
 
-      while (heightLeft > 0) {
-        position -= pdfHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight);
-        heightLeft -= pdfHeight;
+    // 3. Detailed Task Log
+    const finalY = doc.lastAutoTable.finalY + 15;
+    doc.setFontSize(11);
+    doc.setTextColor(37, 99, 235);
+    doc.setFont(undefined, 'bold');
+    doc.text("DETAILED TASK LOG", 15, finalY);
+    
+    doc.setDrawColor(243, 244, 246);
+    doc.setLineWidth(0.5);
+    doc.line(15, finalY + 3, 60, finalY + 3);
+
+    const taskRows = (stats.tasks.all || []).map((task, idx) => {
+      const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
+      const completedDate = task.status === "Completed" ? task.updatedAt : null;
+      const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
+      const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
+
+      return [
+        idx + 1,
+        task.title,
+        task.project?.name || "Independent",
+        new Date(assignedDate).toLocaleDateString(),
+        completedDate ? new Date(completedDate).toLocaleDateString() : "---",
+        assignedByName,
+        approvedByName,
+        task.status,
+        formatSecs(task.totalWorkedSeconds || 0),
+        task.description?.substring(0, 80) || "No description"
+      ];
+    });
+
+    autoTable(doc, {
+      startY: finalY + 8,
+      head: [["#", "TASK NAME", "PROJECT", "ASGN DT", "CMPL DT", "ASGN BY", "APPR BY", "STATUS", "TIME", "DETAILS"]],
+      body: taskRows,
+      theme: 'striped',
+      headStyles: { fillColor: [249, 250, 251], textColor: [148, 163, 184], fontStyle: 'bold', fontSize: 6, halign: 'left' },
+      styles: { fontSize: 6, cellPadding: 3, textColor: [71, 85, 105], overflow: 'linebreak' },
+      columnStyles: {
+        0: { cellWidth: 6, fontStyle: 'bold', textColor: [148, 163, 184] },
+        1: { cellWidth: 25, fontStyle: 'bold', textColor: [51, 65, 85] },
+        2: { cellWidth: 20 },
+        3: { cellWidth: 15, halign: 'center' },
+        4: { cellWidth: 15, halign: 'center' },
+        5: { cellWidth: 18 },
+        6: { cellWidth: 18 },
+        7: { cellWidth: 15, fontStyle: 'bold', textColor: [37, 99, 235] },
+        8: { cellWidth: 15, halign: 'center', fontStyle: 'bold', textColor: [79, 70, 229] },
+        9: { cellWidth: 'auto' }
+      },
+      didDrawPage: function (data) {
+        doc.setFontSize(7);
+        doc.setTextColor(148, 163, 184);
+        doc.text("SYSTEM GENERATED AUDIT", 15, doc.internal.pageSize.height - 10);
+        doc.text(new Date().toLocaleDateString(), pageWidth - 15, doc.internal.pageSize.height - 10, { align: "right" });
       }
+    });
 
-      const fileName = `${employee.fullName}_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+    const fileName = `${employee.fullName}_Audit_Report_${new Date().toISOString().split('T')[0]}.pdf`;
 
-      if (window.electron && window.electron.saveFile) {
-        const pdfBase64 = pdf.output("datauristring").split(",")[1];
-        window.electron.saveFile(fileName, pdfBase64).then((result) => {
-          if (result && result.success) {
-            console.log("File saved to:", result.filePath);
-          }
-        }).catch(err => console.error("Electron save error:", err));
-      } else {
-        pdf.save(fileName);
-      }
-      
-      if (wasPreviewClosed) setShowPreview(false);
-    } catch (error) {
-      console.error(error);
-      if (wasPreviewClosed) setShowPreview(false);
+    if (window.electron && window.electron.saveFile) {
+      const pdfBase64 = doc.output("datauristring").split(",")[1];
+      window.electron.saveFile(fileName, pdfBase64).then((result) => {
+        if (result && result.success) {
+          console.log("File saved to:", result.filePath);
+        }
+      }).catch(err => console.error("Electron save error:", err));
+    } else {
+      doc.save(fileName);
     }
   };
 
