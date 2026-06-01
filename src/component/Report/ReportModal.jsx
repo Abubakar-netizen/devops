@@ -418,19 +418,18 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
               <div className="mb-10">
                 <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
                 <div className="grid grid-cols-2 gap-y-3 gap-x-8">
-                  {[
-                    ["Target Hours", formatSecs(monthly.requiredSeconds)],
-                    ["Working Hours", formatSecs(monthly.workSeconds)],
-                    ["Performance Index", `${stats.attendance.percentage}%`],
-                    ["Present Days", stats.attendance.presentDays],
-                    ["Absent Days", stats.attendance.absentDays],
-                    ["Tasks Completed", stats.tasks.completedInPeriod],
-                    ["Tasks Pending", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
-                    ["Leaves Taken", stats.attendance.leaves],
-                    ["Late Arrivals", stats.attendance.late],
-                    ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
-                    ["Total Shift Duration", formatSecs(monthly.shiftSeconds || 0)],
-                  ].map(([label, val], idx) => (
+                    [
+                      ["Target Hours", formatSecs(monthly.requiredSeconds)],
+                      ["Productive Time", formatSecs(monthly.workSeconds)],
+                      ["Present Days", stats.attendance.presentDays],
+                      ["Absent Days", stats.attendance.absentDays],
+                      ["Tasks Completed", stats.tasks.completedInPeriod],
+                      ["Tasks Pending", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
+                      ["Leaves Taken", stats.attendance.leaves],
+                      ["Late Arrivals", stats.attendance.late],
+                      ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
+                      ["Total Shift Duration", formatSecs(monthly.shiftSeconds || 0)],
+                    ].map(([label, val], idx) => (
                     <div key={idx} className="flex justify-between items-center border-b border-gray-50 py-1">
                       <span className="text-[10px] font-bold text-slate-500 uppercase">{label}</span>
                       <span className="text-[11px] font-black text-slate-800">{val}</span>
@@ -692,7 +691,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                                     </div>
                                     <div>
                                       <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Approved By</span>
-                                      <span className={`${isDarkMode ? 'text-slate-300' : 'text-gray-700'} font-black`}>{task.status === "Completed" ? (task.lastModifiedBy?.userName || "Admin") : "---"}</span>
+                                      <span className={`${isDarkMode ? 'text-slate-300' : 'text-gray-700'} font-black`}>{task.status === "Completed" ? (task.assignedBy?.fullName || task.assignedByInfo?.userName || task.lastModifiedBy?.userName || "---") : "---"}</span>
                                     </div>
                                     <div className="col-span-2 md:col-span-4 mt-2">
                                       <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Description</span>
@@ -745,10 +744,9 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     <div className="mb-10">
                       <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
                       <div className="grid grid-cols-2 gap-y-3 gap-x-8">
-                        {[
+                        [
                           ["Target Hours", formatSecs(monthly.requiredSeconds)],
-                          ["Working Hours", formatSecs(monthly.workSeconds)],
-                          ["Performance Index", `${stats.attendance.percentage}%`],
+                          ["Productive Time", formatSecs(monthly.workSeconds)],
                           ["Present Days", stats.attendance.presentDays],
                           ["Absent Days", stats.attendance.absentDays],
                           ["Tasks Completed", stats.tasks.completedInPeriod],
@@ -788,7 +786,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
                             const completedDate = task.status === "Completed" ? task.updatedAt : null;
                             const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
-                            const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || "Admin") : "---";
+                            const approvedByName = task.status === "Completed" ? (task.assignedBy?.fullName || task.assignedByInfo?.userName || task.lastModifiedBy?.userName || "---") : "---";
                             return (
                               <tr key={idx}>
                                 <td className="px-1 py-2 font-bold text-slate-400 text-[10px]">{idx + 1}</td>
