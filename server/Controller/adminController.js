@@ -11,8 +11,11 @@ export const getPendingReviews = async (req, res) => {
     let projectSelectionQuery = { "milestones.status": "Under Review" };
     let isGlobalAdmin = false;
     let uid = null;
-    let employeeDept = null;
     let userPermissions = [];
+
+    // Pre-computed scoping data (shared by all query types)
+    let managedProjectIds = [];
+    let deptMemberIds = [];
 
     if (userId && mongoose.Types.ObjectId.isValid(userId)) {
       const Employee = (await import("../Model/employee.js")).default;
@@ -20,7 +23,7 @@ export const getPendingReviews = async (req, res) => {
       const employee = await Employee.findById(uid);
 
       userPermissions = employee?.permissions || [];
-      employeeDept = employee?.department;
+      const employeeDept = employee?.department;
       const role = (employee?.role?.toLowerCase() || "").trim();
 
       // Master Admin: role must be 'superadmin'/'admin', or they have :all scope for tasks:approve
@@ -29,13 +32,12 @@ export const getPendingReviews = async (req, res) => {
       console.log(`[getPendingReviews] User: ${userId}, role: ${role}, isGlobalAdmin: ${isGlobalAdmin}`);
 
       if (!isGlobalAdmin) {
-        // Find projects where this user is the Team Lead
+        // === COMPUTE VISIBILITY SCOPE ONCE ===
+        // 1. Projects where this user is Team Lead
         const managedProjects = await Project.find({ teamLead: uid }).select("_id members");
-        const managedProjectIds = managedProjects.map(p => p._id);
-        const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
+        managedProjectIds = managedProjects.map(p => p._id);
 
-        // If they have own_dept permission OR they are the head of a department
-        let deptMemberIds = [];
+        // 2. Department members (if dept head OR has own_department permission)
         const Department = (await import("../Model/department.js")).default;
         const managedDepts = await Department.find({ head: uid });
         const hasOwnDept = managedDepts.length > 0 || userPermissions.includes("tasks:approve:own_department");
@@ -54,12 +56,14 @@ export const getPendingReviews = async (req, res) => {
             }
         }
 
+        // Visible members = dept members (excluding self)
         const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
         visibleMemberSet.delete(uid.toString());
         const allVisibleMembers = [...visibleMemberSet];
 
-        console.log(`[getPendingReviews] Managed Projects: ${managedProjectIds.length}, Team Members: ${memberIds.length}, Dept Members: ${deptMemberIds.length}`);
+        console.log(`[getPendingReviews] Managed Projects: ${managedProjectIds.length}, Dept Members: ${deptMemberIds.length}`);
 
+        // === TASK QUERY (Under Review / Late Submission) ===
         const taskOr = [
           { assignedBy: uid },
           { assignedBy: null, employees: { $in: [uid] } } // Allow approving own self-assigned tasks
@@ -77,27 +81,17 @@ export const getPendingReviews = async (req, res) => {
 
     console.log("[getPendingReviews] Executing queries with taskQuery:", JSON.stringify(taskQuery));
 
-    // 1. Fetch Tasks & Kanban Items Under Review
+    // === KANBAN QUERY (reuse same scope) ===
     const kanbanQuery = { status: "Review" };
     if (!isGlobalAdmin && uid) {
-        const managedProjects = await Project.find({ teamLead: uid }).select("_id members");
-        const managedProjectIds = managedProjects.map(p => p._id);
-        const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
-        
-        let deptMemberIds = [];
-        if (employeeDept && userPermissions.includes("tasks:approve:own_department")) {
-            const Employee = (await import("../Model/employee.js")).default;
-            const deptEmps = await Employee.find({ department: employeeDept }).select("_id");
-            deptMemberIds = deptEmps.map(e => e._id);
-        }
-
-        const allVisibleMembers = [...deptMemberIds, uid];
-
-        kanbanQuery.$or = [
-          { project: { $in: managedProjectIds } },
+        const kanbanOr = [
           { createdBy: uid },
-          { assignedTo: { $in: allVisibleMembers } }
         ];
+        if (managedProjectIds.length > 0) kanbanOr.push({ project: { $in: managedProjectIds } });
+        if (deptMemberIds.length > 0) kanbanOr.push({ assignedTo: { $in: [...deptMemberIds, uid] } });
+        else kanbanOr.push({ assignedTo: uid });
+
+        kanbanQuery.$or = kanbanOr;
     }
 
     const [tasks, kanbanItems] = await Promise.all([
@@ -146,23 +140,18 @@ export const getPendingReviews = async (req, res) => {
       updatedAt: k.updatedAt,
     }));
 
-    // 3. Fetch Pending Assignment Requests
+    // === ASSIGNMENT REQUEST QUERY (reuse same scope) ===
     const AssignmentRequest = (await import("../Model/AssignmentRequest.js")).default;
     let assignmentQuery = { status: "pending" };
 
     if (!isGlobalAdmin && uid) {
-        const managedProjects = await Project.find({ teamLead: uid }).select("members");
-        const memberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
-        
-        let deptMemberIds = [];
-        if (employeeDept && userPermissions.includes("tasks:approve:own_department")) {
-            const Employee = (await import("../Model/employee.js")).default;
-            const deptEmps = await Employee.find({ department: employeeDept }).select("_id");
-            deptMemberIds = deptEmps.map(e => e._id);
+        // Only show assignment requests from department members (not project members)
+        if (deptMemberIds.length > 0) {
+          assignmentQuery.employee = { $in: deptMemberIds };
+        } else {
+          // No dept visibility — show nothing
+          assignmentQuery.employee = { $in: [] };
         }
-
-        const allVisibleMembers = [...memberIds, ...deptMemberIds];
-        assignmentQuery.employee = { $in: allVisibleMembers };
     }
 
     const assignmentRequests = await AssignmentRequest.find(assignmentQuery).populate("employee", "fullName").sort({ createdAt: -1 });
