@@ -65,16 +65,36 @@ const TaskPool = ({ viewMode }) => {
     // Per-task chunk selection map: { [taskId]: Set<chunkIndex> }
     const [selectedChunks, setSelectedChunks] = useState({});
 
+    // Document States
+    const [documents, setDocuments] = useState([]);
+    const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
+    const [isAddDocumentModalOpen, setIsAddDocumentModalOpen] = useState(false);
+    const [newDocument, setNewDocument] = useState({ title: "", link: "", department: "" });
+
     const checkPermission = (p) => user?.permissions?.includes(p) || user?.role === "admin" || (user?.designation?.toLowerCase() || "").includes("admin");
     const isManager = viewMode === "admin";
     const canView = checkPermission("view_task_pool") || checkPermission("manage_task_pool") || (user?.designation?.toLowerCase() || "").includes("team lead");
 
     useEffect(() => {
         fetchPoolData();
+        fetchDocuments();
         if (isManager) {
             fetchAdminSupportData();
         }
     }, [user?._id]);
+
+    const fetchDocuments = async () => {
+        try {
+            const url = isManager
+                ? `${API_BASE_URL}/documents`
+                : `${API_BASE_URL}/documents?employeeId=${user._id}`;
+            const res = await axios.get(url);
+            setDocuments(res.data);
+        } catch (err) {
+            console.error("Error fetching documents:", err);
+            showToast("Failed to fetch documents", "error");
+        }
+    };
 
     const fetchPoolData = async () => {
         try {
@@ -282,6 +302,34 @@ const TaskPool = ({ viewMode }) => {
         }
     };
 
+    const handleCreateDocument = async () => {
+        if (!newDocument.title || !newDocument.link) {
+            showToast("Title and Link are required", "warning");
+            return;
+        }
+        try {
+            await axios.post(`${API_BASE_URL}/documents`, newDocument);
+            showToast("Document added successfully!", "success");
+            setIsAddDocumentModalOpen(false);
+            setNewDocument({ title: "", link: "", department: "" });
+            fetchDocuments();
+        } catch (err) {
+            showToast("Failed to add document", "error");
+        }
+    };
+
+    const handleDeleteDocument = async (docId) => {
+        if (window.confirm("Delete this document?")) {
+            try {
+                await axios.delete(`${API_BASE_URL}/documents/${docId}`);
+                showToast("Document deleted", "success");
+                fetchDocuments();
+            } catch (err) {
+                showToast("Failed to delete document", "error");
+            }
+        }
+    };
+
     const poolStats = (() => {
         let totalChunks = 0;
         let claimedChunks = 0;
@@ -324,21 +372,31 @@ const TaskPool = ({ viewMode }) => {
                         <h1 className="text-2xl font-black tracking-tighter leading-none">Task Pool <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">Analytics</span></h1>
                     </div>
 
-                    {isManager && (
-                        <PermissionGate permissions={["task_pool:add"]}>
-                            <button
-                                onClick={() => {
-                                    resetForm();
-                                    setIsCreateModalOpen(true);
-                                }}
-                                className="group relative px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-950 rounded-lg font-black uppercase text-[11px] tracking-[0.2em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 border-none cursor-pointer overflow-hidden"
-                            >
-                                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                <FaPlus size={10} className="relative z-10" />
-                                <span className="relative z-10">Add New Task</span>
-                            </button>
-                        </PermissionGate>
-                    )}
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setIsDocumentModalOpen(true)}
+                            className={`group relative px-4 py-2 rounded-lg font-black uppercase text-[11px] tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 border-none cursor-pointer overflow-hidden ${isDarkMode ? 'bg-indigo-900/50 text-indigo-300' : 'bg-indigo-50 text-indigo-600'}`}
+                        >
+                            <FaLink size={10} className="relative z-10" />
+                            <span className="relative z-10">{isManager ? "Manage Documents" : "View Documents"}</span>
+                        </button>
+
+                        {isManager && (
+                            <PermissionGate permissions={["task_pool:add"]}>
+                                <button
+                                    onClick={() => {
+                                        resetForm();
+                                        setIsCreateModalOpen(true);
+                                    }}
+                                    className="group relative px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-950 rounded-lg font-black uppercase text-[11px] tracking-[0.2em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 border-none cursor-pointer overflow-hidden"
+                                >
+                                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                    <FaPlus size={10} className="relative z-10" />
+                                    <span className="relative z-10">Add New Task</span>
+                                </button>
+                            </PermissionGate>
+                        )}
+                    </div>
                 </div>
 
                 {isManager && (
@@ -953,6 +1011,125 @@ const TaskPool = ({ viewMode }) => {
                                     )}
                                 </div>
                             )}
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* DOCUMENT MODALS */}
+            {isDocumentModalOpen && (
+                <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-[200] p-4" onClick={() => setIsDocumentModalOpen(false)}>
+                    <div className={`w-full max-w-3xl rounded-[40px] shadow-2xl border overflow-hidden flex flex-col max-h-[90vh] ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
+                        <div className={`p-5 border-b flex justify-between items-center ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-indigo-600 text-white'}`}>
+                            <div>
+                                <p className={`text-[8px] font-black uppercase tracking-[0.3em] mb-1 ${isDarkMode ? 'text-indigo-500' : 'text-indigo-200'}`}>Document Vault</p>
+                                <h2 className="text-xl font-black tracking-tighter">Shared Resources</h2>
+                            </div>
+                            <div className="flex gap-2">
+                                {isManager && (
+                                    <button 
+                                        onClick={() => setIsAddDocumentModalOpen(true)}
+                                        className="px-4 py-2 bg-indigo-500 hover:bg-indigo-700 text-white rounded-xl text-[11px] font-bold uppercase tracking-widest transition-all shadow-md border-none cursor-pointer"
+                                    >
+                                        Add Document
+                                    </button>
+                                )}
+                                <button onClick={() => setIsDocumentModalOpen(false)} className={`p-3 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/20 text-white hover:bg-white/30'}`}>
+                                    <FaTimes size={16} />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="p-6 overflow-y-auto space-y-4">
+                            {documents.length === 0 ? (
+                                <div className="text-center py-10">
+                                    <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">No Documents Available</p>
+                                </div>
+                            ) : (
+                                documents.map((doc) => (
+                                    <div key={doc._id} className={`flex items-center justify-between p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-gray-200'}`}>
+                                        <div className="flex flex-col gap-1">
+                                            <h3 className={`text-sm font-bold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>{doc.title}</h3>
+                                            <span className="text-[9px] font-black uppercase tracking-widest text-indigo-500">
+                                                {doc.department ? doc.department.name : "Public / All Departments"}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <a 
+                                                href={doc.link} 
+                                                target="_blank" 
+                                                rel="noreferrer"
+                                                className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest rounded-lg no-underline transition-all shadow-md"
+                                            >
+                                                View
+                                            </a>
+                                            {isManager && (
+                                                <button 
+                                                    onClick={() => handleDeleteDocument(doc._id)}
+                                                    className="p-2 bg-rose-100 hover:bg-rose-200 text-rose-600 rounded-lg cursor-pointer border-none transition-all"
+                                                >
+                                                    <FaTrash size={12} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {isAddDocumentModalOpen && (
+                <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center z-[210] p-4" onClick={() => setIsAddDocumentModalOpen(false)}>
+                    <div className={`w-full max-w-lg rounded-[30px] shadow-2xl border overflow-hidden flex flex-col ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
+                        <div className={`p-5 border-b flex justify-between items-center ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white'}`}>
+                            <h2 className="text-lg font-black tracking-tighter">Add Resource</h2>
+                            <button onClick={() => setIsAddDocumentModalOpen(false)} className={`p-2 rounded-lg transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/20 text-white hover:bg-white/30'}`}>
+                                <FaTimes size={14} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-5">
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Document Title</label>
+                                <input
+                                    type="text"
+                                    className={`w-full px-4 py-3 rounded-xl border font-bold outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-200 text-gray-800 focus:ring-2 focus:ring-indigo-100'}`}
+                                    placeholder="e.g. Standard React Guide"
+                                    value={newDocument.title}
+                                    onChange={(e) => setNewDocument({...newDocument, title: e.target.value})}
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Google Docs / Resource Link</label>
+                                <input
+                                    type="url"
+                                    className={`w-full px-4 py-3 rounded-xl border font-bold outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-200 text-gray-800 focus:ring-2 focus:ring-indigo-100'}`}
+                                    placeholder="https://docs.google.com/..."
+                                    value={newDocument.link}
+                                    onChange={(e) => setNewDocument({...newDocument, link: e.target.value})}
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Assigned Department</label>
+                                <select
+                                    className={`w-full px-4 py-3 rounded-xl border font-bold outline-none transition-all text-sm ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-200 text-gray-800 focus:ring-2 focus:ring-indigo-100'}`}
+                                    value={newDocument.department}
+                                    onChange={(e) => setNewDocument({...newDocument, department: e.target.value})}
+                                >
+                                    <option value="">Public (All Departments)</option>
+                                    {Array.from(new Set(employees.map(e => e.department?.name || e.department).filter(Boolean))).map(dept => (
+                                        <option key={dept} value={employees.find(e => (e.department?.name || e.department) === dept)?.department?._id || dept}>
+                                            {dept}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <button
+                                onClick={handleCreateDocument}
+                                className="w-full mt-2 py-4 bg-indigo-600 text-white font-black uppercase text-[10px] tracking-[0.3em] rounded-xl shadow-lg hover:scale-[1.02] active:scale-95 transition-all cursor-pointer border-none"
+                            >
+                                Deploy Document
+                            </button>
                         </div>
                     </div>
                 </div>

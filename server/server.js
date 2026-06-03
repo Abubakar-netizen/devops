@@ -35,6 +35,7 @@ import notificationRoutes from "./Routes/notificationRoutes.js";
 import companyOverviewRoutes from "./Routes/companyOverviewRoutes.js";
 import kpiRoutes from "./Routes/kpiRoutes.js";
 import permissionRoutes from "./Routes/permissionRoutes.js";
+import documentRoutes from "./Routes/documentRoutes.js";
 
 import { initRealtimeService } from "./Services/zkRealtimeService.js";
 import { checkAndRunShiftResets } from "./Controller/attendanceController.js";
@@ -231,6 +232,7 @@ app.use("/service/notifications", notificationRoutes);
 app.use("/service/company-overview", companyOverviewRoutes);
 app.use("/service/kpi", kpiRoutes); // Unified to /service/kpi
 app.use("/service/permissions", permissionRoutes);
+app.use("/service/documents", documentRoutes);
 
 // Static Asset Serving
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
