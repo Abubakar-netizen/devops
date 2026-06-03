@@ -124,9 +124,19 @@ export const getEmployees = async (req, res) => {
           let canViewOwn = false;
 
           if (hasNewPerms) {
-            // If they have any new permissions, strictly use the new scoped system
-            canViewAll = permissions.some(p => p.startsWith("employees:view:all_dept") || p.startsWith("employees:edit:all_dept"));
-            canViewOwn = permissions.some(p => p.startsWith("employees:view:own_dept") || p.startsWith("employees:edit:own_dept"));
+            const mod = req.query.module || "employees";
+            
+            // Check permissions for the specific module requested
+            canViewAll = permissions.some(p => p.startsWith(`${mod}:`) && p.endsWith(":all_dept"));
+            canViewOwn = permissions.some(p => p.startsWith(`${mod}:`) && p.endsWith(":own_dept"));
+
+            // If the specific module doesn't grant access, fallback to global Employee Database permissions
+            if (!canViewAll) {
+              canViewAll = permissions.some(p => p.startsWith("employees:") && p.endsWith(":all_dept"));
+            }
+            if (!canViewOwn) {
+              canViewOwn = permissions.some(p => p.startsWith("employees:") && p.endsWith(":own_dept"));
+            }
           } else {
             // Fallback for legacy data: Admins and legacy 'manage_employees' see all
             canViewAll = permissions.includes("manage_employees") || role === "admin";
@@ -134,12 +144,15 @@ export const getEmployees = async (req, res) => {
           }
 
           if (!canViewAll) {
-            const headOfDept = await Department.findOne({ head: userId });
+            const headOfDepts = await Department.find({ head: userId });
             
-            if (headOfDept || canViewOwn) {
-              const queryDept = headOfDept ? headOfDept._id : currentUser.department;
-              if (queryDept) {
-                query.department = queryDept;
+            if (headOfDepts.length > 0 || canViewOwn) {
+              const queryDepts = headOfDepts.map(d => d._id);
+              if (currentUser.department) {
+                queryDepts.push(currentUser.department);
+              }
+              if (queryDepts.length > 0) {
+                query.department = { $in: queryDepts };
               }
             } else {
               // No permission to view other employees

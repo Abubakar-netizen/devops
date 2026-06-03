@@ -59,16 +59,25 @@ export const getManageableEmployees = async (req, res) => {
         }
 
         // Check if user is a department head OR has own_department permission
-        const headOfDept = await Department.findOne({ head: userId });
-        if (headOfDept || canManageOwn) {
-            const queryDept = headOfDept ? headOfDept._id : currentUser.department;
-            const employees = await Employee.find({ 
-                department: queryDept,
-                role: { $nin: ["superadmin", "admin"] }, // Dept heads shouldn't manage admins
-                designation: { $not: { $regex: /^(super\s*admin|admin)$/i } },
-                _id: { $ne: currentUser._id }
-            }).populate("department", "name");
-            return res.json(employees);
+        const managedDepts = await Department.find({ head: userId });
+        
+        if (managedDepts.length > 0 || canManageOwn) {
+            let deptIds = [];
+            if (managedDepts.length > 0) {
+                deptIds = managedDepts.map(d => d._id);
+            } else if (currentUser.department) {
+                deptIds = [currentUser.department];
+            }
+
+            if (deptIds.length > 0) {
+                const employees = await Employee.find({ 
+                    department: { $in: deptIds },
+                    role: { $nin: ["superadmin", "admin"] }, // Dept heads shouldn't manage admins
+                    designation: { $not: { $regex: /^(super\s*admin|admin)$/i } },
+                    _id: { $ne: currentUser._id }
+                }).populate("department", "name");
+                return res.json(employees);
+            }
         }
 
         return res.status(403).json({ message: "You don't have permission to manage any employees." });

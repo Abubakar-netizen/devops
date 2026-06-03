@@ -155,7 +155,7 @@ const AdminDepartment = () => {
     return (
         <div className={`h-full flex flex-col ${isDarkMode ? "bg-slate-950 text-white" : "bg-slate-50 text-slate-800"}`}>
             {/* HEADER */}
-            <div className={`px-4 sm:px-8 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b ${isDarkMode ? "border-slate-800" : "border-slate-200"}`}>
+            <div className={`px-4 sm:px-8 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b ${isDarkMode ? "border-slate-800" : "border-slate-200"}`}>
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-blue-500 to-indigo-600 bg-clip-text text-transparent leading-tight">
                         Departments
@@ -164,30 +164,31 @@ const AdminDepartment = () => {
                         Institutional Infrastructure
                     </p>
                 </div>
-                <PermissionGate permissions={["departments:add"]}>
-                    <button
-                        onClick={openAddModal}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 font-black text-[10px] uppercase tracking-widest"
-                    >
-                        <FaPlus size={12} /> Add Department
-                    </button>
-                </PermissionGate>
-            </div>
 
-            {/* SEARCH */}
-            <div className="px-4 sm:px-8 py-6">
-                <div className="relative max-w-md">
-                    <FaSearch className={`absolute left-4 top-3.5 ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} />
-                    <input
-                        type="text"
-                        placeholder="Filter by designation..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className={`w-full pl-11 pr-4 py-3.5 rounded-xl border outline-none transition-all font-bold text-xs ${isDarkMode
-                            ? "bg-slate-900 border-slate-800 focus:border-blue-500 text-white placeholder-slate-600"
-                            : "bg-white border-slate-200 focus:border-blue-500 text-slate-800 placeholder-slate-400 shadow-sm"
-                            }`}
-                    />
+                <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto items-center">
+                    {/* SEARCH */}
+                    <div className="relative w-full sm:w-72">
+                        <FaSearch className={`absolute left-4 top-3.5 ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} />
+                        <input
+                            type="text"
+                            placeholder="Filter departments..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className={`w-full pl-11 pr-4 py-3 rounded-xl border outline-none transition-all font-bold text-xs ${isDarkMode
+                                ? "bg-slate-900 border-slate-700 focus:border-blue-500 text-white placeholder-slate-600"
+                                : "bg-white border-slate-200 focus:border-blue-500 text-slate-800 placeholder-slate-400 shadow-sm"
+                                }`}
+                        />
+                    </div>
+                    
+                    <PermissionGate permissions={["departments:add"]}>
+                        <button
+                            onClick={openAddModal}
+                            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 font-black text-[10px] uppercase tracking-widest border-none cursor-pointer whitespace-nowrap"
+                        >
+                            <FaPlus size={12} /> Add Department
+                        </button>
+                    </PermissionGate>
                 </div>
             </div>
 

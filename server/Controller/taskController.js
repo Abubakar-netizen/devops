@@ -2233,18 +2233,23 @@ export const getTasksWaitingApproval = async (req, res) => {
       const Department = (await import("../Model/department.js")).default;
       const Project = (await import("../Model/project.js")).default;
 
-      const headOfDept = await Department.findOne({ head: userId });
-      const hasOwnDept = headOfDept || userPermissions.includes("tasks:approve:own_department");
+      const headOfDepts = await Department.find({ head: userId });
+      const hasOwnDept = headOfDepts.length > 0 || userPermissions.includes("tasks:approve:own_department");
 
       const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
       const managedProjectIds = managedProjects.map(p => p._id);
       const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
       let deptMemberIds = [];
-      if (hasOwnDept && (employee.department || headOfDept)) {
-        const queryDept = headOfDept ? headOfDept._id : employee.department;
-        const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-        deptMemberIds = deptEmps.map(e => e._id);
+      if (hasOwnDept) {
+        let deptIds = headOfDepts.map(d => d._id);
+        if (employee.department) {
+           deptIds.push(employee.department);
+        }
+        if (deptIds.length > 0) {
+          const deptEmps = await Employee.find({ department: { $in: deptIds } }).select("_id");
+          deptMemberIds = deptEmps.map(e => e._id);
+        }
       }
 
       const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
@@ -2427,11 +2432,14 @@ export const getAllActiveTasks = async (req, res) => {
 
           if (!canViewAll && canViewOwn) {
             const Department = (await import("../Model/department.js")).default;
-            const headOfDept = await Department.findOne({ head: userId });
-            const deptId = headOfDept ? headOfDept._id : currentUser.department;
-            if (deptId) {
+            const headOfDepts = await Department.find({ head: userId });
+            let deptIds = headOfDepts.map(d => d._id);
+            if (currentUser.department) {
+               deptIds.push(currentUser.department);
+            }
+            if (deptIds.length > 0) {
               // Find employees in this department, then filter tasks by those employees
-              const deptEmployees = await Employee.find({ department: deptId }).select("_id");
+              const deptEmployees = await Employee.find({ department: { $in: deptIds } }).select("_id");
               const deptEmpIds = deptEmployees.map(e => e._id);
               taskQuery.$or = [
                 { employee: { $in: deptEmpIds } },

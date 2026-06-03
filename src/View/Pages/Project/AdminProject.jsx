@@ -74,7 +74,7 @@ const AdminProject = () => {
         projRes = await axios.get(`${API_BASE_URL}/projects/tl/${user._id}`);
       }
 
-      const empRes = await axios.get(`${API_BASE_URL}/employees?userId=${user._id}`);
+      const empRes = await axios.get(`${API_BASE_URL}/employees?userId=${user._id}&module=projects`);
       const clientRes = await axios.get(`${API_BASE_URL}/clients`);
       const deptRes = await axios.get(`${API_BASE_URL}/departments`);
 

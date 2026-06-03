@@ -125,7 +125,7 @@ const AdminTask = () => {
   const fetchData = React.useCallback(async () => {
     try {
       const [empRes, projRes, clientRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/employees?userId=${user._id}`),
+        axios.get(`${API_BASE_URL}/employees?userId=${user._id}&module=tasks`),
         axios.get(`${API_BASE_URL}/projects?userId=${user._id}`),
         axios.get(`${API_BASE_URL}/clients`),
       ]);
