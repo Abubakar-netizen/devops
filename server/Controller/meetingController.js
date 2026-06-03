@@ -20,8 +20,8 @@ const checkMeetingPermission = async (userId) => {
 
     // Check if they are a department head
     const Department = (await import("../Model/department.js")).default;
-    const headOfDept = await Department.findOne({ head: userId });
-    return !!headOfDept;
+    const managedDepts = await Department.find({ head: userId });
+    return managedDepts.length > 0;
   } catch (err) {
     return false;
   }

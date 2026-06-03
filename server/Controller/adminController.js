@@ -37,13 +37,21 @@ export const getPendingReviews = async (req, res) => {
         // If they have own_dept permission OR they are the head of a department
         let deptMemberIds = [];
         const Department = (await import("../Model/department.js")).default;
-        const headOfDept = await Department.findOne({ head: uid });
-        const hasOwnDept = headOfDept || userPermissions.includes("tasks:approve:own_department");
+        const managedDepts = await Department.find({ head: uid });
+        const hasOwnDept = managedDepts.length > 0 || userPermissions.includes("tasks:approve:own_department");
 
-        if (hasOwnDept && (employeeDept || headOfDept)) {
-            const queryDept = headOfDept ? headOfDept._id : employeeDept;
-            const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-            deptMemberIds = deptEmps.map(e => e._id);
+        if (hasOwnDept) {
+            let deptIds = [];
+            if (managedDepts.length > 0) {
+              deptIds = managedDepts.map(d => d._id);
+            } else if (employeeDept) {
+              deptIds = [employeeDept];
+            }
+            
+            if (deptIds.length > 0) {
+              const deptEmps = await Employee.find({ department: { $in: deptIds } }).select("_id");
+              deptMemberIds = deptEmps.map(e => e._id);
+            }
         }
 
         const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
@@ -199,14 +207,22 @@ export const getPendingIdleRequests = async (req, res) => {
 
       if (!isGlobalAdmin) {
         const Department = (await import("../Model/department.js")).default;
-        const headOfDept = await Department.findOne({ head: userId });
-        const hasOwnDept = headOfDept || userPermissions.includes("attendance:approve:own_department");
+        const managedDepts = await Department.find({ head: userId });
+        const hasOwnDept = managedDepts.length > 0 || userPermissions.includes("attendance:approve:own_department");
 
-        if (hasOwnDept && (employee.department || headOfDept)) {
-           const queryDept = headOfDept ? headOfDept._id : employee.department;
-           const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-           const deptMemberIds = deptEmps.map(e => e._id);
-           filterQuery.employee = { $in: deptMemberIds };
+        if (hasOwnDept) {
+           let deptIds = [];
+           if (managedDepts.length > 0) {
+             deptIds = managedDepts.map(d => d._id);
+           } else if (employee.department) {
+             deptIds = [employee.department];
+           }
+
+           if (deptIds.length > 0) {
+             const deptEmps = await Employee.find({ department: { $in: deptIds } }).select("_id");
+             const deptMemberIds = deptEmps.map(e => e._id);
+             filterQuery.employee = { $in: deptMemberIds };
+           }
         } else {
            // Not global admin, not own_dept manager? They should see nothing.
            return res.json([]);

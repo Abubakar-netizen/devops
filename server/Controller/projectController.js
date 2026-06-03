@@ -56,11 +56,18 @@ export const getAllProjects = async (req, res) => {
           }
 
           if (!canViewAll && canViewOwn) {
-            const headOfDept = await Department.findOne({ head: userId });
-            const deptId = headOfDept ? headOfDept._id : currentUser.department;
-            if (deptId) {
+            const managedDepts = await Department.find({ head: userId });
+            const hasOwnDept = managedDepts.length > 0;
+            let deptIds = [];
+            if (hasOwnDept) {
+              deptIds = managedDepts.map(d => d._id);
+            } else if (currentUser.department) {
+              deptIds = [currentUser.department];
+            }
+
+            if (deptIds.length > 0) {
               projectQuery.$or = [
-                { "departments.department": deptId },
+                { "departments.department": { $in: deptIds } },
                 { members: currentUser._id },
                 { teamLead: currentUser._id }
               ];

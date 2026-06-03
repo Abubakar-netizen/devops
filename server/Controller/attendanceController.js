@@ -1289,11 +1289,19 @@ export const getAllAttendanceAdmin = async (req, res) => {
           }
 
           if (!canViewAll) {
-            const headOfDept = await Department.findOne({ head: userId });
-            if (headOfDept || canViewOwn) {
-              const queryDept = headOfDept ? headOfDept._id : currentUser.department;
-              if (queryDept) {
-                empQuery.department = queryDept;
+            const managedDepts = await Department.find({ head: userId });
+            const hasOwnDept = managedDepts.length > 0 || canViewOwn;
+            
+            if (hasOwnDept) {
+              let deptIds = [];
+              if (managedDepts.length > 0) {
+                deptIds = managedDepts.map(d => d._id);
+              } else if (currentUser.department) {
+                deptIds = [currentUser.department];
+              }
+              
+              if (deptIds.length > 0) {
+                empQuery.department = { $in: deptIds };
               }
             } else {
               // No permission to view other employees
@@ -2375,21 +2383,33 @@ export const getAdminStats = async (req, res) => {
       if (!isGlobalAdmin) {
         const Department = (await import("../Model/department.js")).default;
         const Project = (await import("../Model/project.js")).default;
-        const headOfDept = await Department.findOne({ head: userId });
-        const hasOwnDept = headOfDept || userPermissions.some(p => p.endsWith(":own_department"));
+        const managedDepts = await Department.find({ head: userId });
+        const hasOwnDept = managedDepts.length > 0 || userPermissions.some(p => p.endsWith(":own_department"));
 
         const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
         const managedProjectIds = managedProjects.map(p => p._id);
         const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
-        let deptMemberIds = [];
-        if (hasOwnDept && (employee.department || headOfDept)) {
-          const queryDept = headOfDept ? headOfDept._id : employee.department;
-          const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-          deptMemberIds = deptEmps.map(e => e._id);
+        deptMemberIds = [];
+        if (hasOwnDept) {
+          let deptIds = [];
+          if (managedDepts.length > 0) {
+            deptIds = managedDepts.map(d => d._id);
+          } else if (employee.department) {
+            deptIds = [employee.department];
+          }
+
+          if (deptIds.length > 0) {
+            const deptEmps = await Employee.find({ department: { $in: deptIds } }).select("_id");
+            deptMemberIds = deptEmps.map(e => e._id);
+          }
         }
 
-        const visibleMemberSet = new Set([...deptMemberIds.map(id => id.toString()), userId.toString()]);
+        const visibleMemberSet = new Set([
+          ...deptMemberIds.map(id => id.toString()), 
+          ...projectMemberIds.map(id => id.toString()),
+          userId.toString()
+        ]);
         const allVisibleMembers = [...visibleMemberSet];
 
         const reviewMemberSet = new Set([...deptMemberIds.map(id => id.toString())]);
@@ -2436,7 +2456,12 @@ export const getAdminStats = async (req, res) => {
     const totalEnrollments = await Employee.countDocuments(employeeFilter);
 
     const attendanceQuery = { date: today };
-    if (deptMemberIds) attendanceQuery.employee = { $in: deptMemberIds };
+    if (!isGlobalAdmin) {
+      // Use employeeFilter._id which holds allVisibleMembers if set
+      if (employeeFilter._id) {
+        attendanceQuery.employee = employeeFilter._id;
+      }
+    }
     const attendanceToday = await Attendance.find(attendanceQuery);
 
     let active = 0;
@@ -2573,7 +2598,34 @@ export const getAdminStats = async (req, res) => {
     });
 
     const totalReviewsPending = tasksUnderReview + projectsWithMilestones;
-    const totalClients = await Client.countDocuments({});
+    let clientQuery = {};
+    if (!isGlobalAdmin && (employeeFilter._id || managedProjectIds.length > 0)) {
+        // Find all projects these visible members are part of, or tasks they have, and get unique clients
+        const Project = (await import("../Model/project.js")).default;
+        const visibleProjects = await Project.find({
+            $or: [
+                { _id: { $in: managedProjectIds } },
+                { members: employeeFilter._id }
+            ]
+        }).select("client");
+        
+        const visibleTasks = await Task.find({
+            $or: [
+                { project: { $in: managedProjectIds } },
+                { employees: employeeFilter._id }
+            ]
+        }).select("client");
+
+        const clientIdsSet = new Set();
+        visibleProjects.forEach(p => { if(p.client) clientIdsSet.add(p.client.toString()) });
+        visibleTasks.forEach(t => { if(t.client) clientIdsSet.add(t.client.toString()) });
+        
+        clientQuery._id = { $in: Array.from(clientIdsSet) };
+    } else if (!isGlobalAdmin) {
+        clientQuery._id = { $in: [] };
+    }
+
+    const totalClients = await Client.countDocuments(clientQuery);
     const totalTasks = totalTasksCount;
 
     res.json({

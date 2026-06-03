@@ -89,11 +89,17 @@ export const getAllLeaves = async (req, res) => {
           }
 
           if (!canViewAll) {
-            const headOfDept = await Department.findOne({ head: userId });
-            if (headOfDept || canViewOwn) {
-              const deptId = headOfDept ? headOfDept._id : currentUser.department;
-              if (deptId) {
-                const deptEmployees = await Employee.find({ department: deptId }).select("_id");
+            const managedDepts = await Department.find({ head: userId });
+            const hasOwnDept = managedDepts.length > 0 || canViewOwn;
+            if (hasOwnDept) {
+              let deptIds = [];
+              if (managedDepts.length > 0) {
+                deptIds = managedDepts.map(d => d._id);
+              } else if (currentUser.department) {
+                deptIds = [currentUser.department];
+              }
+              if (deptIds.length > 0) {
+                const deptEmployees = await Employee.find({ department: { $in: deptIds } }).select("_id");
                 employeeFilter = { employee: { $in: deptEmployees.map(e => e._id) } };
               }
             } else {

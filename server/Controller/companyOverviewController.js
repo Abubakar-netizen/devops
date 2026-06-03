@@ -17,6 +17,7 @@ export const getCompanyOverview = async (req, res) => {
         let empQuery = {};
         let taskQuery = {};
         let projectQuery = {};
+        let clientQuery = {};
         let attendanceQuery = {};
         let leaveQuery = {};
         let idleQuery = { status: "running" };
@@ -30,18 +31,26 @@ export const getCompanyOverview = async (req, res) => {
               userPermissions.some(p => p.startsWith("company_overview:view") || p.endsWith(":all"));
 
             if (!isGlobalAdmin) {
-                const headOfDept = await Department.findOne({ head: userId });
-                const hasOwnDept = headOfDept || userPermissions.some(p => p.endsWith(":own_department"));
+                const managedDepts = await Department.find({ head: userId });
+                const hasOwnDept = managedDepts.length > 0 || userPermissions.some(p => p.endsWith(":own_department"));
 
                 const managedProjects = await Project.find({ teamLead: userId }).select("_id members");
                 const managedProjectIds = managedProjects.map(p => p._id);
                 const projectMemberIds = [...new Set(managedProjects.flatMap(p => p.members || []))].map(id => new mongoose.Types.ObjectId(id));
 
                 let deptMemberIds = [];
-                if (hasOwnDept && (employee.department || headOfDept)) {
-                    const queryDept = headOfDept ? headOfDept._id : employee.department;
-                    const deptEmps = await Employee.find({ department: queryDept }).select("_id");
-                    deptMemberIds = deptEmps.map(e => e._id);
+                if (hasOwnDept) {
+                    let deptIds = [];
+                    if (managedDepts.length > 0) {
+                        deptIds = managedDepts.map(d => d._id);
+                    } else if (employee.department) {
+                        deptIds = [employee.department];
+                    }
+
+                    if (deptIds.length > 0) {
+                        const deptEmps = await Employee.find({ department: { $in: deptIds } }).select("_id");
+                        deptMemberIds = deptEmps.map(e => e._id);
+                    }
                 }
 
                 const allVisibleMembers = [...new Set([...deptMemberIds.map(id => id.toString()), ...projectMemberIds.map(id => id.toString()), userId.toString()])];
@@ -91,17 +100,36 @@ export const getCompanyOverview = async (req, res) => {
         leaveQuery.fromDate = { $lte: todayStart };
         leaveQuery.toDate = { $gte: thirtyDaysAgo };
 
-        // Run lookups in parallel for performance
-        const [employees, projects, clients, tasks, attendanceHistory, leaveHistory, activeIdleSessions] = await Promise.all([
-            Employee.find(empQuery).select("-password").populate("department").lean(),
+        // First fetch projects and tasks so we can scope clients correctly
+        const [projects, tasks] = await Promise.all([
             Project.find(projectQuery).populate("client").populate("teamLead", "fullName").populate("members", "fullName").lean(),
-            Client.find().lean(),
             Task.find(taskQuery)
                 .populate("employees", "fullName avatar")
                 .populate("project", "name")
                 .populate("client", "name")
                 .sort({ updatedAt: -1 })
-                .lean(),
+                .lean()
+        ]);
+
+        // If not global admin, only fetch clients tied to visible projects or tasks
+        if (empQuery._id && empQuery._id.$in && empQuery._id.$in.length > 0) {
+            const visibleClientIds = new Set();
+            projects.forEach(p => { if (p.client && p.client._id) visibleClientIds.add(p.client._id.toString()); });
+            tasks.forEach(t => { if (t.client && t.client._id) visibleClientIds.add(t.client._id.toString()); });
+            
+            if (visibleClientIds.size > 0) {
+                clientQuery._id = { $in: Array.from(visibleClientIds) };
+            } else {
+                clientQuery._id = { $in: [] };
+            }
+        } else if (empQuery._id && empQuery._id.$in && empQuery._id.$in.length === 0) {
+            clientQuery._id = { $in: [] }; // Empty scope
+        }
+
+        // Run remaining lookups in parallel for performance
+        const [employees, clients, attendanceHistory, leaveHistory, activeIdleSessions] = await Promise.all([
+            Employee.find(empQuery).select("-password").populate("department").lean(),
+            Client.find(clientQuery).lean(),
             Attendance.find(attendanceQuery).select("date employee firstCheckIn").lean(),
             Leave.find(leaveQuery).lean(),
             Idle.find(idleQuery).lean()
