@@ -223,8 +223,24 @@ export const getPendingIdleRequests = async (req, res) => {
              const deptMemberIds = deptEmps.map(e => e._id);
              filterQuery.employee = { $in: deptMemberIds };
            }
+        }
+
+        // ALSO check if they are team leads of any projects
+        const Project = (await import("../Model/project.js")).default;
+        const managedProjects = await Project.find({ teamLead: userId }).select("members");
+        const projectMemberIds = managedProjects.flatMap(p => p.members || []);
+
+        let allVisibleIds = [];
+        if (filterQuery.employee?.$in) {
+            allVisibleIds = [...filterQuery.employee.$in];
+        }
+        
+        allVisibleIds = [...new Set([...allVisibleIds.map(String), ...projectMemberIds.map(String)])];
+
+        if (allVisibleIds.length > 0) {
+           filterQuery.employee = { $in: allVisibleIds.map(id => new mongoose.Types.ObjectId(id)) };
         } else {
-           // Not global admin, not own_dept manager? They should see nothing.
+           // Not global admin, not own_dept manager, not team lead? They should see nothing.
            return res.json([]);
         }
       }

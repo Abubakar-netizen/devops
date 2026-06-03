@@ -117,7 +117,9 @@ const Dashboard = ({ employeeId }) => {
     (user?.designation?.toLowerCase() || "").includes("team lead") ||
     (user?.permissions || []).includes("view_admin_dashboard") ||
     (user?.permissions || []).includes("manage_tasks") ||
-    (user?.permissions || []).includes("manage_projects");
+    (user?.permissions || []).includes("manage_projects") ||
+    (user?.permissions || []).includes("tasks:approve:all") ||
+    (user?.permissions || []).includes("tasks:approve:own_department");
 
   // Removed redirection to AdminDashboard to allow admins to use their personal timer/dashboard
 
@@ -2402,16 +2404,11 @@ const Dashboard = ({ employeeId }) => {
                         DEADLINE
                       </label>
                       <input
-                        type="datetime-local"
+                        type="date"
                         className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                         value={
                           editingApprovalTask.date
-                            ? new Date(
-                                new Date(editingApprovalTask.date).getTime() -
-                                  new Date().getTimezoneOffset() * 60000,
-                              )
-                                .toISOString()
-                                .slice(0, 16)
+                            ? new Date(editingApprovalTask.date).toISOString().split('T')[0]
                             : ""
                         }
                         onChange={(e) =>
