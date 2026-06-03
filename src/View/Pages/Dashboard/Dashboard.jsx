@@ -119,7 +119,8 @@ const Dashboard = ({ employeeId }) => {
     (user?.permissions || []).includes("manage_tasks") ||
     (user?.permissions || []).includes("manage_projects") ||
     (user?.permissions || []).includes("tasks:approve:all") ||
-    (user?.permissions || []).includes("tasks:approve:own_department");
+    (user?.permissions || []).includes("tasks:approve:own_department") ||
+    user?.isDepartmentHead;
 
   // Removed redirection to AdminDashboard to allow admins to use their personal timer/dashboard
 
@@ -131,7 +132,8 @@ const Dashboard = ({ employeeId }) => {
     (user?.designation?.toLowerCase() || "").includes("team lead") ||
     (user?.permissions || []).includes("manage_attendance") ||
     (user?.permissions || []).includes("attendance:approve:all") ||
-    (user?.permissions || []).includes("attendance:approve:own_department");
+    (user?.permissions || []).includes("attendance:approve:own_department") ||
+    user?.isDepartmentHead;
 
   // Fetch Admin Stats
   const fetchAdminStats = async () => {

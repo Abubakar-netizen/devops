@@ -26,7 +26,9 @@ export const login = async (req, res) => {
       return res.status(403).json({ message: "Your account is inactive. Please contact administration." });
     }
 
+    const isDepartmentHead = await Department.exists({ head: employee._id });
     const { password: _, ...userData } = employee.toObject();
+    userData.isDepartmentHead = !!isDepartmentHead;
     console.log(`[Login Success] User: ${username}, Role: ${employee.role}`);
     res.status(200).json({ employee: userData, tokenVersion: employee.tokenVersion });
   } catch (error) {
@@ -301,7 +303,12 @@ export const getEmployeeById = async (req, res) => {
     );
     if (!employee)
       return res.status(404).json({ message: "Employee not found" });
-    res.json({ employee });
+
+    const isDepartmentHead = await Department.exists({ head: employee._id });
+    const userData = employee.toObject();
+    userData.isDepartmentHead = !!isDepartmentHead;
+
+    res.json({ employee: userData });
   } catch (error) {
     res.status(500).json({ message: "Server error" });
   }
