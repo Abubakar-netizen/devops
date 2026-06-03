@@ -7,7 +7,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 import AttendenceCard from "../../../component/Attendence/AttendenceCard";
 import CountdownTimer from "../../Components/CountdownTimer";
-import { getOverdueString } from "../../../utils/dateHelpers";
+import { getOverdueString, formatDateConsistent, formatDateOnlyConsistent } from "../../../utils/dateHelpers";
 import {
   FaPlay,
   FaStop,
@@ -288,7 +288,7 @@ const Task = () => {
                       <td className="px-3 py-5">
                         <div className="flex flex-col gap-1">
                           <div className="text-[8px] text-gray-400 capitalize font-black tracking-widest">
-                            {task.date ? new Date(task.date).toLocaleString() : "-"}
+                            {task.date ? formatDateConsistent(task.date) : "-"}
                           </div>
                           {(() => {
                             if (task.status === "Completed" || task.status === "Under Review" || task.status === "Late Submission") {
@@ -460,7 +460,7 @@ const Task = () => {
                       <span>Due Date</span>
                       <div className="text-right">
                         <div className={isDarkMode ? 'text-slate-300' : 'text-gray-700'}>
-                          {task.date ? new Date(task.date).toLocaleDateString() : "-"}
+                          {task.date ? formatDateOnlyConsistent(task.date) : "-"}
                         </div>
                         {task.status !== "Completed" && task.status !== "Under Review" && <CountdownTimer targetDate={task.date} />}
                       </div>

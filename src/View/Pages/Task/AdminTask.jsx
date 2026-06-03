@@ -24,7 +24,7 @@ import CountdownTimer from "../../Components/CountdownTimer";
 import TaskComments from "../../Components/TaskComments";
 import UniversalComments from "../../Components/UniversalComments";
 import { socket } from "../../../socket";
-import { getOverdueString } from "../../../utils/dateHelpers";
+import { getOverdueString, formatDateConsistent } from "../../../utils/dateHelpers";
 
 const initialNewTaskState = {
   employeeIds: [],
@@ -155,7 +155,7 @@ const AdminTask = () => {
           name: emp.fullName,
           tasks: empTasks.map((t) => ({
             ...t,
-            dueDate: t.date ? new Date(t.date).toLocaleDateString([], { hour: '2-digit', minute: '2-digit' }) : 'No Due Date',
+            dueDate: formatDateConsistent(t.date),
           })),
         };
       });

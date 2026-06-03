@@ -25,6 +25,7 @@ import {
     FaExpand
 } from 'react-icons/fa';
 
+import { formatDateOnlyConsistent } from '../../../utils/dateHelpers';
 import { polyfill } from "mobile-drag-drop";
 import { scrollBehaviourDragImageTranslateOverride } from "mobile-drag-drop/scroll-behaviour";
 import "mobile-drag-drop/default.css";
@@ -1164,7 +1165,7 @@ const KanbanBoard = () => {
                                                                 </span>
                                                                 {item.deadline && (
                                                                     <span className="flex items-center gap-1.5 text-rose-400">
-                                                                        <FaCalendarAlt size={10} /> {new Date(item.deadline).toLocaleDateString()}
+                                                                        <FaCalendarAlt size={10} /> {formatDateOnlyConsistent(item.deadline)}
                                                                     </span>
                                                                 )}
                                                             </div>
@@ -1803,7 +1804,7 @@ const KanbanBoard = () => {
                                         <p className="text-[10px] font-black text-slate-400 capitalize tracking-widest">Timeline Target</p>
                                         <div className="flex items-center gap-2 text-rose-500 font-bold">
                                             <FaCalendarAlt size={14} />
-                                            {new Date(viewItem.deadline).toLocaleDateString()}
+                                            {formatDateOnlyConsistent(viewItem.deadline)}
                                         </div>
                                     </div>
                                 )}
