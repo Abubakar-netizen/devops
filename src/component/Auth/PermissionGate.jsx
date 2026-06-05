@@ -26,6 +26,11 @@ const PermissionGate = ({ children, permissions = [], requireAll = false, scope 
             const module = parts[0];
             const action = parts[1];
             
+            // Fallbacks for legacy full module access
+            if (userPermissions.includes(`manage_${module}`)) return true;
+            if (module === "clients" && action === "view" && userPermissions.includes("view_clients")) return true;
+            if (module === "company_overview" && action === "view" && userPermissions.includes("view_admin_dashboard")) return true;
+
             // If the required string specifies a scope (e.g. tasks:view:own_dept)
             if (parts.length === 3) {
                 const requiredScope = parts[2];

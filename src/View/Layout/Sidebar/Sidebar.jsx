@@ -156,7 +156,7 @@ const Sidebar = ({
       show: hasPermission("kanban:view") || hasPermission("global_workflow"),
     },
     {
-      text: "Task Pool",
+      text: "Manage Pool",
       icon: <IoClipboardOutline size={18} />,
       path: "/admin-task-pool",
       show:

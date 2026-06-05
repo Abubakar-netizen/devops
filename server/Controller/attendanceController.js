@@ -285,10 +285,15 @@ export const startIdleTimer = async (req, res) => {
     await stopActiveTask(employeeId, "Inactivity");
 
     // Close any stray 'running' idle records for this employee to prevent duplicate key error
-    await Idle.updateMany(
-      { employee: employeeId, status: "running" },
-      { $set: { status: "stopped", endTime: new Date(), reason: "System: Forced stop on new idle start" } }
-    );
+    const strayIdles = await Idle.find({ employee: employeeId, status: "running" });
+    const nowForStray = new Date();
+    for (const stray of strayIdles) {
+      stray.status = "stopped";
+      stray.endTime = nowForStray;
+      stray.duration = Math.max(0, Math.floor((nowForStray - stray.startTime.getTime()) / 1000));
+      if (!stray.reason) stray.reason = "System: Forced stop on new idle start";
+      await stray.save();
+    }
 
     // Create a new Idle document to track this idle session
     // Backdate start time if duration provided
@@ -363,7 +368,10 @@ export const resumeFromIdle = async (req, res) => {
     idleRecord.duration = idleDuration;
     idleRecord.status = "stopped";
     idleRecord.reason = reason.trim();
-    idleRecord.approvalStatus = "pending";
+    // Don't overwrite approval status for awaiting-assignment idles (already auto-approved)
+    if (!idleRecord.isAwaitingAssignment) {
+      idleRecord.approvalStatus = "pending";
+    }
     await idleRecord.save();
 
     // Update attendance - add idle duration to idleDuration field

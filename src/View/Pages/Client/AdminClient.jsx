@@ -38,8 +38,28 @@ const AdminClient = () => {
     const { showToast } = useToast();
     const { confirm } = useConfirm();
 
-    const isSystemAdmin = user?.role === "admin" || user?.designation === "Admin";
-    const checkPermission = (permission) => isSystemAdmin || (user?.permissions || []).includes(permission);
+    const isSystemAdmin = user?.role === "superadmin" || user?.role === "admin" || (user?.designation?.toLowerCase() || "").replace(/\s+/g, "") === "superadmin";
+
+    const hasPermission = (required) => {
+        if (isSystemAdmin) return true;
+
+        const userPermissions = user?.permissions || [];
+        if (userPermissions.includes(required)) return true;
+
+        if (required.includes(':')) {
+            const parts = required.split(':');
+            const module = parts[0];
+            const action = parts[1];
+
+            if (parts.length === 2) {
+                if (userPermissions.includes(`${module}:${action}:own_dept`)) return true;
+                if (userPermissions.includes(`${module}:${action}:all_dept`)) return true;
+                if (userPermissions.includes(`${module}:full_access:all_dept`)) return true;
+                if (userPermissions.includes(`${module}:full_access:own_dept`)) return true;
+            }
+        }
+        return false;
+    };
 
     const calculateProgress = (project) => {
         if (!project.milestones || project.milestones.length === 0) return 0;
@@ -464,7 +484,7 @@ const AdminClient = () => {
 
                                 </h1>
                             </div>
-                            {(isSystemAdmin || checkPermission("manage_clients")) && (
+                            {(hasPermission("manage_clients") || hasPermission("clients:add") || hasPermission("clients:bulk_deploy")) && (
                                 <div className="flex gap-2 flex-wrap">
                                     <PermissionGate permissions={["clients:add"]}>
                                         <button
@@ -532,7 +552,7 @@ const AdminClient = () => {
                                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-inner ${isDarkMode ? 'bg-slate-950 text-blue-500' : 'bg-blue-50 text-blue-600'}`}>
                                             <FaBuilding size={24} />
                                         </div>
-                                        {(isSystemAdmin || checkPermission("manage_clients")) && (
+                                        {(hasPermission("manage_clients") || hasPermission("clients:edit") || hasPermission("clients:delete")) && (
                                             <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity translate-y-2 group-hover:translate-y-0 duration-300">
                                                 <PermissionGate permissions={["clients:edit"]}>
                                                     <button onClick={(e) => { e.stopPropagation(); handleOpenModal(client); }} className={`p-3 rounded-xl transition-all shadow-lg ${isDarkMode ? 'bg-slate-800 text-emerald-400 hover:bg-emerald-600 hover:text-white' : 'bg-white text-emerald-600 hover:bg-emerald-600 hover:text-white border'}`}><FaEdit size={14} /></button>

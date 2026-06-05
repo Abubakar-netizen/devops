@@ -135,7 +135,11 @@ function AppRoutes() {
               />
               <Route
                 path="task-pool"
-                element={<TaskPool viewMode="employee" />}
+                element={
+                  <PermissionGate permissions={["task_pool:view", "view_task_pool"]}>
+                    <TaskPool viewMode="employee" />
+                  </PermissionGate>
+                }
               />
               <Route
                 path="admin-task-pool"

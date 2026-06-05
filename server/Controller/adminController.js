@@ -184,6 +184,8 @@ export const getPendingIdleRequests = async (req, res) => {
     let filterQuery = {
       approvalStatus: "pending",
       status: "stopped", // Only completed idle sessions
+      duration: { $gt: 0 }, // Exclude 0-minute ghost idles
+      isAwaitingAssignment: { $ne: true }, // Exclude awaiting-assignment idles (auto-approved)
     };
 
     if (userId && mongoose.Types.ObjectId.isValid(userId)) {
@@ -273,13 +275,25 @@ export const approveIdleRequest = async (req, res) => {
 
     // If approved, add idle duration to employee's work duration
     if (approved) {
-      const idleDate = new Date(idleRecord.startTime);
-      idleDate.setHours(0, 0, 0, 0);
-
-      const attendance = await Attendance.findOne({
+      // Find the attendance record that was active during the idle session
+      let attendance = await Attendance.findOne({
         employee: idleRecord.employee._id,
-        date: idleDate,
-      });
+        firstCheckIn: { $lte: idleRecord.startTime },
+        $or: [
+          { lastCheckOut: { $gte: idleRecord.startTime } },
+          { lastCheckOut: null }
+        ]
+      }).sort({ date: -1 });
+
+      if (!attendance) {
+        // Fallback for edge cases where bounds don't match exactly
+        const idleDate = new Date(idleRecord.startTime);
+        idleDate.setHours(0, 0, 0, 0);
+        attendance = await Attendance.findOne({
+          employee: idleRecord.employee._id,
+          date: idleDate,
+        });
+      }
 
       if (attendance) {
         // Add approved idle time to work duration and approvedIdleDuration
@@ -289,13 +303,23 @@ export const approveIdleRequest = async (req, res) => {
       }
     } else {
       // If rejected, subtract from idleDuration so it "resets" from the total and dose off bar
-      const idleDate = new Date(idleRecord.startTime);
-      idleDate.setHours(0, 0, 0, 0);
-
-      const attendance = await Attendance.findOne({
+      let attendance = await Attendance.findOne({
         employee: idleRecord.employee._id,
-        date: idleDate,
-      });
+        firstCheckIn: { $lte: idleRecord.startTime },
+        $or: [
+          { lastCheckOut: { $gte: idleRecord.startTime } },
+          { lastCheckOut: null }
+        ]
+      }).sort({ date: -1 });
+
+      if (!attendance) {
+        const idleDate = new Date(idleRecord.startTime);
+        idleDate.setHours(0, 0, 0, 0);
+        attendance = await Attendance.findOne({
+          employee: idleRecord.employee._id,
+          date: idleDate,
+        });
+      }
 
       if (attendance) {
         attendance.idleDuration = Math.max(0, (attendance.idleDuration || 0) - idleRecord.duration);

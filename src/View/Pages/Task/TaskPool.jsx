@@ -369,7 +369,7 @@ const TaskPool = ({ viewMode }) => {
             <div className="mb-10 space-y-8">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
-                        <h1 className="text-2xl font-black tracking-tighter leading-none">Task Pool <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">Analytics</span></h1>
+                        <h1 className="text-2xl font-black tracking-tighter leading-none">{isManager ? 'Manage' : 'Task'} Pool <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">{isManager ? 'Dashboard' : 'Analytics'}</span></h1>
                     </div>
 
                     <div className="flex gap-2">

@@ -3,6 +3,7 @@ import axios from "axios";
 import { FaEdit, FaTrash, FaPlus, FaUsers } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { API_BASE_URL } from "../../../config";
+import PermissionGate from "../../../component/Auth/PermissionGate";
 
 const DepartmentManagement = () => {
     const [departments, setDepartments] = useState([]);
@@ -110,12 +111,14 @@ const DepartmentManagement = () => {
         <div className="p-6 bg-slate-50 min-h-screen">
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold text-slate-800">Department Management</h1>
-                <button
-                    onClick={() => openModal()}
-                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-indigo-700 transition"
-                >
-                    <FaPlus /> Add Department
-                </button>
+                <PermissionGate permissions={["departments:add"]}>
+                    <button
+                        onClick={() => openModal()}
+                        className="bg-indigo-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-indigo-700 transition"
+                    >
+                        <FaPlus /> Add Department
+                    </button>
+                </PermissionGate>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -124,18 +127,22 @@ const DepartmentManagement = () => {
                         <div className="flex justify-between items-start mb-4">
                             <h3 className="text-xl font-semibold text-slate-800">{dept.name}</h3>
                             <div className="flex gap-2">
-                                <button
-                                    onClick={() => openModal(dept)}
-                                    className="text-slate-400 hover:text-indigo-600 transition"
-                                >
-                                    <FaEdit />
-                                </button>
-                                <button
-                                    onClick={() => handleDelete(dept._id)}
-                                    className="text-slate-400 hover:text-red-600 transition"
-                                >
-                                    <FaTrash />
-                                </button>
+                                <PermissionGate permissions={["departments:edit"]}>
+                                    <button
+                                        onClick={() => openModal(dept)}
+                                        className="text-slate-400 hover:text-indigo-600 transition"
+                                    >
+                                        <FaEdit />
+                                    </button>
+                                </PermissionGate>
+                                <PermissionGate permissions={["departments:delete"]}>
+                                    <button
+                                        onClick={() => handleDelete(dept._id)}
+                                        className="text-slate-400 hover:text-red-600 transition"
+                                    >
+                                        <FaTrash />
+                                    </button>
+                                </PermissionGate>
                             </div>
                         </div>
 

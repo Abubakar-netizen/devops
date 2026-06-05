@@ -69,18 +69,26 @@ const Permissions = () => {
   // Check if grantor can grant a specific permission string
   const grantorHasPermission = (moduleId, action, scope) => {
     if (isSuperAdminOrAdmin) return true;
-    return grantorPermissions.includes(`${moduleId}:${action}:${scope}`);
+    if (grantorPermissions.includes(`${moduleId}:${action}:${scope}`)) return true;
+    if (scope === "own_dept" && grantorPermissions.includes(`${moduleId}:${action}:all_dept`)) return true;
+    if (grantorPermissions.includes(`manage_${moduleId}`)) return true;
+    if (moduleId === "clients" && action === "view" && grantorPermissions.includes("view_clients")) return true;
+    return false;
   };
 
   // Check if grantor has ANY scope for a module:action
   const grantorHasAction = (moduleId, action) => {
     if (isSuperAdminOrAdmin) return true;
-    return grantorPermissions.some(p => p.startsWith(`${moduleId}:${action}:`));
+    if (grantorPermissions.some(p => p.startsWith(`${moduleId}:${action}:`))) return true;
+    if (grantorPermissions.includes(`manage_${moduleId}`)) return true;
+    if (moduleId === "clients" && action === "view" && grantorPermissions.includes("view_clients")) return true;
+    return false;
   };
 
   // Check the max scope the grantor has for a module (all_dept or own_dept)
   const grantorMaxScope = (moduleId) => {
     if (isSuperAdminOrAdmin) return "all_dept";
+    if (grantorPermissions.includes(`manage_${moduleId}`)) return "all_dept";
     const hasAllDept = grantorPermissions.some(p => p.startsWith(`${moduleId}:`) && p.endsWith(":all_dept"));
     return hasAllDept ? "all_dept" : "own_dept";
   };
@@ -88,7 +96,10 @@ const Permissions = () => {
   // Check if grantor has ANY permission in a module
   const grantorHasModule = (moduleId) => {
     if (isSuperAdminOrAdmin) return true;
-    return grantorPermissions.some(p => p.startsWith(`${moduleId}:`));
+    if (grantorPermissions.some(p => p.startsWith(`${moduleId}:`))) return true;
+    if (grantorPermissions.includes(`manage_${moduleId}`)) return true;
+    if (moduleId === "clients" && grantorPermissions.includes("view_clients")) return true;
+    return false;
   };
 
   useEffect(() => {
