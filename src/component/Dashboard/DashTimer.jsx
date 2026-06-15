@@ -983,12 +983,12 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
     >
       <div className="flex justify-between items-center mb-2">
         <h2
-          className={`text-[10px] font-black capitalize tracking-widest flex items-center gap-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}
+          className={`text-[12px] font-semibold capitalize tracking-widest flex items-center gap-4 ${isDarkMode ? "text-white" : "text-gray-900"}`}
         >
           Total Shift Time
         </h2>
         <span
-          className={`text-[9px] font-black px-4 py-0.5 rounded-sm border capitalize tracking-widest ${
+          className={`text-[11px] font-semibold px-4 py-0.5 rounded-sm border capitalize tracking-widest ${
             isDarkMode
               ? "bg-blue-600/10 text-blue-400 border-blue-600/30"
               : "bg-blue-50 text-blue-600 border-blue-100"
@@ -1007,12 +1007,12 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             <span className="text-amber-500 text-lg flex-shrink-0">⚠️</span>
             <div>
               <p
-                className={`text-[9px] font-black capitalize tracking-widest ${isDarkMode ? "text-amber-400" : "text-amber-700"}`}
+                className={`text-[11px] font-semibold capitalize tracking-widest ${isDarkMode ? "text-amber-400" : "text-amber-700"}`}
               >
                 Dose-Off Time Piled Up
               </p>
               <p
-                className={`text-[11px] font-bold mt-0.5 ${isDarkMode ? "text-amber-300" : "text-amber-800"}`}
+                className={`text-[11px] font-medium mt-0.5 ${isDarkMode ? "text-amber-300" : "text-amber-800"}`}
               >
                 {formatTime(localIdleSeconds)} of idle time detected
               </p>
@@ -1020,7 +1020,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
           </div>
           <button
             onClick={() => setShowIdleReasonModal(true)}
-            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[9px] font-black capitalize tracking-widest transition-all cursor-pointer active:scale-95 flex-shrink-0"
+            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold capitalize tracking-widest transition-all cursor-pointer active:scale-95 flex-shrink-0"
           >
             Make Request
           </button>
@@ -1029,11 +1029,11 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
 
       {/* Top Box: Shift Time Breakdown */}
       <div
-        className={`mt-2 mb-4 p-4 rounded-[10px] border transition-colors h-[130px] flex flex-col justify-center ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
+        className={`mt-2 mb-4 py-3 px-4 rounded-[10px] border transition-colors h-[130px] flex flex-col justify-center ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
       >
         <div className="flex justify-between items-center mb-4">
-          <p className="text-[8px] font-black text-gray-500 capitalize tracking-widest">
-            Shift Time Breakdown
+          <p className={`text-[12px] font-semibold capitalize tracking-widest ${isDarkMode ? "text-white" : "text-gray-900"}`}>
+            Time Breakdown
           </p>
         </div>
 
@@ -1088,51 +1088,51 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         {/* Detailed Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-blue-500 capitalize tracking-widest mb-0.5">
+            <span className="text-[11px] font-semibold text-blue-500 capitalize tracking-widest mb-0.5">
               Productivity
             </span>
             <span
-              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+              className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
             >
               {formatTime(productiveDuration)}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-purple-500 capitalize tracking-widest mb-0.5">
-              Break Taken
+            <span className="text-[11px] font-semibold text-purple-500 capitalize tracking-widest mb-0.5">
+              Break
             </span>
             <span
-              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+              className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
             >
               {formatTime(cumulativeBreakSeconds)}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-emerald-500 capitalize tracking-widest mb-0.5">
+            <span className="text-[11px] font-semibold text-emerald-500 capitalize tracking-widest mb-0.5">
               Clear Time
             </span>
             <span
-              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+              className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
             >
               {formatTime(approvedIdleDuration)}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-orange-500 capitalize tracking-widest mb-0.5">
+            <span className="text-[11px] font-semibold text-orange-500 capitalize tracking-widest mb-0.5">
               Awaiting
             </span>
             <span
-              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+              className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
             >
               {formatTime(awaitingAssignmentDuration)}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[7px] font-black text-amber-500 capitalize tracking-widest mb-0.5">
-              My Dose Off
+            <span className="text-[11px] font-semibold text-amber-500 capitalize tracking-widest mb-0.5">
+              Dose Off
             </span>
             <span
-              className={`text-[9px] font-bold ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+              className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
             >
               {formatTime(doseOffDuration)}
             </span>
@@ -1152,7 +1152,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
         <div className="mt-4 flex flex-col items-center gap-3">
           {isCheckedOut ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[11px] font-semibold capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-rose-950/20 text-rose-400 border-rose-900/40"
                   : "bg-rose-50 text-rose-600 border-rose-100"
@@ -1163,7 +1163,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isIdleStatus ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[11px] font-semibold capitalize tracking-widest border ${
                 isAwaitingAssignment
                   ? isDarkMode
                     ? "bg-orange-950/20 text-orange-400 border-orange-900/40"
@@ -1183,7 +1183,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isBreak ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[11px] font-semibold capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-purple-950/20 text-purple-400 border-purple-900/40"
                   : "bg-purple-50 text-purple-600 border-purple-100"
@@ -1194,7 +1194,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isRunning ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[11px] font-semibold capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-emerald-950/20 text-emerald-400 border-emerald-900/40"
                   : "bg-emerald-50 text-emerald-600 border-emerald-100"
@@ -1205,7 +1205,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : isStopped ? (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[11px] font-semibold capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-slate-800 text-slate-400 border-slate-700"
                   : "bg-gray-100 text-gray-500 border-gray-200"
@@ -1216,7 +1216,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
             </span>
           ) : (
             <span
-              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[9px] font-black capitalize tracking-widest border ${
+              className={`inline-flex items-center gap-3 px-3 py-1 rounded-full text-[11px] font-semibold capitalize tracking-widest border ${
                 isDarkMode
                   ? "bg-blue-950/20 text-blue-400 border-blue-900/40"
                   : "bg-blue-50 text-blue-600 border-blue-100"
@@ -1236,7 +1236,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
               !isNamaz ? (
                 <button
                   onClick={startWork}
-                  className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] capitalize tracking-widest shadow-lg active:scale-95 cursor-pointer"
+                  className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[10px] capitalize tracking-widest shadow-lg active:scale-95 cursor-pointer"
                 >
                   INITIALIZE SHIFT
                 </button>
@@ -1251,7 +1251,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                             ? () => setShowIdleReasonModal(true)
                             : startWork
                       }
-                      className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-black text-[8px] capitalize tracking-widest shadow-lg active:scale-95 cursor-pointer"
+                      className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[10px] capitalize tracking-widest shadow-lg active:scale-95 cursor-pointer"
                     >
                       {isAwaitingAssignment ? "AWAITING..." : "RESUME"}
                     </button>
@@ -1260,7 +1260,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                       <button
                         onClick={takeBreak}
                         disabled={cumulativeBreakSeconds >= breakAllowance}
-                        className={`flex-1 py-1.5 rounded-lg font-black text-[8px] capitalize tracking-widest transition-all active:scale-95 ${
+                        className={`flex-1 py-1.5 rounded-lg font-semibold text-[10px] capitalize tracking-widest transition-all active:scale-95 ${
                           cumulativeBreakSeconds >= breakAllowance
                             ? "bg-slate-800 text-slate-600 cursor-not-allowed"
                             : "bg-purple-600 hover:bg-purple-700 text-white shadow-lg cursor-pointer"
@@ -1272,7 +1272,7 @@ const DashTimer = ({ employeeId, onStatsUpdate, onStatusChange, isNamaz }) => {
                   )}
                   <button
                     onClick={() => setShowCheckoutModal(true)}
-                    className={`flex-1 py-1.5 rounded-lg transition-all font-black text-[8px] capitalize tracking-widest cursor-pointer active:scale-95 border ${
+                    className={`flex-1 py-1.5 rounded-lg transition-all font-semibold text-[10px] capitalize tracking-widest cursor-pointer active:scale-95 border ${
                       isDarkMode
                         ? "bg-slate-800/50 border-slate-700 text-slate-400 hover:text-rose-400"
                         : "bg-white border-gray-200 text-gray-400 hover:text-rose-600"

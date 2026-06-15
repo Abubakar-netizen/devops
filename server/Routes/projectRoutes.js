@@ -15,6 +15,9 @@ import {
   markProjectCommentsAsRead,
   getDetailedProjectReport,
   deleteProject,
+  addSprintPhase,
+  updateSprintPhase,
+  deleteSprintPhase,
 } from "../Controller/projectController.js";
 
 const router = express.Router();
@@ -34,5 +37,8 @@ router.post("/projects/:projectId/comments", addProjectComment);
 router.delete("/projects/:projectId/comments/:commentId", deleteProjectComment);
 router.patch("/projects/:projectId/read-comments", markProjectCommentsAsRead);
 router.get("/projects/:projectId/detailed-report", getDetailedProjectReport);
+router.post("/projects/:projectId/sprint-phases", addSprintPhase);
+router.patch("/projects/:projectId/sprint-phases/:phaseId", updateSprintPhase);
+router.delete("/projects/:projectId/sprint-phases/:phaseId", deleteSprintPhase);
 
 export default router;

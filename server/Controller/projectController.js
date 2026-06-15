@@ -90,7 +90,8 @@ export const getAllProjects = async (req, res) => {
       .populate("comments.sender", "fullName");
     res.json(projects);
   } catch (error) {
-    res.status(500).json({ message: "Server error" });
+    console.error("GET_ALL_PROJECTS_ERROR:", error);
+    res.status(500).json({ message: "Server error", error: error.message, stack: error.stack });
   }
 };
 
@@ -494,3 +495,70 @@ export const deleteProject = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
+export const addSprintPhase = async (req, res) => {
+  try {
+    const { entityType, entityName, reason, startDate, executionDate, endDate, notes, createdBy } = req.body;
+    const project = await Project.findById(req.params.projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    project.sprintPhases.push({
+      entityType,
+      entityName: entityName || "",
+      reason,
+      startDate: startDate || Date.now(),
+      executionDate,
+      endDate,
+      notes,
+      createdBy: createdBy || undefined
+    });
+
+    await project.save();
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateSprintPhase = async (req, res) => {
+  try {
+    const { projectId, phaseId } = req.params;
+    const { entityType, entityName, reason, startDate, executionDate, endDate, notes } = req.body;
+
+    const updateFields = {};
+    if (entityType !== undefined) updateFields["sprintPhases.$.entityType"] = entityType;
+    if (entityName !== undefined) updateFields["sprintPhases.$.entityName"] = entityName;
+    if (reason !== undefined) updateFields["sprintPhases.$.reason"] = reason;
+    if (startDate !== undefined) updateFields["sprintPhases.$.startDate"] = startDate;
+    if (executionDate !== undefined) updateFields["sprintPhases.$.executionDate"] = executionDate;
+    if (endDate !== undefined) updateFields["sprintPhases.$.endDate"] = endDate;
+    if (notes !== undefined) updateFields["sprintPhases.$.notes"] = notes;
+
+    const project = await Project.findOneAndUpdate(
+      { _id: projectId, "sprintPhases._id": phaseId },
+      { $set: updateFields },
+      { new: true }
+    );
+
+    if (!project) return res.status(404).json({ message: "Project or Phase not found" });
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const deleteSprintPhase = async (req, res) => {
+  try {
+    const { projectId, phaseId } = req.params;
+    const project = await Project.findByIdAndUpdate(
+      projectId,
+      { $pull: { sprintPhases: { _id: phaseId } } },
+      { new: true }
+    );
+    if (!project) return res.status(404).json({ message: "Project not found" });
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+

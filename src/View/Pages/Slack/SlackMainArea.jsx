@@ -1,0 +1,281 @@
+import React, { useState, useEffect, useRef } from "react";
+import axios from "axios";
+import { FiHash, FiLock, FiSend, FiPaperclip, FiSmile, FiPlus, FiChevronDown } from "react-icons/fi";
+import { API_BASE_URL } from "../../../config.js";
+import { socket } from "../../../socket.js";
+
+const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
+  const [messages, setMessages] = useState([]);
+  const [newMessage, setNewMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const messagesEndRef = useRef(null);
+
+  const fetchMessages = async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get(`${API_BASE_URL}/chat/rooms/${activeRoom._id}/messages`);
+      setMessages(res.data || []);
+      axios.put(`${API_BASE_URL}/chat/messages/read`, { roomId: activeRoom._id, userId: user._id }).catch(() => {});
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      setMessages([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeRoom) {
+      fetchMessages();
+      socket.emit("chat_join_room", activeRoom._id);
+    }
+    return () => {
+      if (activeRoom) {
+        socket.emit("chat_leave_room", activeRoom._id);
+      }
+    };
+  }, [activeRoom]);
+
+  useEffect(() => {
+    const handleReceiveMessage = (message) => {
+      if (activeRoom && message.room === activeRoom._id) {
+        setMessages((prev) => [...prev, message]);
+        axios.put(`${API_BASE_URL}/chat/messages/read`, { roomId: activeRoom._id, userId: user._id }).catch(() => {});
+      }
+    };
+    socket.on("chat_receive_message", handleReceiveMessage);
+    return () => socket.off("chat_receive_message", handleReceiveMessage);
+  }, [activeRoom, user]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !activeRoom) return;
+    try {
+      const res = await axios.post(`${API_BASE_URL}/chat/messages`, {
+        roomId: activeRoom._id,
+        senderId: user._id,
+        content: newMessage,
+      });
+      const sentMsg = res.data;
+      socket.emit("chat_send_message", { roomId: activeRoom._id, message: sentMsg });
+      setNewMessage("");
+    } catch (error) {
+      console.error("Error sending message:", error);
+    }
+  };
+
+  const getRoomName = () => {
+    if (activeRoom?.type === "direct") {
+      const other = activeRoom?.members?.find(m => m?._id !== user?._id);
+      return other?.fullName || "Unknown User";
+    }
+    return activeRoom?.name || "Unnamed";
+  };
+
+  const getRoomIcon = () => {
+    if (activeRoom?.type === "department") return <FiLock size={18} style={{ color: isDarkMode ? '#ababad' : '#616061' }} />;
+    if (activeRoom?.type === "group") return <FiHash size={18} style={{ color: isDarkMode ? '#ababad' : '#616061' }} />;
+    return null;
+  };
+
+  const headerBorder = isDarkMode ? '#383a3b' : '#e8e8e8';
+  const bgColor = isDarkMode ? '#1a1d21' : '#ffffff';
+  const textPrimary = isDarkMode ? '#d1d2d3' : '#1d1c1d';
+  const textSecondary = isDarkMode ? '#ababad' : '#616061';
+  const inputBg = isDarkMode ? '#222529' : '#fff';
+  const inputBorder = isDarkMode ? '#565856' : '#868686';
+
+  return (
+    <div className="flex flex-col h-full" style={{ background: bgColor }}>
+      {/* Header */}
+      <div className="px-5 py-2.5 flex items-center justify-between flex-shrink-0" style={{ borderBottom: `1px solid ${headerBorder}` }}>
+        <div className="flex items-center gap-2">
+          {getRoomIcon()}
+          <h2 className="text-[17px] font-[900]" style={{ color: textPrimary }}>{getRoomName()}</h2>
+          <FiChevronDown size={14} style={{ color: textSecondary }} />
+        </div>
+        <div className="flex items-center gap-1">
+          {/* Member avatars */}
+          <div className="flex -space-x-1.5 mr-2">
+            {(activeRoom?.members || []).slice(0, 4).map((m, i) => (
+              <div
+                key={i}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold overflow-hidden"
+                style={{
+                  border: `2px solid ${bgColor}`,
+                  background: '#6b7280',
+                  color: '#fff',
+                }}
+              >
+                {m?.profilePicture ? (
+                  <img src={`${API_BASE_URL}${m.profilePicture}`} className="w-full h-full object-cover" alt="" />
+                ) : (
+                  m?.fullName?.charAt(0)?.toUpperCase() || '?'
+                )}
+              </div>
+            ))}
+            {(activeRoom?.members?.length || 0) > 4 && (
+              <div
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold"
+                style={{ border: `2px solid ${bgColor}`, background: isDarkMode ? '#383a3b' : '#e0e0e0', color: textSecondary }}
+              >
+                +{(activeRoom?.members?.length || 0) - 4}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Messages Area */}
+      <div className="flex-1 overflow-y-auto px-5" style={{ scrollbarWidth: 'thin' }}>
+        {loading ? (
+          <div className="flex items-center justify-center h-full">
+            <div className="text-center" style={{ color: textSecondary }}>
+              <div className="animate-pulse mb-2">Loading messages...</div>
+            </div>
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="flex flex-col justify-end h-full pb-6">
+            <div className="mb-6">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ background: isDarkMode ? '#222529' : '#f0f0f0' }}>
+                {activeRoom?.type === "direct" ? (
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm" style={{ background: '#6b7280' }}>
+                    {getRoomName().charAt(0).toUpperCase()}
+                  </div>
+                ) : (
+                  <FiHash size={24} style={{ color: '#1264a3' }} />
+                )}
+              </div>
+              <h3 className="text-[22px] font-[900] mb-1" style={{ color: textPrimary }}>
+                {activeRoom?.type !== 'direct' ? '# ' : ''}{getRoomName()}
+              </h3>
+              <p className="text-[15px]" style={{ color: textSecondary }}>
+                {activeRoom?.description || `This is the very beginning of ${activeRoom?.type !== 'direct' ? 'the #' : 'your conversation with '}${getRoomName()}.`}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col justify-end min-h-full py-4">
+            <div className="space-y-0">
+              {(messages || []).map((msg, index) => {
+                const prevMsg = messages[index - 1];
+                const isSameSender = prevMsg && prevMsg.sender?._id === msg.sender?._id;
+                const timeDiff = prevMsg ? (new Date(msg.createdAt || Date.now()).getTime() - new Date(prevMsg.createdAt || Date.now()).getTime()) : 0;
+                const showHeader = index === 0 || !isSameSender || timeDiff > 5 * 60000;
+
+                return (
+                  <div
+                    key={msg._id || index}
+                    className="flex px-1 py-0.5 -mx-1 rounded transition-colors group"
+                    style={{ marginTop: showHeader && index > 0 ? '16px' : '1px' }}
+                    onMouseEnter={e => e.currentTarget.style.background = isDarkMode ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                  >
+                    {/* Avatar column */}
+                    <div className="w-10 flex-shrink-0 flex justify-center">
+                      {showHeader ? (
+                        <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm overflow-hidden mt-0.5" style={{ background: '#6b7280' }}>
+                          {msg.sender?.profilePicture ? (
+                            <img src={`${API_BASE_URL}${msg.sender.profilePicture}`} className="w-full h-full object-cover" alt="" />
+                          ) : (
+                            msg.sender?.fullName?.charAt(0)?.toUpperCase() || '?'
+                          )}
+                        </div>
+                      ) : (
+                        <div className="opacity-0 group-hover:opacity-100 text-[10px] mt-1 select-none" style={{ color: textSecondary }}>
+                          {new Date(msg.createdAt || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Message content */}
+                    <div className="flex flex-col ml-2 flex-1 min-w-0">
+                      {showHeader && (
+                        <div className="flex items-baseline gap-2 mb-0.5">
+                          <span className="text-[15px] font-[800]" style={{ color: textPrimary }}>
+                            {msg.sender?.fullName || 'Unknown'}
+                          </span>
+                          <span className="text-[11px]" style={{ color: textSecondary }}>
+                            {new Date(msg.createdAt || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      )}
+                      <div className="text-[15px] leading-[1.46] break-words whitespace-pre-wrap" style={{ color: isDarkMode ? '#d1d2d3' : '#1d1c1d' }}>
+                        {msg.content}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              <div ref={messagesEndRef} />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Input Area */}
+      <div className="px-5 pb-4 pt-1 flex-shrink-0">
+        <form
+          onSubmit={handleSendMessage}
+          className="rounded-lg overflow-hidden"
+          style={{ border: `1px solid ${inputBorder}`, background: inputBg }}
+        >
+          <textarea
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage(e);
+              }
+            }}
+            placeholder={`Message ${activeRoom?.type !== 'direct' ? '#' : ''}${getRoomName()}`}
+            className="w-full px-4 py-3 resize-none focus:outline-none text-[15px]"
+            style={{
+              background: 'transparent',
+              color: textPrimary,
+              caretColor: '#1264a3',
+            }}
+            rows="1"
+          />
+          {/* Toolbar */}
+          <div className="px-3 py-1.5 flex items-center justify-between">
+            <div className="flex items-center gap-0.5">
+              <button type="button" className="p-1.5 rounded transition-colors" style={{ color: textSecondary }}
+                onMouseEnter={e => e.currentTarget.style.background = isDarkMode ? 'rgba(255,255,255,0.06)' : '#f0f0f0'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              ><FiPlus size={18} /></button>
+              <button type="button" className="p-1.5 rounded transition-colors" style={{ color: textSecondary }}
+                onMouseEnter={e => e.currentTarget.style.background = isDarkMode ? 'rgba(255,255,255,0.06)' : '#f0f0f0'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              ><FiSmile size={18} /></button>
+              <button type="button" className="p-1.5 rounded transition-colors" style={{ color: textSecondary }}
+                onMouseEnter={e => e.currentTarget.style.background = isDarkMode ? 'rgba(255,255,255,0.06)' : '#f0f0f0'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              ><FiPaperclip size={18} /></button>
+            </div>
+            <button
+              type="submit"
+              disabled={!newMessage.trim()}
+              className="p-1.5 rounded-lg transition-all"
+              style={{
+                background: newMessage.trim() ? '#007a5a' : 'transparent',
+                color: newMessage.trim() ? '#fff' : textSecondary,
+                cursor: newMessage.trim() ? 'pointer' : 'default',
+                opacity: newMessage.trim() ? 1 : 0.5,
+              }}
+            >
+              <FiSend size={16} />
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default SlackMainArea;

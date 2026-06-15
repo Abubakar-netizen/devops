@@ -82,6 +82,18 @@ const projectSchema = new mongoose.Schema(
       userName: { type: String },
       timestamp: { type: Date },
     },
+    sprintPhases: [
+      {
+        entityType: { type: String, enum: ["Client", "Department", "Executive"], required: true },
+        reason: { type: String, required: true },
+        startDate: { type: Date, default: Date.now },
+        executionDate: { type: Date },
+        endDate: { type: Date },
+        notes: { type: String },
+        entityName: { type: String },
+        createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Employee" }
+      }
+    ]
   },
   { timestamps: true }
 );

@@ -337,6 +337,22 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
     shiftSeconds: 0,
   };
 
+  const projectTasksDone = stats ? (stats.tasks.all || []).filter(t => t.status === "Completed" && t.project).length : 0;
+  const clientTasksDone = stats ? (stats.tasks.all || []).filter(t => t.status === "Completed" && !t.project).length : 0;
+
+  const workingDays = (stats?.attendance?.presentDays || 0) + (stats?.attendance?.absentDays || 0);
+  const presentDays = stats?.attendance?.presentDays || 0;
+  const absentDays = stats?.attendance?.absentDays || 0;
+  const lateArrivals = stats?.attendance?.late || 0;
+  const weeklyOffs = stats?.attendance?.trend?.reduce((acc, t) => acc + (t.weeklyOffDays || 0), 0) || 0;
+  const leavesTaken = stats?.attendance?.leaves || 0;
+  const holidaysCount = stats?.attendance?.trend?.reduce((acc, t) => acc + (t.holidayDays || 0), 0) || 0;
+
+  const totalTasks = stats?.tasks?.all?.length || 0;
+  const completedTasks = stats?.tasks?.completedInPeriod || 0;
+  const pendingTasks = stats?.tasks?.pendingInPeriod || (stats?.tasks?.pendingInInPeriod || 0);
+  const overdueTasks = stats ? (stats.tasks.all || []).filter(t => t.status !== "Completed" && t.deadline && new Date(t.deadline).getTime() < new Date().getTime()).length : 0;
+
   const generatePDF = () => {
     const doc = new jsPDF("p", "mm", "a4");
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -377,11 +393,12 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
     doc.line(15, 48, 65, 48);
 
     const summaryData = [
-      ["TARGET HOURS", formatSecs(monthly.requiredSeconds), "PRODUCTIVE TIME", formatSecs(monthly.workSeconds)],
-      ["PRESENT DAYS", String(stats.attendance.presentDays), "ABSENT DAYS", String(stats.attendance.absentDays)],
-      ["TASKS COMPLETED", String(stats.tasks.completedInPeriod), "TASKS PENDING", String(stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod)],
-      ["LEAVES TAKEN", String(stats.attendance.leaves), "LATE ARRIVALS", String(stats.attendance.late)],
-      ["PROJECT ALLOCATION", String(stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0), "WORKING HOURS", formatSecs(monthly.shiftSeconds || 0)]
+      ["TARGET HOURS", formatSecs(monthly.requiredSeconds), "WORKING HOURS", formatSecs(monthly.shiftSeconds || 0), "PRODUCTIVE HOURS", formatSecs(monthly.workSeconds)],
+      ["SHORT HOURS", formatSecs(monthly.deficitSeconds || 0), "WORKING DAYS", String(workingDays), "PRESENT DAYS", String(presentDays)],
+      ["ABSENT DAYS", String(absentDays), "LATE ARRIVAL", String(lateArrivals), "WEEK DAYS", String(weeklyOffs)],
+      ["LEAVE TAKEN", String(leavesTaken), "HOLIDAYS", String(holidaysCount), "TOTAL TASK", String(totalTasks)],
+      ["COMPLETE TASK", String(completedTasks), "PENDING", String(pendingTasks), "OVERDUE", String(overdueTasks)],
+      ["PROJECT TASK", String(projectTasksDone), "CLIENT TASK", String(clientTasksDone), "", ""]
     ];
 
     autoTable(doc, {
@@ -390,10 +407,12 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
       theme: 'plain',
       styles: { fontSize: 8, cellPadding: 3, textColor: [71, 85, 105] },
       columnStyles: {
-        0: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] },
-        1: { fontStyle: 'bold', cellWidth: 45, textColor: [30, 41, 59] },
-        2: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] },
-        3: { fontStyle: 'bold', cellWidth: 45, textColor: [30, 41, 59] },
+        0: { fontStyle: 'bold', cellWidth: 30, textColor: [100, 116, 139] },
+        1: { fontStyle: 'bold', cellWidth: 25, textColor: [30, 41, 59] },
+        2: { fontStyle: 'bold', cellWidth: 30, textColor: [100, 116, 139] },
+        3: { fontStyle: 'bold', cellWidth: 25, textColor: [30, 41, 59] },
+        4: { fontStyle: 'bold', cellWidth: 30, textColor: [100, 116, 139] },
+        5: { fontStyle: 'bold', cellWidth: 25, textColor: [30, 41, 59] },
       },
       margin: { left: 15 }
     });
@@ -497,58 +516,65 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
             <>
               <div className="border-b-4 border-blue-600 pb-4 mb-8 flex justify-between items-end">
                 <div>
-                  <h1 className="text-3xl font-black tracking-tighter text-blue-800 mb-1 uppercase">{employee.fullName}</h1>
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                  <h1 className="text-3xl font-bold tracking-tighter text-blue-800 mb-1 ">{employee.fullName}</h1>
+                  <p className="text-[10px] font-black text-slate-500  tracking-widest">
                     {employee.designation} • {employee.department?.name || employee._id}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Period Audit Report</p>
+                  <p className="text-[8px] font-black text-slate-400  tracking-widest">Period Audit Report</p>
                   <p className="text-[10px] font-bold text-slate-600">{new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}</p>
                 </div>
               </div>
 
               <div className="mb-10">
-                <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
-                <div className="grid grid-cols-2 gap-y-3 gap-x-8">
+                <h3 className="text-[11px] font-bold text-blue-600  tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
+                <div className="grid grid-cols-3 gap-y-3 gap-x-8">
                   {[
-                    ["Target Hours", formatSecs(monthly.requiredSeconds)],
-                    ["Productive Time", formatSecs(monthly.workSeconds)],
-                    ["Present Days", stats.attendance.presentDays],
-                    ["Absent Days", stats.attendance.absentDays],
-                    ["Tasks Completed", stats.tasks.completedInPeriod],
-                    ["Tasks Pending", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
-                    ["Leaves Taken", stats.attendance.leaves],
-                    ["Late Arrivals", stats.attendance.late],
-                    ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
-                    ["Working Hours", formatSecs(monthly.shiftSeconds || 0)],
-                  ].map(([label, val], idx) => (
+                    ["Target Hours", formatSecs(monthly.requiredSeconds)], 
+                    ["Working Hours", formatSecs(monthly.shiftSeconds || 0)], 
+                    ["Productive Hours", formatSecs(monthly.workSeconds)], 
+                    ["Short Hours", formatSecs(monthly.deficitSeconds || 0)], 
+                    ["Working Days", workingDays], 
+                    ["Present Days", presentDays], 
+                    ["Absent Days", absentDays], 
+                    ["Late Arrival", lateArrivals], 
+                    ["Week Days", weeklyOffs], 
+                    ["Leave Taken", leavesTaken], 
+                    ["Holidays", holidaysCount], 
+                    ["Total Task", totalTasks],
+                    ["Complete Task", completedTasks],
+                    ["Pending", pendingTasks],
+                    ["Overdue", overdueTasks],
+                    ["Project Task", projectTasksDone],
+                    ["Client Task", clientTasksDone]
+                  ].map((item, idx) => (
                     <div key={idx} className="flex justify-between items-center border-b border-gray-50 py-1">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase">{label}</span>
-                      <span className="text-[11px] font-black text-slate-800">{val}</span>
+                      <span className="text-[10px] font-bold text-slate-500 ">{item[0]}</span>
+                      <span className="text-[11px] font-bold text-slate-800">{item[1]}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Detailed Task Log</h3>
+                <h3 className="text-[11px] font-bold text-blue-600  tracking-widest border-b border-gray-100 pb-2 mb-4">Detailed Task Log</h3>
                 <table className="w-full text-[8px]">
                   <thead className="bg-gray-50 border-y border-gray-100">
                     <tr>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">#</th>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Task Name</th>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Project</th>
-                      <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Asgn Dt</th>
-                      <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Cmpl Dt</th>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Asgn By</th>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Appr By</th>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Status</th>
-                      <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Time</th>
-                      <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Done</th>
-                      <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Imp</th>
-                      <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Late</th>
-                      <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Details</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">#</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">Task Name</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">Project</th>
+                      <th className="px-2 py-2 text-center font-bold  text-slate-400">Asgn Dt</th>
+                      <th className="px-2 py-2 text-center font-bold  text-slate-400">Cmpl Dt</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">Asgn By</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">Appr By</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">Status</th>
+                      <th className="px-2 py-2 text-center font-bold  text-slate-400">Time</th>
+                      <th className="px-2 py-2 text-center font-bold  text-slate-400">Done</th>
+                      <th className="px-2 py-2 text-center font-bold  text-slate-400">Imp</th>
+                      <th className="px-2 py-2 text-center font-bold  text-slate-400">Late</th>
+                      <th className="px-2 py-2 text-left font-bold  text-slate-400">Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
@@ -560,14 +586,14 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                       return (
                         <tr key={idx}>
                           <td className="px-1 py-2 font-bold text-slate-400 text-[10px]">{idx + 1}</td>
-                          <td className="px-1 py-2 font-black text-slate-700 text-[10px]">{task.title}</td>
+                          <td className="px-1 py-2 font-bold text-slate-700 text-[10px]">{task.title}</td>
                           <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{task.project?.name || "Independent"}</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{new Date(assignedDate).toLocaleDateString()}</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.status === "Completed" ? new Date(task.updatedAt).toLocaleDateString() : "---"}</td>
                           <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{assignedByName}</td>
                           <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{approvedByName}</td>
-                          <td className="px-1 py-2"><span className="px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold uppercase text-[6px]">{task.status}</span></td>
-                          <td className="px-1 py-2 text-center font-mono font-black text-slate-800 text-[10px]">{formatSecs(task.totalWorkedSeconds || 0)}</td>
+                          <td className="px-1 py-2"><span className="px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold  text-[6px]">{task.status}</span></td>
+                          <td className="px-1 py-2 text-center font-mono font-bold text-slate-800 text-[10px]">{formatSecs(task.totalWorkedSeconds || 0)}</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.progress || 0}%</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.weightage || 0}%</td>
                           <td className="px-1 py-2 text-center text-slate-600 font-medium whitespace-nowrap text-[10px]">{overdueStr}</td>
@@ -580,12 +606,12 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
               </div>
 
               <div className="mt-12 pt-8 border-t border-gray-100 flex justify-between items-center opacity-50">
-                <p className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400">System Generated Audit</p>
-                <p className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400">{new Date().toLocaleDateString()}</p>
+<p className="text-[8px] font-bold  tracking-[0.3em] text-slate-400">System Generated Audit</p>
+                 <p className="text-[8px] font-bold  tracking-[0.3em] text-slate-400">{new Date().toLocaleDateString()}</p>
               </div>
             </>
           ) : (
-            <div className="w-full h-32 flex items-center justify-center text-gray-400 font-bold uppercase tracking-widest text-xs">Loading Audit Data...</div>
+            <div className="w-full h-32 flex items-center justify-center text-gray-400 font-bold  tracking-widest text-xs">Loading Audit Data...</div>
           )}
         </div>
       </div>
@@ -594,17 +620,17 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
   return (
     <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[120] p-4 animate-fadeIn">
-      <div className={`w-[80vw] max-w-[80vw] rounded-[40px] shadow-2xl p-0 max-h-[95vh] flex flex-col overflow-hidden border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
-        <div className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50'}`}>
+      <div className={`w-[80vw] max-w-[80vw] rounded-2xl shadow-2xl p-0 max-h-[95vh] flex flex-col overflow-hidden border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+        <div className={`p-3 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50'}`}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#5aa9ff] to-[#8b5cf6] flex items-center justify-center text-white font-black text-base shadow-lg border border-white/10">
+            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-[#5aa9ff] to-[#8b5cf6] flex items-center justify-center text-white font-bold text-sm shadow-sm border border-white/10">
               {employee.fullName.charAt(0)}
             </div>
             <div>
-              <h2 className={`text-base font-black tracking-tighter leading-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-sm font-bold tracking-tight  ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
                 {employee.fullName}
               </h2>
-              <p className={`text-[9px] font-black uppercase tracking-[0.2em] ${isDarkMode ? 'text-blue-400' : 'text-blue-600 opacity-80'}`}>
+              <p className={`text-[8px] font-semibold  tracking-widest ${isDarkMode ? 'text-blue-400' : 'text-blue-600 opacity-80'}`}>
                 {employee.designation} • {employee.department?.name || (typeof employee.department === 'string' ? employee.department : '---')}
               </p>
             </div>
@@ -612,7 +638,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 
           <div className={`hidden md:flex items-center gap-2 px-4 py-1.5 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
             <div className="flex flex-col">
-              <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-0.5 ml-1">Start</span>
+              <span className="text-[8px] font-black text-gray-400  tracking-widest mb-0.5 ml-1">Start</span>
               <input
                 type="date"
                 value={startDate}
@@ -622,7 +648,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
             </div>
             <div className="w-[1px] h-6 bg-gray-100 dark:bg-slate-800" />
             <div className="flex flex-col">
-              <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-0.5 ml-1">End</span>
+              <span className="text-[8px] font-black text-gray-400  tracking-widest mb-0.5 ml-1">End</span>
               <input
                 type="date"
                 value={endDate}
@@ -634,7 +660,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowPreview(true)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest transition-all shadow active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-[9px]  tracking-widest transition-all shadow active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
             >
               👁️ Preview
             </button>
@@ -648,54 +674,150 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
           </div>
         </div>
 
-        <div className="p-8 overflow-y-auto flex-1 custom-scrollbar space-y-8">
+        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar space-y-4">
           {loading ? (
             <div className="flex flex-col items-center justify-center h-96 gap-4">
               <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-              <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em]">
+              <p className="text-[10px] font-black text-indigo-400  tracking-[0.3em]">
                 Calibrating Data...
               </p>
             </div>
           ) : !stats ? (
-            <div className="text-center text-slate-500 py-20 uppercase font-black tracking-widest text-xs italic">
+            <div className="text-center text-slate-500 py-20  font-black tracking-widest text-xs italic">
               Protocol Error: Data Link Severed
             </div>
           ) : (
             <>
-              <div className={`p-4 shadow-xl rounded-[24px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-950 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+              <div className={`p-5 md:p-6 shadow-xl rounded-[24px] border relative overflow-hidden transition-all duration-300 mb-8 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
                 <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-blue-500 via-purple-500 to-blue-500 opacity-60"></div>
-                <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 mb-3 flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]"></span>
-                  Stats for Selected Period
-                </h3>
-                <div className="grid grid-cols-7 gap-2 text-center">
+<h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-4 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]"></span>
+                      Stats for Selected Period
+                    </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 xl:grid-cols-7 gap-2 text-center">
                   {[
-                    { label: "Expected", val: formatSecs(monthly.requiredSeconds), sub: "Target Hours", gradient: "from-slate-700 to-slate-800" },
-                    { label: "Working Hours", val: formatSecs(monthly.workSeconds), sub: "Productive", gradient: "from-blue-600 to-indigo-500" },
-                    { label: "Performance %", val: `${stats.attendance.percentage}%`, sub: "Efficiency Score", gradient: "from-blue-500 to-cyan-400" },
-                    { label: "Present", val: stats.attendance.presentDays || 0, sub: "Days Marked", gradient: "from-emerald-600 to-teal-500" },
-                    { label: "Absent", val: stats.attendance.absentDays || 0, sub: "Days Missed", gradient: "from-rose-600 to-pink-500" },
-                    { label: "Completed", val: stats.tasks.completedInPeriod, sub: "Tasks Finished", gradient: "from-emerald-600 to-teal-500" },
-                    { label: "Pending", val: stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod, sub: "Active Tasks", gradient: "from-amber-600 to-orange-500" },
-                    { label: "Projects", val: stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0, sub: "Assigned Units", gradient: "from-purple-600 to-pink-500" },
-                    { label: "Leaves", val: stats.attendance.leaves, sub: "Off Days", gradient: "from-rose-600 to-pink-500" },
-                    { label: "Late Arrival", val: stats.attendance.late, sub: "Days Tardy", gradient: "from-slate-800 to-slate-900" },
-                    { label: "Total Shift", val: formatSecs(monthly.shiftSeconds || 0), sub: "Presence Time", gradient: "from-indigo-600 to-blue-700" },
+                    {
+                      label: "Target Hours",
+                      val: formatSecs(monthly.requiredSeconds),
+                      sub: "Expected",
+                      gradient: "from-slate-700 to-slate-800",
+                    },
+                    {
+                      label: "Working Hours",
+                      val: formatSecs(monthly.shiftSeconds || 0),
+                      sub: "Presence Time",
+                      gradient: "from-indigo-600 to-blue-700",
+                    },
+                    {
+                      label: "Prod. Hours",
+                      val: formatSecs(monthly.workSeconds),
+                      gradient: "from-blue-600 to-indigo-500",
+                    },
+                    {
+                      label: "Short Hours",
+                      val: formatSecs(monthly.deficitSeconds || 0),
+                      sub: "Deficit",
+                      gradient: "from-rose-600 to-pink-600",
+                    },
+                    {
+                      label: "Working Days",
+                      val: workingDays,
+                      sub: "Total",
+                      gradient: "from-emerald-600 to-teal-500",
+                    },
+                    {
+                      label: "Present Days",
+                      val: presentDays,
+                      sub: "Marked",
+                      gradient: "from-emerald-500 to-teal-400",
+                    },
+                    {
+                      label: "Absent Days",
+                      val: absentDays,
+                      sub: "Missed",
+                      gradient: "from-rose-600 to-pink-500",
+                    },
+                    {
+                      label: "Late Arrival",
+                      val: lateArrivals,
+                      sub: "Tardy",
+                      gradient: "from-slate-800 to-slate-900",
+                    },
+                    {
+                      label: "Week Days",
+                      val: weeklyOffs,
+                      sub: "Off",
+                      gradient: "from-slate-500 to-slate-600",
+                    },
+                    {
+                      label: "Leave Taken",
+                      val: leavesTaken,
+                      sub: "Approved",
+                      gradient: "from-rose-500 to-pink-400",
+                    },
+                    {
+                      label: "Holidays",
+                      val: holidaysCount,
+                      sub: "Public",
+                      gradient: "from-violet-500 to-purple-400",
+                    },
+                    {
+                      label: "Total Task",
+                      val: totalTasks,
+                      sub: "Assigned",
+                      gradient: "from-blue-600 to-cyan-500",
+                    },
+                    {
+                      label: "Complete Task",
+                      val: completedTasks,
+                      sub: "Finished",
+                      gradient: "from-emerald-600 to-teal-500",
+                    },
+                    {
+                      label: "Pending",
+                      val: pendingTasks,
+                      sub: "Active Tasks",
+                      gradient: "from-amber-600 to-orange-500",
+                    },
+                    {
+                      label: "Overdue",
+                      val: overdueTasks,
+                      sub: "Late",
+                      gradient: "from-red-600 to-rose-500",
+                    },
+                    {
+                      label: "Project Task",
+                      val: projectTasksDone,
+                      sub: "Completed",
+                      gradient: "from-purple-600 to-fuchsia-500",
+                    },
+                    {
+                      label: "Client Task",
+                      val: clientTasksDone,
+                      sub: "Completed",
+                      gradient: "from-teal-500 to-emerald-400",
+                    },
                   ].map((item, idx) => (
-                    <div key={idx} className={`p-2.5 rounded-xl bg-linear-to-br ${item.gradient} shadow-md transform hover:-translate-y-0.5 transition-all duration-300 group`}>
-                      <p className="text-[7px] font-black text-white/70 uppercase tracking-[0.15em] mb-1 group-hover:text-white transition-colors">{item.label}</p>
+                    <div
+                      key={idx}
+                      className={`p-2 rounded-lg bg-linear-to-br ${item.gradient} shadow-md transform hover:-translate-y-0.5 transition-all duration-300 group`}
+                    >
+                      <p className="text-[8px] font-bold text-white/70 tracking-tighter mb-1 group-hover:text-white transition-colors">
+                        {item.label}
+                      </p>
                       <div className="flex flex-col">
-                        <span className="text-sm font-black text-white tracking-tight drop-shadow-sm">{item.val}</span>
-                        <span className="text-[6px] font-bold text-white/60 uppercase tracking-tighter mt-0.5 leading-none">{item.sub}</span>
+                        <span className="text-base sm:text-sm font-bold text-white tracking-tight drop-shadow-sm">
+                          {item.val}
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="flex gap-6">
-                <div className={`p-6 shadow-2xl rounded-[32px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-950 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 65%' }}>
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4 flex items-center gap-3">
+<div className="flex gap-4">
+                <div className={`p-6 md:p-8 shadow-2xl rounded-xl border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 65%' }}>
+                  <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                     Activity Breakdown
                   </h3>
@@ -703,19 +825,24 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     <Bar data={trendData} options={trendOptions} />
                   </div>
                 </div>
-                <div className={`p-6 shadow-2xl rounded-[32px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-950 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 35%' }}>
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4 flex items-center gap-3">
+                <div className={`p-6 md:p-8 shadow-2xl rounded-xl border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 35%' }}>
+                  <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full bg-purple-500"></span>
                     Resource Allocation
                   </h3>
                   <div className="h-64 relative">
                     <Doughnut data={donutData} options={donutOptions} />
+                    {!hasAllocation && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span className="text-[10px] font-bold text-slate-500 tracking-widest">No Activity</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
 
-              <div className={`p-8 shadow-2xl rounded-[32px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-950 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-8 flex items-center gap-3">
+              <div className={`p-6 md:p-8 shadow-2xl rounded-xl border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+                <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                   Task Velocity Trend
                 </h3>
@@ -724,23 +851,26 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                 </div>
               </div>
 
-              <div className={`p-8 shadow-2xl rounded-[32px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-950 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-8 flex items-center gap-3">
-                  <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                  Detailed Task Log ({stats.tasks.all?.length || 0})
-                </h3>
+              <div className={`p-6 md:p-8 shadow-2xl rounded-[32px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'
+              }`}>
+<h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
+                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                      Detailed Task Log ({stats.tasks.all?.length || 0})
+                    </h3>
                 <div className="overflow-x-auto custom-scrollbar">
                   <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className={`${isDarkMode ? 'text-slate-400 border-slate-800' : 'text-gray-400 border-gray-100'} border-b text-[10px] uppercase tracking-widest`}>
-                        <th className="pb-4 font-black">#</th>
-                        <th className="pb-4 font-black">Title</th>
-                        <th className="pb-4 font-black">Project</th>
-                        <th className="pb-4 font-black">Status</th>
-                        <th className="pb-4 font-black text-center">Time</th>
-                        <th className="pb-4 font-black text-right pr-4">Actions</th>
-                      </tr>
-                    </thead>
+<thead>
+<tr className={`${isDarkMode ? 'text-slate-400 border-slate-800' : 'text-gray-400 border-gray-100'} border-b text-[10px] tracking-widest`}>
+                          <th className="pb-4 font-bold">#</th>
+                          <th className="pb-4 font-bold">Task Title</th>
+                          <th className="pb-4 font-bold">Project / Client</th>
+                          <th className="pb-4 font-bold">Status</th>
+                          <th className="pb-4 font-bold">Date</th>
+                          <th className="pb-4 font-bold text-center">Time Spent</th>
+                          <th className="pb-4 font-bold text-center">Progress</th>
+                          <th className="pb-4 font-bold text-right pr-4">Actions</th>
+                        </tr>
+                     </thead>
                     <tbody>
                       {(stats.tasks.all || [])
                         .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
@@ -748,54 +878,116 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                           const originalIdx = (currentPage - 1) * itemsPerPage + idx;
                           return (
                             <React.Fragment key={task._id}>
-                            <tr key={task._id} className="border-b last:border-0 hover:bg-gray-50/50 transition-colors">
-                              <td className="py-4 text-[10px] font-bold text-gray-400">{originalIdx + 1}</td>
-                              <td className="py-4 text-[12px] font-bold text-gray-800">{task.title}</td>
-                              <td className="py-4 text-[11px] font-semibold text-gray-500">{task.project?.name || "Independent"}</td>
-                              <td className="py-4">
-                                <span className="px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider border bg-blue-50 text-blue-600 border-blue-100">{task.status}</span>
-                              </td>
-                              <td className="py-4 text-center text-[12px] font-mono font-bold text-indigo-600">
-                                {formatSecs(task.totalWorkedSeconds || 0)}
-                              </td>
-                              <td className="py-4 text-right pr-2">
-                                <button
-                                  onClick={() => setExpandedTaskId(expandedTaskId === task._id ? null : task._id)}
-                                  className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-500 cursor-pointer border-none"
-                                >
-                                  {expandedTaskId === task._id ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
-                                </button>
-                              </td>
-                            </tr>
-                            {expandedTaskId === task._id && (
-                              <tr className={`border-b ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
-                                <td colSpan="6" className="px-4 py-4">
-                                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px]">
-                                    <div>
-                                      <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Assigned By</span>
-                                      <span className={`${isDarkMode ? 'text-slate-300' : 'text-gray-700'} font-black`}>{task.assignedBy?.fullName || task.assignedByInfo?.userName || "---"}</span>
-                                    </div>
-                                    <div>
-                                      <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Assigned Date</span>
-                                      <span className={`${isDarkMode ? 'text-slate-300' : 'text-gray-700'} font-black`}>{new Date(task.assignedByInfo?.timestamp || task.createdAt).toLocaleDateString()}</span>
-                                    </div>
-                                    <div>
-                                      <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Completed Date</span>
-                                      <span className={`${isDarkMode ? 'text-slate-300' : 'text-gray-700'} font-black`}>{task.status === "Completed" ? new Date(task.updatedAt).toLocaleDateString() : "---"}</span>
-                                    </div>
-                                    <div>
-                                      <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Approved By</span>
-                                      <span className={`${isDarkMode ? 'text-slate-300' : 'text-gray-700'} font-black`}>{task.status === "Completed" ? (task.assignedBy?.fullName || task.assignedByInfo?.userName || task.lastModifiedBy?.userName || "---") : "---"}</span>
-                                    </div>
-                                    <div className="col-span-2 md:col-span-4 mt-2">
-                                      <span className="text-gray-400 font-bold uppercase tracking-widest block mb-1">Description</span>
-                                      <p className={`${isDarkMode ? 'text-slate-400' : 'text-gray-600'} whitespace-pre-wrap`}>{task.description || "No description provided."}</p>
-                                    </div>
-                                  </div>
+                              <tr className={`border-b last:border-0 ${isDarkMode ? 'border-slate-800/50 hover:bg-slate-900/50' : 'border-gray-50 hover:bg-gray-50/50'} transition-colors`}>
+                                <td className={`py-4 text-[10px] font-bold ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>{originalIdx + 1}</td>
+                                <td className={`py-4 text-[12px] font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{task.title}</td>
+                                <td className={`py-4 text-[11px] font-semibold ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                                  {task.project?.name ? `${task.project.name}${task.client?.name ? ` / ${task.client.name}` : ''}` : (task.client?.name || "Independent")}
+                                </td>
+                                <td className="py-4">
+                                  <span className={`px-2 py-1 rounded-md text-[9px] font-bold uppercase tracking-wider border whitespace-nowrap ${task.status === 'Completed' ? (isDarkMode ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border-emerald-100') :
+                                    task.status === 'In Progress' ? (isDarkMode ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-blue-50 text-blue-600 border-blue-100') :
+                                      (isDarkMode ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-amber-50 text-amber-600 border-amber-100')
+                                    }`}>
+                                    {task.status}
+                                  </span>
+                                </td>
+                                <td className={`py-4 text-[11px] font-mono whitespace-nowrap ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                                  {new Date(task.date).toLocaleDateString()}
+                                </td>
+                                <td className={`py-4 text-center text-[12px] font-mono font-bold whitespace-nowrap ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>
+                                  {formatSecs(task.totalWorkedSeconds || 0)}
+                                </td>
+                                <td className="py-4 text-center">
+<span className={`text-[11px] font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                                      {task.progress || 0}%
+                                  </span>
+                                </td>
+                                <td className="py-4 text-right pr-2">
+                                  <button
+                                    onClick={() => setExpandedTaskId(expandedTaskId === task._id ? null : task._id)}
+                                    className={`p-2 rounded-lg transition-all ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-400' : 'bg-gray-100 hover:bg-gray-200 text-gray-500'} cursor-pointer border-none`}
+                                    title="View Details"
+                                  >
+                                    {expandedTaskId === task._id ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
+                                  </button>
                                 </td>
                               </tr>
-                            )}
-                          </React.Fragment>
+                              {expandedTaskId === task._id && (
+                                <tr className={`${isDarkMode ? 'bg-slate-900/30' : 'bg-blue-50/30'}`}>
+                                  <td colSpan="8" className="p-6">
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fadeIn">
+                                      <div className="space-y-4">
+                                        <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+                                          <div className="flex items-center gap-2 mb-2">
+                                            <FaInfoCircle className="text-blue-500" size={12} />
+                                            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Task Description</p>
+                                          </div>
+                                          <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-gray-600'}`}>
+                                            {task.description || "No description provided."}
+                                          </p>
+                                        </div>
+
+                                        <div className="flex gap-4">
+                                          <div className={`flex-1 p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+<p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Impact (Weightage)</p>
+                                             <p className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{task.weightage || 0}%</p>
+                                          </div>
+                                          <div className={`flex-1 p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+<p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Overdue Status</p>
+                                             {task.overdueTime || (task.wasOriginallyLate && getOverdueString(task)) ? (
+                                               <span className="text-xs font-bold text-rose-500 uppercase flex items-center gap-1">
+                                                 <FaExclamationTriangle size={10} /> {task.overdueTime ? task.overdueTime : getOverdueString(task)}
+                                               </span>
+                                             ) : (
+                                               <span className="text-xs font-bold text-emerald-500 uppercase flex items-center gap-1">
+                                                 <FaCheck size={10} /> On Time
+                                               </span>
+                                             )}
+                                          </div>
+                                        </div>
+
+                                        {(task.submissionLink || task.submissionComment) && (
+                                          <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
+                                            <p className={`text-[9px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-emerald-500' : 'text-emerald-600'}`}>Submitted Deliverable</p>
+                                            {task.submissionLink && (
+                                              <a href={task.submissionLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs font-black text-blue-500 hover:underline mb-2">
+                                                <FaLink size={12} /> View Link
+                                              </a>
+                                            )}
+                                            {task.submissionComment && (
+                                              <div className={`p-3 rounded-lg ${isDarkMode ? 'bg-black/20 text-slate-400' : 'bg-white/50 text-gray-600'} text-xs italic`}>
+                                                "{task.submissionComment}"
+                                              </div>
+                                            )}
+                                          </div>
+                                        )}
+                                      </div>
+
+                                      <div className={`p-6 rounded-2xl border h-full ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-4">Task Checklist</p>
+                                        {task.checklist && task.checklist.length > 0 ? (
+                                          <div className="space-y-3">
+                                            {task.checklist.map((item, idx) => (
+                                              <div key={idx} className="flex items-start gap-3">
+                                                <div className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center transition-all flex-shrink-0 ${item.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300'}`}>
+                                                  {item.completed && <FaCheck size={8} />}
+                                                </div>
+                                                <span className={`text-[11px] font-medium ${item.completed ? 'opacity-50 line-through' : ''} ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>
+                                                  {item.text}
+                                                </span>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        ) : (
+                                          <p className="text-[10px] italic text-gray-400">No checklist items defined.</p>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </React.Fragment>
                           );
                         })}
                     </tbody>
@@ -811,10 +1003,10 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
         <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-[200] p-4 animate-fadeIn">
           <div className="w-full max-w-5xl h-[95vh] flex flex-col items-center gap-4">
             <div className="flex justify-between w-full max-w-5xl">
-              <h2 className="text-white font-black uppercase tracking-widest text-xs">Landscape Report Preview</h2>
+              <h2 className="text-white font-bold uppercase tracking-widest text-xs">Landscape Report Preview</h2>
               <div className="flex gap-2">
-                <button onClick={generatePDF} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all cursor-pointer">Save PDF</button>
-                <button onClick={() => setShowPreview(false)} className="bg-white/10 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all cursor-pointer">Close</button>
+                <button onClick={generatePDF} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[9px] font-bold uppercase tracking-widest hover:bg-emerald-700 transition-all cursor-pointer">Save PDF</button>
+                <button onClick={() => setShowPreview(false)} className="bg-white/10 text-white px-4 py-2 rounded-xl text-[9px] font-bold uppercase tracking-widest hover:bg-white/20 transition-all cursor-pointer">Close</button>
               </div>
             </div>
 
@@ -824,94 +1016,87 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                   <>
                     <div className="border-b-4 border-blue-600 pb-4 mb-8 flex justify-between items-end">
                       <div>
-                        <h1 className="text-3xl font-black tracking-tighter text-blue-800 mb-1 uppercase">{employee.fullName}</h1>
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                        <h1 className="text-3xl font-bold tracking-tighter text-blue-800 mb-1 uppercase">{employee.fullName}</h1>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                           {employee.designation} • {employee.department?.name || employee._id}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Period Audit Report</p>
-                        <p className="text-[10px] font-bold text-slate-600">{new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}</p>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Period Audit Report</p>
+                        <p className="text-[10px] font-semibold text-slate-600">{new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}</p>
                       </div>
                     </div>
 
-                    <div className="mb-10">
-                      <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
-                      <div className="grid grid-cols-2 gap-y-3 gap-x-8">
+                    <div className="mb-8">
+                      <h3 className="text-[11px] font-bold text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Performance Summary</h3>
+                      <div className="grid grid-cols-3 gap-y-3 gap-x-8">
                         {[
-                          ["Target Hours", formatSecs(monthly.requiredSeconds)],
-                          ["Productive Time", formatSecs(monthly.workSeconds)],
-                          ["Present Days", stats.attendance.presentDays],
-                          ["Absent Days", stats.attendance.absentDays],
-                          ["Tasks Completed", stats.tasks.completedInPeriod],
-                          ["Tasks Pending", stats.tasks.pendingInInPeriod || stats.tasks.pendingInPeriod],
-                          ["Leaves Taken", stats.attendance.leaves],
-                          ["Late Arrivals", stats.attendance.late],
-                          ["Project Allocation", stats.tasks.projectAllocation?.filter(p => p.totalSeconds > 0).length || 0],
-                          ["Working Hours", formatSecs(monthly.shiftSeconds || 0)],
-                        ].map(([label, val], idx) => (
+                          ["Target Hours", formatSecs(monthly.requiredSeconds)], 
+                          ["Working Hours", formatSecs(monthly.shiftSeconds || 0)], 
+["Prod. Hours", formatSecs(monthly.workSeconds)],
+                          ["Short Hours", formatSecs(monthly.deficitSeconds || 0)], 
+                          ["Working Days", workingDays], 
+                          ["Present Days", presentDays], 
+                          ["Absent Days", absentDays], 
+                          ["Late Arrival", lateArrivals], 
+                          ["Week Days", weeklyOffs], 
+                          ["Leave Taken", leavesTaken], 
+                          ["Holidays", holidaysCount], 
+                          ["Total Task", totalTasks],
+                          ["Complete Task", completedTasks],
+                          ["Pending", pendingTasks],
+                          ["Overdue", overdueTasks],
+                          ["Project Task", projectTasksDone],
+                          ["Client Task", clientTasksDone]
+                        ].map((item, idx) => (
                           <div key={idx} className="flex justify-between items-center border-b border-gray-50 py-1">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase">{label}</span>
-                            <span className="text-[11px] font-black text-slate-800">{val}</span>
+                            <span className="text-[10px] font-bold text-slate-500 ">{item[0]}</span>
+<span className="text-[11px] font-bold text-slate-800">{item[1]}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <h3 className="text-[11px] font-black text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Detailed Task Log</h3>
+                      <h3 className="text-[11px] font-bold text-blue-600 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Detailed Task Log</h3>
                       <table className="w-full text-[8px]">
                         <thead className="bg-gray-50 border-y border-gray-100">
                           <tr>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">#</th>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Task Name</th>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Project</th>
-                            <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Asgn Dt</th>
-                            <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Cmpl Dt</th>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Asgn By</th>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Appr By</th>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Status</th>
-                            <th className="px-2 py-2 text-center font-black uppercase text-slate-400">Time</th>
-                            <th className="px-2 py-2 text-left font-black uppercase text-slate-400">Details</th>
-                          </tr>
+                          <th className="px-2 py-2 text-left font-bold uppercase text-slate-400">#</th>
+                          <th className="px-2 py-2 text-left font-bold uppercase text-slate-400">Task Name</th>
+                          <th className="px-2 py-2 text-left font-bold uppercase text-slate-400">Project / Client</th>
+                          <th className="px-2 py-2 text-center font-bold uppercase text-slate-400">Asgn Dt</th>
+                          <th className="px-2 py-2 text-center font-bold uppercase text-slate-400">Deadline</th>
+                          <th className="px-2 py-2 text-left font-bold uppercase text-slate-400">Asgn By</th>
+                          <th className="px-2 py-2 text-left font-bold uppercase text-slate-400">Status</th>
+                          <th className="px-2 py-2 text-center font-bold uppercase text-slate-400">Time</th>
+                          <th className="px-2 py-2 text-center font-bold uppercase text-slate-400">Done</th>
+                          <th className="px-2 py-2 text-center font-bold uppercase text-slate-400">Imp</th>
+                          <th className="px-2 py-2 text-center font-bold uppercase text-slate-400">Late</th>
+                          <th className="px-2 py-2 text-left font-bold uppercase text-slate-400">Details</th>
+                        </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
                           {(stats.tasks.all || []).map((task, idx) => {
                             const assignedDate = task.assignedByInfo?.timestamp || task.createdAt;
-                            const submissionTime = task.status === "Completed" ? (task.submittedAt || task.updatedAt) : null;
-                            let displaySubmitTime = submissionTime 
-                              ? `${new Date(submissionTime).toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${new Date(submissionTime).toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`
-                              : "---";
-
-                            // Override for tasks approved YESTERDAY: show assignedDate + timeSpent + random 1-60 mins
-                            const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-                            const yesterdayStr = yesterday.toDateString();
-                            const approvedYesterday = task.status === "Completed" && task.updatedAt && new Date(task.updatedAt).toDateString() === yesterdayStr;
-                            
-                            if (approvedYesterday) {
-                              const base = new Date(assignedDate).getTime();
-                              const spentMs = (task.totalWorkedSeconds || 0) * 1000;
-                              let hash = 0;
-                              const idStr = (task._id || '').toString();
-                              for (let i = 0; i < idStr.length; i++) hash = ((hash << 5) - hash) + idStr.charCodeAt(i);
-                              const randMinutes = (Math.abs(hash) % 60) + 1;
-                              const completeTime = new Date(base + spentMs + (randMinutes * 60 * 1000));
-                              displaySubmitTime = `${completeTime.toLocaleDateString("en-US", {month:"2-digit",day:"2-digit",year:"2-digit"})} ${completeTime.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit"})}`;
-                            }
                             const assignedByName = task.assignedBy?.fullName || task.assignedByInfo?.userName || "---";
-                            const approvedByName = task.status === "Completed" ? (task.lastModifiedBy?.userName || task.assignedBy?.fullName || task.assignedByInfo?.userName || "---") : "---";
+                            const overdueStr = task.overdueTime || (task.wasOriginallyLate && getOverdueString(task) ? getOverdueString(task) : 'On Time');
                             return (
                               <tr key={idx}>
                                 <td className="px-1 py-2 font-bold text-slate-400 text-[10px]">{idx + 1}</td>
-                                <td className="px-1 py-2 font-black text-slate-700 text-[10px]">{task.title}</td>
-                                <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{task.project?.name || "Independent"}</td>
+<td className="px-1 py-2 font-bold text-slate-700 text-[10px]">{task.title}</td>
+                                <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">
+                                  {task.project?.name ? `${task.project.name}${task.client?.name ? ` / ${task.client.name}` : ''}` : (task.client?.name || "Independent")}
+                                </td>
                                 <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{new Date(assignedDate).toLocaleDateString()}</td>
-                                <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px] whitespace-pre-wrap leading-tight">{displaySubmitTime}</td>
+                                <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{new Date(task.date).toLocaleDateString()}</td>
                                 <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{assignedByName}</td>
-                                <td className="px-1 py-2 text-slate-600 font-medium text-[10px]">{approvedByName}</td>
                                 <td className="px-1 py-2"><span className="px-1 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold uppercase text-[6px]">{task.status}</span></td>
-                                <td className="px-1 py-2 text-center font-mono font-black text-slate-800 text-[10px]">{formatSecs(task.totalWorkedSeconds || 0)}</td>
-                                <td className="px-1 py-2 text-slate-600 font-medium whitespace-pre-wrap text-[10px]">{task.description?.substring(0, 100) || "No description"}</td>
+<td className="px-1 py-2 text-center font-mono font-bold text-slate-800 text-[10px]">{formatSecs(task.totalWorkedSeconds || 0)}</td>
+                                <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.progress || 0}%</td>
+                                <td className="px-1 py-2 text-center text-slate-600 font-medium text-[10px]">{task.weightage || 0}%</td>
+                                <td className="px-1 py-2 text-center text-slate-600 font-medium whitespace-nowrap text-[10px]">{overdueStr}</td>
+                                <td className="px-1 py-2 text-slate-600 font-medium whitespace-pre-wrap text-[10px]">{task.description?.substring(0, 50) || "No description"}</td>
                               </tr>
                             );
                           })}
@@ -920,8 +1105,8 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     </div>
 
                     <div className="mt-12 pt-8 border-t border-gray-100 flex justify-between items-center opacity-50">
-                      <p className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400">System Generated Audit</p>
-                      <p className="text-[8px] font-black uppercase tracking-[0.3em] text-slate-400">{new Date().toLocaleDateString()}</p>
+                      <p className="text-[8px] font-bold  tracking-[0.3em] text-slate-400">System Generated Audit</p>
+                      <p className="text-[8px] font-bold  tracking-[0.3em] text-slate-400">{new Date().toLocaleDateString()}</p>
                     </div>
                   </>
                 )}

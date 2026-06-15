@@ -75,7 +75,7 @@ import Meetings from "./View/Pages/Meeting/Meetings";
 import MeetingRoom from "./View/Pages/Meeting/MeetingRoom";
 import KPIHub from "./View/Pages/Employee/KPIHub/KPIHub";
 import Permissions from "./View/Pages/Employee/Permissions";
-
+import SlackLayout from "./View/Pages/Slack/SlackLayout.jsx";
 
 import PermissionGate from "./component/Auth/PermissionGate";
 
@@ -295,6 +295,9 @@ function AppRoutes() {
               {/* Meetings */}
               <Route path="meetings" element={<Meetings />} />
               <Route path="meetings/:id/room" element={<MeetingRoom />} />
+
+              {/* Chat - Replaced with SlackLayout */}
+              <Route path="chat" element={<SlackLayout />} />
 
               {/* Settings */}
               <Route path="settings" element={<Settings />} />

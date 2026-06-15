@@ -36,6 +36,7 @@ import companyOverviewRoutes from "./Routes/companyOverviewRoutes.js";
 import kpiRoutes from "./Routes/kpiRoutes.js";
 import permissionRoutes from "./Routes/permissionRoutes.js";
 import documentRoutes from "./Routes/documentRoutes.js";
+import chatRoutes from "./Routes/chatRoutes.js";
 
 import { initRealtimeService } from "./Services/zkRealtimeService.js";
 import { checkAndRunShiftResets } from "./Controller/attendanceController.js";
@@ -126,6 +127,25 @@ io.on("connection", (socket) => {
   socket.on("meeting_chat", (data) => {
     const { roomId, message } = data;
     io.to(roomId).emit("meeting_chat", message);
+  });
+
+  // Global Chat System Events
+  socket.on("chat_join_room", (roomId) => {
+    if (roomId) socket.join(roomId);
+  });
+
+  socket.on("chat_leave_room", (roomId) => {
+    if (roomId) socket.leave(roomId);
+  });
+
+  socket.on("chat_send_message", (data) => {
+    const { roomId, message } = data;
+    io.to(roomId).emit("chat_receive_message", message);
+  });
+
+  socket.on("chat_typing", (data) => {
+    const { roomId, userId, userName, isTyping } = data;
+    socket.to(roomId).emit("chat_typing", { userId, userName, isTyping });
   });
 
   socket.on("meeting_transcript", (data) => {
@@ -233,6 +253,7 @@ app.use("/service/company-overview", companyOverviewRoutes);
 app.use("/service/kpi", kpiRoutes); // Unified to /service/kpi
 app.use("/service/permissions", permissionRoutes);
 app.use("/service/documents", documentRoutes);
+app.use("/service/chat", chatRoutes);
 
 // Static Asset Serving
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));

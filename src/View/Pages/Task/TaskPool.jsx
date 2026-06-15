@@ -364,7 +364,7 @@ const TaskPool = ({ viewMode }) => {
     );
 
     return (
-        <div className={`min-h-screen p-6 transition-all duration-500 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
+        <div className={`min-h-screen p-3 transition-all duration-500 ${!isManager ? 'employee-task-pool-fonts' : ''} ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
             {/* Header & Stats */}
             <div className="mb-10 space-y-8">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -434,24 +434,24 @@ const TaskPool = ({ viewMode }) => {
                     <p className="text-slate-400 text-sm italic">New standardized tasks will appear here</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {poolTasks.map((task) => (
                         <div
                             key={task._id}
-                            className={`group relative rounded-[24px] border p-5 transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl flex flex-col ${isDarkMode
+                            className={`group relative rounded-xl border p-3 transition-all duration-500 hover:scale-[1.01] hover:shadow-2xl flex flex-col ${isDarkMode
                                 ? 'bg-slate-900/40 border-slate-800/60 hover:border-blue-500/30 shadow-2xl shadow-black/20'
                                 : 'bg-white/70 backdrop-blur-md border-gray-100 hover:border-blue-200 shadow-xl shadow-slate-200/50'
                                 }`}
                         >
                             <div className="flex justify-between items-start mb-6">
                                 <div className="flex flex-col gap-2">
-                                    <div className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-[0.2em] border w-fit shadow-sm ${task.poolType === 'collaborative' ? 'bg-indigo-600 text-white border-indigo-700' : task.poolType === 'subscription' ? 'bg-amber-500 text-white border-amber-600' : 'bg-blue-600 text-white border-blue-700'
+                                    <div className={`px-4 py-1.5 rounded-sm text-[9px] font-black uppercase tracking-[0.2em] border w-fit shadow-sm whitespace-nowrap ${task.poolType === 'collaborative' ? 'bg-indigo-600 text-white border-indigo-700' : task.poolType === 'subscription' ? 'bg-amber-500 text-white border-amber-600' : 'bg-blue-600 text-white border-blue-700'
                                         }`}>
                                         {task.poolType === 'collaborative' ? 'Collaborative' : task.poolType === 'subscription' ? 'Subscription' : 'Individual'}
                                     </div>
                                     <div className="flex flex-wrap gap-1.5">
                                         {task.department && (
-                                            <div className={`px-2 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-slate-100 text-slate-500 border-slate-200'
+                                            <div className={`px-2 py-0.5 rounded-sm text-[8px] font-black uppercase tracking-widest border whitespace-nowrap ${isDarkMode ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-slate-100 text-slate-500 border-slate-200'
                                                 }`}>
                                                 {task.department.name || task.department}
                                             </div>
@@ -546,7 +546,7 @@ const TaskPool = ({ viewMode }) => {
                                             </div>
                                             <div className="space-y-2 max-h-[160px] overflow-y-auto custom-scrollbar pr-1">
                                                 {task.subscriptionTasks?.map((subTask, idx) => (
-                                                    <div key={idx} className={`flex items-center justify-between p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-900/40 border-slate-800/50' : 'bg-white border-gray-100 shadow-sm hover:border-amber-500/30'}`}>
+                                                    <div key={idx} className={`flex items-center justify-between p-2.5 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-900/40 border-slate-800/50' : 'bg-white border-gray-100 shadow-sm hover:border-amber-500/30'}`}>
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] font-black text-slate-500">{idx+1}</div>
                                                             <div className="flex flex-col">
@@ -583,7 +583,7 @@ const TaskPool = ({ viewMode }) => {
                                                         <div
                                                             key={idx}
                                                             onClick={() => !isClaimedByOther && !isClaimedByMe && !item.completed && toggleChunk(task._id, idx)}
-                                                            className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${item.completed ? 'bg-emerald-500/5 border-emerald-500/10 opacity-60 grayscale cursor-default'
+                                                            className={`flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer ${item.completed ? 'bg-emerald-500/5 border-emerald-500/10 opacity-60 grayscale cursor-default'
                                                                 : isClaimedByMe ? 'bg-blue-500/10 border-blue-500/30 ring-1 ring-blue-500/20'
                                                                     : isClaimedByOther ? 'bg-slate-100 border-slate-200 opacity-40 grayscale cursor-default dark:bg-slate-800'
                                                                         : isSelected ? 'bg-blue-600 text-white border-blue-700 shadow-lg shadow-blue-500/20'
@@ -619,7 +619,7 @@ const TaskPool = ({ viewMode }) => {
                                                         </div>
                                                     );
                                                 }
-                                                return <div className={`text-center p-3 rounded-xl border border-dashed text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'border-slate-700 text-slate-500' : 'border-slate-300 text-slate-400'}`}>← Click to select Mission</div>;
+                                                return <div className={`text-center p-2.5 rounded-xl border border-dashed text-[10px] font-bold uppercase tracking-widest ${isDarkMode ? 'border-slate-700 text-slate-500' : 'border-slate-300 text-slate-400'}`}>← Click to select Mission</div>;
                                             })()}
                                         </div>
                                     ) : (
@@ -627,7 +627,7 @@ const TaskPool = ({ viewMode }) => {
                                             {task.checklist && task.checklist.length > 0 && (
                                                 <div className="space-y-2 max-h-[160px] overflow-y-auto custom-scrollbar pr-1 mb-4">
                                                     {task.checklist.map((item, idx) => (
-                                                        <div key={idx} className={`flex items-center justify-between p-3 rounded-xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-slate-50 border-gray-100'}`}>
+                                                        <div key={idx} className={`flex items-center justify-between p-2.5 rounded-xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-slate-50 border-gray-100'}`}>
                                                             <div className="flex items-center gap-3">
                                                                 <div className={`w-1.5 h-1.5 rounded-full ${isDarkMode ? 'bg-slate-700' : 'bg-slate-300'}`} />
                                                                 <span className={`text-[10px] font-black uppercase tracking-tight ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
@@ -661,7 +661,7 @@ const TaskPool = ({ viewMode }) => {
                             </div>
                             <button
                                 onClick={() => setIsCreateModalOpen(false)}
-                                className={`p-3 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                                className={`p-2.5 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/10 text-white hover:bg-white/20'}`}
                             >
                                 <FaTimes size={16} />
                             </button>
@@ -697,7 +697,7 @@ const TaskPool = ({ viewMode }) => {
                                         <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest ml-1">
                                             {newTask.poolType === 'subscription' ? 'Pipeline Sequence (Task Collection)' : 'Internal Checklist (Bullet Points)'}
                                         </label>
-                                        <div className={`p-3 rounded-xl border border-dashed transition-all ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                                        <div className={`p-2.5 rounded-xl border border-dashed transition-all ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                                             {newTask.poolType === 'subscription' ? (
                                                 <div className="space-y-4">
                                                     {/* Stage Creator Form */}
@@ -933,7 +933,7 @@ const TaskPool = ({ viewMode }) => {
                                 <p className={`text-[8px] font-black uppercase tracking-[0.3em] mb-1 ${isDarkMode ? 'text-indigo-500' : 'text-indigo-200'}`}>Market Intelligence</p>
                                 <h2 className="text-xl font-black tracking-tighter">{insightTask.title}</h2>
                             </div>
-                            <button onClick={() => setIsInsightModalOpen(false)} className={`p-3 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/20 text-white hover:bg-white/30'}`}>
+                            <button onClick={() => setIsInsightModalOpen(false)} className={`p-2.5 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/20 text-white hover:bg-white/30'}`}>
                                 <FaTimes size={16} />
                             </button>
                         </div>
@@ -997,7 +997,7 @@ const TaskPool = ({ viewMode }) => {
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     {chunks.map((hChunk, hIdx) => (
-                                                        <div key={hIdx} className={`p-3 rounded-xl flex items-center justify-between ${isDarkMode ? 'bg-slate-900/60' : 'bg-white shadow-sm'}`}>
+                                                        <div key={hIdx} className={`p-2.5 rounded-xl flex items-center justify-between ${isDarkMode ? 'bg-slate-900/60' : 'bg-white shadow-sm'}`}>
                                                             <div className="flex items-center gap-3">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
                                                                 <span className="text-[11px] font-bold">{hChunk.chunkText || hChunk.text}</span>
@@ -1019,7 +1019,7 @@ const TaskPool = ({ viewMode }) => {
             {isDocumentModalOpen && (
                 <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-[200] p-4" onClick={() => setIsDocumentModalOpen(false)}>
                     <div className={`w-full max-w-3xl rounded-[40px] shadow-2xl border overflow-hidden flex flex-col max-h-[90vh] ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
-                        <div className={`p-5 border-b flex justify-between items-center ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-indigo-600 text-white'}`}>
+                        <div className={`p-4 border-b flex justify-between items-center ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-indigo-600 text-white'}`}>
                             <div>
                                 <p className={`text-[8px] font-black uppercase tracking-[0.3em] mb-1 ${isDarkMode ? 'text-indigo-500' : 'text-indigo-200'}`}>Document Vault</p>
                                 <h2 className="text-xl font-black tracking-tighter">Shared Resources</h2>
@@ -1033,20 +1033,20 @@ const TaskPool = ({ viewMode }) => {
                                         Add Document
                                     </button>
                                 )}
-                                <button onClick={() => setIsDocumentModalOpen(false)} className={`p-3 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/20 text-white hover:bg-white/30'}`}>
+                                <button onClick={() => setIsDocumentModalOpen(false)} className={`p-2.5 rounded-xl transition-all active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-white/20 text-white hover:bg-white/30'}`}>
                                     <FaTimes size={16} />
                                 </button>
                             </div>
                         </div>
 
-                        <div className="p-6 overflow-y-auto space-y-4">
+                        <div className="p-4 overflow-y-auto space-y-4">
                             {documents.length === 0 ? (
                                 <div className="text-center py-10">
                                     <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">No Documents Available</p>
                                 </div>
                             ) : (
                                 documents.map((doc) => (
-                                    <div key={doc._id} className={`flex items-center justify-between p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-gray-200'}`}>
+                                    <div key={doc._id} className={`flex items-center justify-between p-3 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-gray-200'}`}>
                                         <div className="flex flex-col gap-1">
                                             <h3 className={`text-sm font-bold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>{doc.title}</h3>
                                             <span className="text-[9px] font-black uppercase tracking-widest text-indigo-500">

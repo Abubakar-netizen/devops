@@ -59,8 +59,8 @@ const EmployeeProject = () => {
     );
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 p-6 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
-      <div className={`mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between border-b pb-6 gap-4 sm:gap-6 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
+    <div className={`employee-projects-main min-h-screen transition-colors duration-300 p-4 pb-10 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
+      <div className={`mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between border-b pb-4 gap-3 sm:gap-4 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
         <div>
           <h1 className={`text-2xl sm:text-4xl font-black tracking-tight leading-tight ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
             My Portfolio
@@ -74,11 +74,11 @@ const EmployeeProject = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
         {projects.length === 0 ? (
-          <div className={`col-span-full py-32 rounded-[40px] border flex flex-col items-center justify-center text-center shadow-2xl transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-            <div className={`w-24 h-24 rounded-[32px] flex items-center justify-center mb-8 transform -rotate-6 transition-all duration-700 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-blue-500 shadow-xl' : 'bg-blue-50 text-blue-300'}`}>
-              <FaProjectDiagram size={40} />
+          <div className={`col-span-full py-20 rounded-[24px] border flex flex-col items-center justify-center text-center shadow-2xl transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 transform -rotate-6 transition-all duration-700 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-blue-500 shadow-xl' : 'bg-blue-50 text-blue-300'}`}>
+              <FaProjectDiagram size={28} />
             </div>
             <p className={`text-lg font-black tracking-tight ${isDarkMode ? 'text-slate-300' : 'text-gray-400'}`}>
               Project Standby
@@ -92,7 +92,7 @@ const EmployeeProject = () => {
             <div
               key={item._id}
               onClick={() => navigate(`/projects/${item._id}`)}
-              className={`group rounded-[32px] border transition-all duration-500 shadow-2xl overflow-hidden flex flex-col cursor-pointer active:scale-[0.98] ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20 hover:border-blue-900/50 hover:bg-slate-900/80' : 'bg-white border-gray-100 hover:border-blue-200 shadow-blue-900/5'}`}
+              className={`group rounded-[20px] border transition-all duration-500 shadow-2xl overflow-hidden flex flex-col cursor-pointer active:scale-[0.98] ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20 hover:border-blue-900/50 hover:bg-slate-900/80' : 'bg-white border-gray-100 hover:border-blue-200 shadow-blue-900/5'}`}
             >
               {/* Header */}
               <div className="p-6 sm:p-10 pb-2">

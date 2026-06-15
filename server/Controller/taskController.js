@@ -1017,12 +1017,13 @@ export const startTask = async (req, res) => {
       return res.status(403).json({ message: "Cannot start a task that is waiting for approval" });
     }
 
-    // Stop any other running tasks for this employee
-    await stopActiveTask(employeeId, "Task Started elsewhere");
-
     const now = new Date();
+
     // Always track who is starting/resuming for collaborative logic
     if (employeeId) {
+      // Stop any other running tasks for this employee
+      await stopActiveTask(employeeId, "Task Started elsewhere");
+
       if (!task.contributions) task.contributions = [];
       let contribution = task.contributions.find(c => c.employee.toString() === employeeId.toString());
       if (contribution) {

@@ -348,13 +348,13 @@ const Attendance = () => {
   };
 
   return (
-    <div className={`min-h-screen p-6 transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
-      <div className="mb-8">
+    <div className={`employee-attendance-page min-h-screen p-4 transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
+      <div className="mb-4">
         <h1 className={`text-4xl font-black tracking-tight ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>Attendance Logs</h1>
         <p className={`mt-1 font-medium italic ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>Your daily check-in and work duration history.</p>
       </div>
 
-      <div className="w-full flex gap-6 mb-4 overflow-x-auto pb-4 custom-scrollbar">
+      <div className="w-full flex gap-3 mb-4 overflow-x-auto pb-2 custom-scrollbar">
         <AttendenceCard
           title="Present Days"
           value={stats.present}
@@ -380,19 +380,19 @@ const Attendance = () => {
         />
       </div>
 
-      <div className={`rounded-3xl border overflow-hidden shadow-2xl transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-        <div className={`p-8 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50 border-gray-50'}`}>
+      <div className={`rounded-2xl border overflow-hidden shadow-2xl transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+        <div className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50 border-gray-50'}`}>
           <div>
             <h2 className={`text-xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>Attendance Details</h2>
-            <span className={`text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+            <span className={`text-[10px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-md ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
               History Ledger
             </span>
           </div>
 
-          <div className={`flex items-center gap-1 p-1 rounded-2xl ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
+          <div className={`flex items-center gap-1 p-1 rounded-lg ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
             <button
               onClick={() => setViewMode("ledger")}
-              className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${viewMode === "ledger"
+              className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${viewMode === "ledger"
                 ? "bg-blue-600 text-white shadow-lg"
                 : isDarkMode ? "text-slate-400 hover:text-white" : "text-gray-500 hover:text-gray-900"
                 }`}
@@ -401,7 +401,7 @@ const Attendance = () => {
             </button>
             <button
               onClick={() => setViewMode("calendar")}
-              className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${viewMode === "calendar"
+              className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${viewMode === "calendar"
                 ? "bg-blue-600 text-white shadow-lg"
                 : isDarkMode ? "text-slate-400 hover:text-white" : "text-gray-500 hover:text-gray-900"
                 }`}
@@ -418,28 +418,28 @@ const Attendance = () => {
               <table className="w-full text-[13px]">
                 <thead className={`${isDarkMode ? 'bg-slate-950' : 'bg-gray-50'} text-gray-400 font-black uppercase tracking-[0.2em] border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
                   <tr>
-                    <th className="px-8 py-6 text-left">Date</th>
-                    <th className="px-8 py-6 text-left">Check In</th>
-                    <th className="px-8 py-6 text-left">Check Out</th>
-                    <th className="px-8 py-6 text-left">Working Hours</th>
-                    <th className="px-8 py-6 text-left">Productive Time</th>
-                    <th className="px-8 py-6 text-left">Break Time</th>
-                    <th className="px-8 py-6 text-left">Awaiting Task</th>
-                    <th className="px-8 py-6 text-left">Dose Off Time</th>
-                    <th className="px-8 py-6 text-center">Status</th>
+                    <th className="px-4 py-3 text-left">Date</th>
+                    <th className="px-4 py-3 text-left">Check In</th>
+                    <th className="px-4 py-3 text-left">Check Out</th>
+                    <th className="px-4 py-3 text-left">Working Hours</th>
+                    <th className="px-4 py-3 text-left">Productive Time</th>
+                    <th className="px-4 py-3 text-left">Break Time</th>
+                    <th className="px-4 py-3 text-left">Awaiting Task</th>
+                    <th className="px-4 py-3 text-left">Dose Off Time</th>
+                    <th className="px-4 py-3 text-center">Status</th>
                   </tr>
                 </thead>
                 <tbody className={`divide-y ${isDarkMode ? 'divide-slate-800/50' : 'divide-gray-50'}`}>
                   {attendanceHistory.length > 0 ? (
                     attendanceHistory.map((item, index) => (
                       <tr key={index} className={`transition-all ${isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-gray-50/50'}`}>
-                        <td className={`px-8 py-5 font-black ${isDarkMode ? 'text-slate-300' : 'text-gray-800'}`}>{formatDate(item.date)}</td>
-                        <td className="px-8 py-5 text-gray-500 font-medium">{formatTime(item.firstCheckIn)}</td>
-                        <td className="px-8 py-5 text-gray-500 font-medium">{formatTime(item.lastCheckOut)}</td>
-                        <td className="px-8 py-5">
+                        <td className={`px-4 py-3 font-black ${isDarkMode ? 'text-slate-300' : 'text-gray-800'}`}>{formatDate(item.date)}</td>
+                        <td className="px-4 py-3 text-gray-500 font-medium">{formatTime(item.firstCheckIn)}</td>
+                        <td className="px-4 py-3 text-gray-500 font-medium">{formatTime(item.lastCheckOut)}</td>
+                        <td className="px-4 py-3">
                           <span className={`font-black text-base tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}>{formatDuration(item.totalWorkingDuration || item.workDuration)}</span>
                         </td>
-                        <td className="px-8 py-5">
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <span className="font-black text-base tracking-tighter text-blue-500">
                               {formatDuration(item.productiveDuration)}
@@ -449,22 +449,22 @@ const Attendance = () => {
                             )}
                           </div>
                         </td>
-                        <td className="px-8 py-5">
+                        <td className="px-4 py-3">
                           <span className="font-black text-base tracking-tighter text-purple-600">
                             {formatDuration(item.breakDuration || 0)}
                           </span>
                         </td>
-                        <td className="px-8 py-5">
+                        <td className="px-4 py-3">
                           <span className="font-black text-base tracking-tighter text-orange-500">
                             {formatDuration(item.awaitingAssignmentDuration || 0)}
                           </span>
                         </td>
-                        <td className="px-8 py-5">
+                        <td className="px-4 py-3">
                           <span className="font-black text-base tracking-tighter text-amber-600">
                             {formatDuration(item.doseOffDuration || 0)}
                           </span>
                         </td>
-                        <td className="px-8 py-5 text-center">
+                        <td className="px-4 py-3 text-center">
                           <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase border tracking-tight ${getStatusColors(item.status, isDarkMode)}`}>
                             {getStatusDisplay(item.status)}
                           </span>
@@ -479,10 +479,10 @@ const Attendance = () => {
             </div>
 
             {/* Mobile Card View */}
-            <div className="md:hidden p-4 space-y-4">
+            <div className="md:hidden p-3 space-y-3">
               {attendanceHistory.length > 0 ? (
                 attendanceHistory.map((item, index) => (
-                  <div key={index} className={`rounded-[24px] p-6 border transition-all duration-300 ${isDarkMode ? 'bg-slate-950/40 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-sm'}`}>
+                  <div key={index} className={`rounded-xl p-4 border transition-all duration-300 ${isDarkMode ? 'bg-slate-950/40 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-sm'}`}>
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">{formatDate(item.date)}</p>
@@ -496,7 +496,7 @@ const Attendance = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 mb-4 pt-4 border-t border-dashed border-gray-100 dark:border-slate-800">
+                    <div className="grid grid-cols-2 gap-2 mb-3 pt-3 border-t border-dashed border-gray-100 dark:border-slate-800">
                       <div>
                         <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest">In / Out</p>
                         <p className={`text-[11px] font-bold ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -512,7 +512,7 @@ const Attendance = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-gray-50/50 dark:bg-slate-900/50">
+                    <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-gray-50/50 dark:bg-slate-900/50">
                       <div className="text-center">
                         <p className="text-[7px] font-black text-purple-500 uppercase tracking-tighter mb-0.5">Break</p>
                         <p className="text-[9px] font-black text-purple-600">{formatDuration(item.breakDuration || 0).split(' ').slice(0, 2).join(' ')}</p>
@@ -534,12 +534,12 @@ const Attendance = () => {
             </div>
           </div>
         ) : (
-          <div className="p-8">
+          <div className="p-4">
             <div className="flex items-center justify-between mb-10 px-2 mt-4">
               <h3 className={`text-4xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
                 {currentMonth.toLocaleString("default", { month: "long", year: "numeric" })}
               </h3>
-              <div className={`flex items-center gap-1.5 p-1.5 rounded-2xl ${isDarkMode ? 'bg-slate-900/50 border border-slate-800/50' : 'bg-gray-100'}`}>
+              <div className={`flex items-center gap-1.5 p-1.5 rounded-lg ${isDarkMode ? 'bg-slate-900/50 border border-slate-800/50' : 'bg-gray-100'}`}>
                 <button
                   onClick={() => changeMonth(-1)}
                   className={`p-2.5 rounded-xl transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-800 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600 shadow-sm'}`}

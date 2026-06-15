@@ -115,6 +115,12 @@ const Sidebar = ({
       show: true,
     },
     {
+      text: "Slack Module",
+      icon: <IoPaperPlane size={18} />,
+      path: "/chat",
+      show: true,
+    },
+    {
       text: "Meetings",
       icon: <IoVideocamOutline size={18} />,
       path: "/meetings",
@@ -287,7 +293,7 @@ const Sidebar = ({
       >
         <div className="flex items-center gap-1.5">
           <SiTimescale size={16} className="text-white" />
-          <h1 className="text-sm font-black text-white tracking-tight">
+          <h1 className="text-base font-semibold text-white tracking-tight">
             Productive{" "}
             <span
               className={isDarkMode ? "text-indigo-400" : "text-indigo-200"}
@@ -316,7 +322,7 @@ const Sidebar = ({
         </div>
         {!isCollapsed && (
           <h1
-            className={`text-sm font-black tracking-tight leading-tight transition-colors duration-300 whitespace-nowrap text-white`}
+            className={`text-base font-semibold tracking-tight leading-tight transition-colors duration-300 whitespace-nowrap text-white`}
           >
             Productive{" "}
             <span
@@ -375,7 +381,7 @@ const Sidebar = ({
               </span>
 
               {!isCollapsed && (
-                <span className="text-[10px] font-bold tracking-wider whitespace-nowrap">
+                <span className="text-xs font-medium tracking-wide whitespace-nowrap">
                   {item.text}
                 </span>
               )}
@@ -421,7 +427,7 @@ const Sidebar = ({
             title="Developed by Ten Bit Solutions"
           >
             <div
-              className={`w-6 h-6 rounded-lg flex items-center justify-center font-black text-[8px] ${isDarkMode ? "bg-indigo-600 text-white" : "bg-white text-indigo-500 shadow-sm shadow-indigo-900/10"}`}
+              className={`w-6 h-6 rounded-lg flex items-center justify-center font-semibold text-[10px] ${isDarkMode ? "bg-indigo-600 text-white" : "bg-white text-indigo-500 shadow-sm shadow-indigo-900/10"}`}
             >
               TB
             </div>
@@ -432,7 +438,7 @@ const Sidebar = ({
           >
             Dev by{" "}
             <span
-              className={`${isDarkMode ? "text-indigo-400" : "text-white"} font-bold`}
+              className={`${isDarkMode ? "text-indigo-400" : "text-white"} font-medium`}
             >
               TenBit Solutions
             </span>
