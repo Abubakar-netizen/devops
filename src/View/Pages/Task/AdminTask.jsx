@@ -19,10 +19,12 @@ import {
   FaEdit,
   FaTrash,
   FaCheck,
+  FaFileCsv,
 } from "react-icons/fa";
 import CountdownTimer from "../../Components/CountdownTimer";
 import TaskComments from "../../Components/TaskComments";
 import UniversalComments from "../../Components/UniversalComments";
+import TaskCSVModal from "./TaskCSVModal";
 import { socket } from "../../../socket";
 import { getOverdueString, formatDateConsistent } from "../../../utils/dateHelpers";
 
@@ -58,6 +60,8 @@ const AdminTask = () => {
   const [reassignReason, setReassignReason] = useState("");
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
 
   const [employees, setEmployees] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -676,19 +680,19 @@ const AdminTask = () => {
     <div className={`p-4 min-h-screen transition-all duration-500 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
       <div className={`mb-6 flex flex-col md:flex-row items-start md:items-center justify-between border-b pb-6 gap-6 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
         <div>
-          <h1 className={`text-2xl font-black tracking-tight mb-2 ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
+          <h1 className={`text-xl font-semibold tracking-tight mb-2 ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
             Task Management Center
           </h1>
-          <p className={`font-medium italic ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>
+          <p className={`font-normal italic ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>
             Project Tasks & Performance
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 w-full md:w-auto md:flex md:gap-4 mt-4 md:mt-0">
+        <div className="grid grid-cols-3 gap-1.5 w-full md:w-auto md:flex md:gap-2.5 mt-4 md:mt-0">
           <PermissionGate permissions={["tasks:manual_entry"]}>
             <button
               onClick={() => setManualModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-amber-500 border border-amber-900/30 hover:bg-slate-700' : 'bg-white text-amber-600 border border-amber-100 hover:bg-amber-50'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-amber-500 border border-amber-900/30 hover:bg-slate-700' : 'bg-white text-amber-600 border border-amber-100 hover:bg-amber-50'}`}
             >
               <FaPlus size={10} className="md:w-3 md:h-3" /> 
               <span>Manual<span className="hidden md:inline"> Entry</span></span>
@@ -697,16 +701,25 @@ const AdminTask = () => {
           <PermissionGate permissions={["tasks:bulk_deploy"]}>
             <button
               onClick={() => setBulkModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50'}`}
             >
               <FaPlus size={10} className="md:w-3 md:h-3" /> 
               <span>Bulk<span className="hidden md:inline"> Deploy</span></span>
             </button>
           </PermissionGate>
+          {(user?.role === 'admin' || user?.role === 'superadmin' || user?.designation?.toLowerCase().includes('admin')) && (
+            <button
+              onClick={() => setCsvModalOpen(true)}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-indigo-500 border border-indigo-900/30 hover:bg-slate-700' : 'bg-white text-indigo-600 border border-indigo-100 hover:bg-indigo-50'}`}
+            >
+              <FaFileCsv size={10} className="md:w-3 md:h-3" /> 
+              <span>Import<span className="hidden md:inline"> CSV</span></span>
+            </button>
+          )}
           <PermissionGate permissions={["tasks:assign_task"]}>
             <button
               onClick={() => setAssignModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-black uppercase text-[7px] md:text-[8px] tracking-widest md:tracking-[0.4em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500' : 'bg-blue-600 text-white shadow-blue-900/10 hover:bg-blue-700'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500' : 'bg-blue-600 text-white shadow-blue-900/10 hover:bg-blue-700'}`}
             >
               <FaPlus size={10} className="md:w-3 md:h-3" /> 
               <span>Assign<span className="hidden md:inline"> Task</span></span>
@@ -2100,7 +2113,7 @@ const AdminTask = () => {
 
                 {/* Right Column - All Input Fields (2/3 width) */}
                 <div className="md:w-2/3 space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">ASSIGNED BY</label>
                       <select
@@ -2123,11 +2136,8 @@ const AdminTask = () => {
                         onChange={(e) => setManualTask({ ...manualTask, assignDate: e.target.value })}
                       />
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">Client Partner</label>
+                      <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">CLIENT PARTNER</label>
                       <select
                         className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-amber-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-amber-400 focus:border-transparent'}`}
                         value={manualTask.client || ""}
@@ -2139,7 +2149,9 @@ const AdminTask = () => {
                         ))}
                       </select>
                     </div>
+                  </div>
 
+                  <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">DEADLINE (WORK DATE & TIME)</label>
                       <input
@@ -2149,9 +2161,6 @@ const AdminTask = () => {
                         onChange={(e) => setManualTask({ ...manualTask, date: e.target.value })}
                       />
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">PROJECT (OPTIONAL)</label>
                       <select
@@ -2465,6 +2474,12 @@ const AdminTask = () => {
           </div>
         </div>
       )}
+      <TaskCSVModal
+        isOpen={csvModalOpen}
+        onClose={() => setCsvModalOpen(false)}
+        employees={employees}
+        onSuccess={fetchData}
+      />
     </div>
   );
 };

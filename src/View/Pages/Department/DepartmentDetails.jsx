@@ -106,7 +106,7 @@ const DepartmentDetails = () => {
                                                 src={`${API_BASE_URL}${department.head.profilePicture}`}
                                                 alt={department.head.fullName}
                                                 className="w-full h-full object-cover"
-                                            />
+                                             onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(department.head.fullName || department.head.name || "User")}&background=random&color=fff&rounded=true`; }} />
                                         ) : (
                                             <div className={`w-full h-full flex items-center justify-center text-2xl font-bold ${isDarkMode ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500"}`}>
                                                 {department.head.fullName?.charAt(0)}
@@ -212,7 +212,7 @@ const DepartmentDetails = () => {
                                             <div className="flex items-center gap-4">
                                                 <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-200 dark:bg-blue-800">
                                                     {member.profilePicture ? (
-                                                        <img src={`${API_BASE_URL}${member.profilePicture}`} alt="" className="w-full h-full object-cover" />
+                                                        <img src={`${API_BASE_URL}${member.profilePicture}`} alt="" className="w-full h-full object-cover"  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member?.fullName || member?.name || "User")}&background=random&color=fff&rounded=true`; }} />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center font-bold text-slate-500">
                                                             {member.fullName?.charAt(0)}

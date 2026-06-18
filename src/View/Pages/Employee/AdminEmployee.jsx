@@ -402,7 +402,7 @@ const AdminEmployee = () => {
                           src={`${API_BASE_URL}${emp.profilePicture}`}
                           alt={emp.fullName}
                           className="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm"
-                        />
+                         onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`; }} />
                       ) : (
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold ${isDarkMode ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
                           {emp.fullName.charAt(0)}
@@ -562,7 +562,7 @@ const AdminEmployee = () => {
                       src={`${API_BASE_URL}${emp.profilePicture}`}
                       alt={emp.fullName}
                       className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
-                    />
+                     onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`; }} />
                   ) : (
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center font-black text-xl ${isDarkMode ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
                       {emp.fullName.charAt(0)}

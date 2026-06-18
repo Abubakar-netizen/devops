@@ -26,6 +26,12 @@ html, body, #root {
   padding: 0;
 }
 
+html, body, #root, #root * {
+  letter-spacing: 0.035em !important;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   background-color: var(--bg-primary);
   color: var(--text-main);

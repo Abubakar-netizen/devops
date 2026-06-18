@@ -33,21 +33,21 @@ const SlackSidebar = ({ rooms, activeRoom, setActiveRoom, isDarkMode, user, onRo
     if (room.type === "direct") {
       const other = room.members?.find(m => m._id !== user?._id);
       if (other?.profilePicture) {
-        return <img src={`${API_BASE_URL}${other.profilePicture}`} className="w-full h-full object-cover rounded" alt="" />;
+        return <img src={`${API_BASE_URL}${other.profilePicture}`} className="w-full h-full object-cover rounded" alt=""  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(other?.fullName || other?.name || "User")}&background=random&color=fff&rounded=true`; }} />;
       }
       const name = other?.fullName || "?";
-      return <span className="text-[11px] font-bold text-white">{name.charAt(0).toUpperCase()}</span>;
+      return <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff&rounded=true`} className="w-full h-full object-cover rounded" alt="" />;
     }
     return null;
   };
 
   // Sidebar colors to match Slack
-  const bg = isDarkMode ? '#19171D' : '#3F0E40';
-  const bgHover = isDarkMode ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.06)';
-  const bgActive = '#1264a3';
-  const textColor = 'rgba(255,255,255,0.7)';
+  const bg = isDarkMode ? '#0f172a' : '#1e3a8a';
+  const bgHover = isDarkMode ? 'rgba(59,130,246,0.12)' : 'rgba(255,255,255,0.12)';
+  const bgActive = '#2563eb';
+  const textColor = isDarkMode ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.85)';
   const textActive = '#ffffff';
-  const sectionColor = 'rgba(255,255,255,0.55)';
+  const sectionColor = isDarkMode ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.7)';
   const borderColor = isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.08)';
 
   const SectionHeader = ({ title, section, showPlus, onPlusClick }) => (
@@ -79,22 +79,20 @@ const SlackSidebar = ({ rooms, activeRoom, setActiveRoom, isDarkMode, user, onRo
     const isActive = activeRoom?._id === room._id;
     const name = getRoomName(room);
     return (
-      <div
-        onClick={() => setActiveRoom(room)}
-        className="flex items-center gap-2 mx-2 px-3 py-[5px] rounded cursor-pointer text-[14px] transition-all"
+      <div className="flex items-center gap-2 mx-2 px-3 py-[5px] rounded cursor-pointer text-[14px] transition-all"
         style={{
           background: isActive ? bgActive : 'transparent',
           color: isActive ? textActive : textColor,
           fontWeight: isActive ? 600 : 400,
         }}
         onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = bgHover; }}
-        onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = isActive ? bgActive : 'transparent'; }}
+        onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
       >
         {showAvatar ? (
-          <div className="w-5 h-5 rounded flex-shrink-0 flex items-center justify-center overflow-hidden relative" style={{ background: '#6b7280' }}>
+             <div className="w-5 h-5 rounded flex-shrink-0 flex items-center justify-center overflow-hidden relative" style={{ background: '#64748b' }}>
             {getAvatar(room)}
             {/* Online dot */}
-            <div className="absolute -bottom-[1px] -right-[1px] w-[8px] h-[8px] rounded-full border-[1.5px]" style={{ borderColor: bg, background: '#2bac76' }} />
+             <div className="absolute -bottom-[1px] -right-[1px] w-[8px] h-[8px] rounded-full border-[1.5px]" style={{ borderColor: bg, background: '#22c55e' }} />
           </div>
         ) : (
           <span className="flex-shrink-0 opacity-70">{icon}</span>

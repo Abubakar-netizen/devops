@@ -77,17 +77,17 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
   };
 
   const getRoomIcon = () => {
-    if (activeRoom?.type === "department") return <FiLock size={18} style={{ color: isDarkMode ? '#ababad' : '#616061' }} />;
-    if (activeRoom?.type === "group") return <FiHash size={18} style={{ color: isDarkMode ? '#ababad' : '#616061' }} />;
+    if (activeRoom?.type === "department") return <FiLock size={18} style={{ color: textSecondary }} />;
+    if (activeRoom?.type === "group") return <FiHash size={18} style={{ color: textSecondary }} />;
     return null;
   };
 
-  const headerBorder = isDarkMode ? '#383a3b' : '#e8e8e8';
-  const bgColor = isDarkMode ? '#1a1d21' : '#ffffff';
-  const textPrimary = isDarkMode ? '#d1d2d3' : '#1d1c1d';
-  const textSecondary = isDarkMode ? '#ababad' : '#616061';
-  const inputBg = isDarkMode ? '#222529' : '#fff';
-  const inputBorder = isDarkMode ? '#565856' : '#868686';
+  const headerBorder = isDarkMode ? '#334155' : '#e2e8f0';
+  const bgColor = isDarkMode ? '#020617' : '#f8fafc';
+  const textPrimary = isDarkMode ? '#f1f5f9' : '#1e293b';
+  const textSecondary = isDarkMode ? '#94a3b8' : '#64748b';
+  const inputBg = isDarkMode ? '#1e293b' : '#ffffff';
+  const inputBorder = isDarkMode ? '#475569' : '#cbd5e1';
 
   return (
     <div className="flex flex-col h-full" style={{ background: bgColor }}>
@@ -112,16 +112,16 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
                 }}
               >
                 {m?.profilePicture ? (
-                  <img src={`${API_BASE_URL}${m.profilePicture}`} className="w-full h-full object-cover" alt="" />
+                  <img src={`${API_BASE_URL}${m.profilePicture}`} className="w-full h-full object-cover" alt=""  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(m?.fullName || m?.name || "User")}&background=random&color=fff&rounded=true`; }} />
                 ) : (
-                  m?.fullName?.charAt(0)?.toUpperCase() || '?'
+                  <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(m?.fullName || m?.name || "User")}&background=random&color=fff&rounded=true`} className="w-full h-full object-cover" alt="" />
                 )}
               </div>
             ))}
             {(activeRoom?.members?.length || 0) > 4 && (
               <div
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold"
-                style={{ border: `2px solid ${bgColor}`, background: isDarkMode ? '#383a3b' : '#e0e0e0', color: textSecondary }}
+                style={{ border: `2px solid ${bgColor}`, background: isDarkMode ? '#334155' : '#e2e8f0', color: textSecondary }}
               >
                 +{(activeRoom?.members?.length || 0) - 4}
               </div>
@@ -141,13 +141,13 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
         ) : messages.length === 0 ? (
           <div className="flex flex-col justify-end h-full pb-6">
             <div className="mb-6">
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ background: isDarkMode ? '#222529' : '#f0f0f0' }}>
+               <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ background: isDarkMode ? '#1e293b' : '#e2e8f0' }}>
                 {activeRoom?.type === "direct" ? (
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm" style={{ background: '#6b7280' }}>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm" style={{ background: '#64748b' }}>
                     {getRoomName().charAt(0).toUpperCase()}
                   </div>
                 ) : (
-                  <FiHash size={24} style={{ color: '#1264a3' }} />
+                  <FiHash size={24} style={{ color: '#2563eb' }} />
                 )}
               </div>
               <h3 className="text-[22px] font-[900] mb-1" style={{ color: textPrimary }}>
@@ -172,17 +172,17 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
                     key={msg._id || index}
                     className="flex px-1 py-0.5 -mx-1 rounded transition-colors group"
                     style={{ marginTop: showHeader && index > 0 ? '16px' : '1px' }}
-                    onMouseEnter={e => e.currentTarget.style.background = isDarkMode ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+         onMouseEnter={e => e.currentTarget.style.background = isDarkMode ? 'rgba(59,130,246,0.08)' : 'rgba(0,0,0,0.04)'}
+         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
                     {/* Avatar column */}
                     <div className="w-10 flex-shrink-0 flex justify-center">
                       {showHeader ? (
-                        <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm overflow-hidden mt-0.5" style={{ background: '#6b7280' }}>
+                         <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm overflow-hidden mt-0.5" style={{ background: '#64748b' }}>
                           {msg.sender?.profilePicture ? (
-                            <img src={`${API_BASE_URL}${msg.sender.profilePicture}`} className="w-full h-full object-cover" alt="" />
+                            <img src={`${API_BASE_URL}${msg.sender.profilePicture}`} className="w-full h-full object-cover" alt=""  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(msg.sender?.fullName || msg.sender?.name || "User")}&background=random&color=fff&rounded=true`; }} />
                           ) : (
-                            msg.sender?.fullName?.charAt(0)?.toUpperCase() || '?'
+                            <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(msg.sender?.fullName || msg.sender?.name || "User")}&background=random&color=fff&rounded=true`} className="w-full h-full object-cover" alt="" />
                           )}
                         </div>
                       ) : (
@@ -204,7 +204,7 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
                           </span>
                         </div>
                       )}
-                      <div className="text-[15px] leading-[1.46] break-words whitespace-pre-wrap" style={{ color: isDarkMode ? '#d1d2d3' : '#1d1c1d' }}>
+                      <div className="text-[15px] leading-[1.46] break-words whitespace-pre-wrap" style={{ color: textPrimary }}>
                         {msg.content}
                       </div>
                     </div>
@@ -236,9 +236,9 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
             placeholder={`Message ${activeRoom?.type !== 'direct' ? '#' : ''}${getRoomName()}`}
             className="w-full px-4 py-3 resize-none focus:outline-none text-[15px]"
             style={{
-              background: 'transparent',
-              color: textPrimary,
-              caretColor: '#1264a3',
+               background: 'transparent',
+               color: textPrimary,
+               caretColor: '#2563eb',
             }}
             rows="1"
           />

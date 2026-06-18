@@ -2471,3 +2471,62 @@ export const getAllActiveTasks = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+export const importTasksCsv = async (req, res) => {
+  try {
+    const { employeeId, rows, assignedBy } = req.body;
+    if (!employeeId || !rows || !Array.isArray(rows)) {
+      return res.status(400).json({ message: "Employee ID and rows are required." });
+    }
+
+    const employee = await Employee.findById(employeeId);
+    if (!employee) {
+      return res.status(404).json({ message: "Employee not found." });
+    }
+
+    let importedCount = 0;
+
+    for (const row of rows) {
+      if (!row.Title) continue;
+      
+      const checklist = [];
+      if (row.Checklist) {
+        const items = row.Checklist.split('|');
+        for (const item of items) {
+          if (item.trim()) {
+            checklist.push({ text: item.trim(), completed: false, assignedTo: employeeId });
+          }
+        }
+      }
+
+      let date = undefined;
+      if (row.DueDate) {
+        date = new Date(row.DueDate);
+      }
+
+      const weightage = parseFloat(row.Weightage) || 0;
+      const status = row.Status || "Pending";
+
+      const newTask = new Task({
+        employee: employeeId,
+        employees: [employeeId],
+        title: row.Title,
+        description: row.Description || "",
+        date: date,
+        weightage: weightage,
+        status: status,
+        checklist: checklist,
+        assignedBy: assignedBy || null,
+        poolType: "individual"
+      });
+
+      await newTask.save();
+      importedCount++;
+    }
+
+    res.status(200).json({ message: `Successfully imported ${importedCount} tasks.` });
+  } catch (error) {
+    console.error("Error importing tasks CSV:", error);
+    res.status(500).json({ message: "Server error importing tasks CSV.", error: error.message });
+  }
+};

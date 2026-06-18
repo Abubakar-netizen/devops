@@ -219,9 +219,9 @@ const CreateChatModal = ({ isOpen, onClose, user, isDarkMode, onRoomCreated }) =
                     {/* Avatar */}
                     <div className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center text-white font-bold text-sm overflow-hidden" style={{ background: '#6b7280' }}>
                       {emp.profilePicture ? (
-                        <img src={`${API_BASE_URL}${emp.profilePicture}`} className="w-full h-full object-cover" alt="" />
+                        <img src={`${API_BASE_URL}${emp.profilePicture}`} className="w-full h-full object-cover" alt=""  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`; }} />
                       ) : (
-                        emp.fullName?.charAt(0).toUpperCase() || '?'
+                        <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`} className="w-full h-full object-cover" alt="" />
                       )}
                     </div>
                     <div className="ml-3 flex-1 min-w-0">

@@ -619,8 +619,8 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
   }
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[120] p-4 animate-fadeIn">
-      <div className={`w-[80vw] max-w-[80vw] rounded-2xl shadow-2xl p-0 max-h-[95vh] flex flex-col overflow-hidden border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+    <div className="fixed inset-0 bg-slate-950/80 flex items-center justify-center z-[120] p-4 animate-fadeIn">
+      <div className={`w-[80vw] max-w-[80vw] rounded-lg shadow-2xl p-0 max-h-[95vh] flex flex-col overflow-hidden border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
         <div className={`p-3 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50'}`}>
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-linear-to-br from-[#5aa9ff] to-[#8b5cf6] flex items-center justify-center text-white font-bold text-sm shadow-sm border border-white/10">
@@ -636,7 +636,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
             </div>
           </div>
 
-          <div className={`hidden md:flex items-center gap-2 px-4 py-1.5 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+          <div className={`hidden md:flex items-center gap-2 px-4 py-1.5 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
             <div className="flex flex-col">
               <span className="text-[8px] font-black text-gray-400  tracking-widest mb-0.5 ml-1">Start</span>
               <input
@@ -660,16 +660,16 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowPreview(true)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-[9px]  tracking-widest transition-all shadow active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg font-black text-[9px]  tracking-widest transition-all shadow active:scale-95 cursor-pointer border-none ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
             >
               👁️ Preview
             </button>
 
             <button
               onClick={onClose}
-              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all shadow active:scale-95 cursor-pointer border-none text-sm ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-400' : 'bg-white hover:bg-gray-50 text-gray-400'}`}
+              className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all shadow active:scale-95 cursor-pointer border-none text-sm ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-400' : 'bg-white hover:bg-gray-50 text-gray-400'}`}
             >
-              ✕
+              ✖
             </button>
           </div>
         </div>
@@ -688,7 +688,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
             </div>
           ) : (
             <>
-              <div className={`p-5 md:p-6 shadow-xl rounded-[24px] border relative overflow-hidden transition-all duration-300 mb-8 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+              <div className={`p-5 md:p-6 shadow-xl rounded-lg border relative overflow-hidden transition-all duration-300 mb-8 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
                 <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-blue-500 via-purple-500 to-blue-500 opacity-60"></div>
 <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-4 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]"></span>
@@ -816,7 +816,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
               </div>
 
 <div className="flex gap-4">
-                <div className={`p-6 md:p-8 shadow-2xl rounded-xl border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 65%' }}>
+                <div className={`p-6 md:p-8 shadow-2xl rounded-lg border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 65%' }}>
                   <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                     Activity Breakdown
@@ -825,7 +825,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                     <Bar data={trendData} options={trendOptions} />
                   </div>
                 </div>
-                <div className={`p-6 md:p-8 shadow-2xl rounded-xl border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 35%' }}>
+                <div className={`p-6 md:p-8 shadow-2xl rounded-lg border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`} style={{ flex: '0 0 35%' }}>
                   <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                     <span className="w-2 h-2 rounded-full bg-purple-500"></span>
                     Resource Allocation
@@ -841,7 +841,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                 </div>
               </div>
 
-              <div className={`p-6 md:p-8 shadow-2xl rounded-xl border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+              <div className={`p-6 md:p-8 shadow-2xl rounded-lg border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
                 <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                   Task Velocity Trend
@@ -851,7 +851,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                 </div>
               </div>
 
-              <div className={`p-6 md:p-8 shadow-2xl rounded-[32px] border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'
+              <div className={`p-6 md:p-8 shadow-2xl rounded-lg border relative overflow-hidden transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'
               }`}>
 <h3 className="text-[10px] font-bold tracking-[0.2em] text-gray-400 mb-6 flex items-center gap-3">
                       <span className="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -918,7 +918,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                                   <td colSpan="8" className="p-6">
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fadeIn">
                                       <div className="space-y-4">
-                                        <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+                                        <div className={`p-4 rounded-lg border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
                                           <div className="flex items-center gap-2 mb-2">
                                             <FaInfoCircle className="text-blue-500" size={12} />
                                             <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Task Description</p>
@@ -929,11 +929,11 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                                         </div>
 
                                         <div className="flex gap-4">
-                                          <div className={`flex-1 p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+                                          <div className={`flex-1 p-4 rounded-lg border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
 <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Impact (Weightage)</p>
                                              <p className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{task.weightage || 0}%</p>
                                           </div>
-                                          <div className={`flex-1 p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+                                          <div className={`flex-1 p-4 rounded-lg border ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-white border-gray-100'}`}>
 <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Overdue Status</p>
                                              {task.overdueTime || (task.wasOriginallyLate && getOverdueString(task)) ? (
                                                <span className="text-xs font-bold text-rose-500 uppercase flex items-center gap-1">
@@ -948,7 +948,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                                         </div>
 
                                         {(task.submissionLink || task.submissionComment) && (
-                                          <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
+                                          <div className={`p-4 rounded-lg border ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
                                             <p className={`text-[9px] font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-emerald-500' : 'text-emerald-600'}`}>Submitted Deliverable</p>
                                             {task.submissionLink && (
                                               <a href={task.submissionLink} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs font-black text-blue-500 hover:underline mb-2">
@@ -964,7 +964,7 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
                                         )}
                                       </div>
 
-                                      <div className={`p-6 rounded-2xl border h-full ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                                      <div className={`p-6 rounded-lg border h-full ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
                                         <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-4">Task Checklist</p>
                                         {task.checklist && task.checklist.length > 0 ? (
                                           <div className="space-y-3">
@@ -1000,13 +1000,13 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
       </div>
 
       {showPreview && (
-        <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-[200] p-4 animate-fadeIn">
+        <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-[200] p-4 animate-fadeIn">
           <div className="w-full max-w-5xl h-[95vh] flex flex-col items-center gap-4">
             <div className="flex justify-between w-full max-w-5xl">
               <h2 className="text-white font-bold uppercase tracking-widest text-xs">Landscape Report Preview</h2>
               <div className="flex gap-2">
-                <button onClick={generatePDF} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[9px] font-bold uppercase tracking-widest hover:bg-emerald-700 transition-all cursor-pointer">Save PDF</button>
-                <button onClick={() => setShowPreview(false)} className="bg-white/10 text-white px-4 py-2 rounded-xl text-[9px] font-bold uppercase tracking-widest hover:bg-white/20 transition-all cursor-pointer">Close</button>
+                <button onClick={generatePDF} className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-emerald-700 transition-all cursor-pointer">Save PDF</button>
+                <button onClick={() => setShowPreview(false)} className="bg-white/10 text-white px-4 py-2 rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-white/20 transition-all cursor-pointer">Close</button>
               </div>
             </div>
 
@@ -1120,3 +1120,4 @@ const ReportModal = ({ employee, onClose, isPrintMode = false, initStartDate, in
 };
 
 export default ReportModal;
+

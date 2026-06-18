@@ -107,9 +107,9 @@ const ChatRoom = ({ room, user, isDarkMode }) => {
             {room.members.slice(0, 3).map((m, i) => (
               <div key={i} className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold ${isDarkMode ? 'border-slate-900 bg-slate-700' : 'border-white bg-slate-200'}`}>
                 {m.profilePicture ? (
-                  <img src={`${API_BASE_URL}${m.profilePicture}`} className="w-full h-full rounded-full object-cover" />
+                  <img src={`${API_BASE_URL}${m.profilePicture}`} className="w-full h-full rounded-full object-cover"  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(m?.fullName || m?.name || "User")}&background=random&color=fff&rounded=true`; }} />
                 ) : (
-                  <span>{m.fullName?.charAt(0) || <FiUser />}</span>
+                  <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(m?.fullName || m?.name || "User")}&background=random&color=fff&rounded=true`} className="w-full h-full rounded-full object-cover" alt="" />
                 )}
               </div>
             ))}
@@ -136,9 +136,9 @@ const ChatRoom = ({ room, user, isDarkMode }) => {
                 {!isMe && showAvatar && (
                   <div className="mr-3 mt-1 w-8 h-8 rounded-full bg-indigo-100 flex-shrink-0 flex items-center justify-center text-indigo-800 font-bold text-xs overflow-hidden">
                     {msg.sender.profilePicture ? (
-                       <img src={`${API_BASE_URL}${msg.sender.profilePicture}`} className="w-full h-full object-cover" />
+                       <img src={`${API_BASE_URL}${msg.sender.profilePicture}`} className="w-full h-full object-cover"  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(msg.sender?.fullName || msg.sender?.name || "User")}&background=random&color=fff&rounded=true`; }} />
                     ) : (
-                      msg.sender.fullName.charAt(0)
+                      <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(msg.sender?.fullName || msg.sender?.name || "User")}&background=random&color=fff&rounded=true`} className="w-full h-full object-cover" alt="" />
                     )}
                   </div>
                 )}

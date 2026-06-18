@@ -5,7 +5,6 @@ import { API_BASE_URL } from "../../../config";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
 import {
-  FaTasks,
   FaLink,
   FaCalendarCheck,
   FaProjectDiagram,
@@ -60,20 +59,6 @@ const EmployeeProject = () => {
 
   return (
     <div className={`employee-projects-main min-h-screen transition-colors duration-300 p-4 pb-10 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
-      <div className={`mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between border-b pb-4 gap-3 sm:gap-4 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
-        <div>
-          <h1 className={`text-2xl sm:text-4xl font-black tracking-tight leading-tight ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
-            My Portfolio
-          </h1>
-          <p className={`mt-1 text-[10px] sm:text-sm font-bold uppercase tracking-widest italic ${isDarkMode ? 'text-slate-500' : 'text-blue-400'}`}>
-            Active Directives
-          </p>
-        </div>
-        <div className={`w-full sm:w-auto font-black uppercase text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.25em] px-6 py-3 rounded-xl sm:rounded-2xl border shadow-lg transition-all text-center ${isDarkMode ? 'bg-slate-900 border-slate-800 text-blue-400 shadow-blue-950/20' : 'bg-white border-gray-100 text-gray-400 shadow-blue-900/5'}`}>
-          {projects.length} ACTIVE {projects.length === 1 || projects.length === 0 ? "NODE" : "NODES"}
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
         {projects.length === 0 ? (
           <div className={`col-span-full py-20 rounded-[24px] border flex flex-col items-center justify-center text-center shadow-2xl transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
@@ -95,8 +80,8 @@ const EmployeeProject = () => {
               className={`group rounded-[20px] border transition-all duration-500 shadow-2xl overflow-hidden flex flex-col cursor-pointer active:scale-[0.98] ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20 hover:border-blue-900/50 hover:bg-slate-900/80' : 'bg-white border-gray-100 hover:border-blue-200 shadow-blue-900/5'}`}
             >
               {/* Header */}
-              <div className="p-6 sm:p-10 pb-2">
-                <div className="flex justify-between items-start mb-6 sm:mb-8">
+              <div className="p-4 sm:p-6 pb-2">
+                <div className="flex justify-between items-start mb-4 sm:mb-5">
                   <div className="min-w-0 pr-4">
                     <h3 className={`text-xl sm:text-3xl font-black transition-colors mb-2 tracking-tighter truncate ${isDarkMode ? 'text-white group-hover:text-blue-400' : 'text-gray-800 group-hover:text-blue-600'}`}>
                       {item.name}
@@ -135,14 +120,14 @@ const EmployeeProject = () => {
                   </div>
                 </div>
 
-                <p className={`text-sm font-medium leading-relaxed italic line-clamp-2 h-12 mb-10 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                <p className={`text-sm font-medium leading-relaxed italic line-clamp-2 h-12 mb-6 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
                   "{item.description}"
                 </p>
 
                 {/* Progress Bar */}
-                <div className="mb-8 sm:mb-10">
+                <div className="mb-5 sm:mb-6">
                   <div className="flex flex-col sm:flex-row sm:justify-between gap-2 sm:gap-0 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">
-                    <span>MISSION COMPLETION STATUS</span>
+                    <span>PROJECT COMPLETION</span>
                     <span className={`w-fit px-4 py-1 rounded-full text-blue-500 font-mono shadow-lg ${isDarkMode ? 'bg-slate-950/50 border border-slate-800' : 'bg-blue-50'}`}>
                       {Math.round(item.milestones?.reduce((acc, m) => acc + (m.progress || 0), 0) / (item.milestones?.length || 1))}%
                     </span>
@@ -156,19 +141,15 @@ const EmployeeProject = () => {
                     ></div>
                   </div>
                 </div>
-              </div >
+              </div>
 
               {/* Milestones List */}
-              <div className={`flex-1 border-t p-6 sm:p-8 space-y-4 ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
-                <div className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-3">
-                  <FaTasks className="text-blue-500 opacity-50" /> Objective Key Milestones
-                </div>
-
-                <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                  {item.milestones?.map((m) => (
+              <div className={`flex-1 border-t p-4 sm:p-5 space-y-3 ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
+                <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                {item.milestones?.map((m) => (
                     <div
                       key={m._id}
-                      className={`py-6 px-6 rounded-3xl border shadow-sm hover:shadow-md transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}
+                      className={`py-7 px-7 rounded-3xl border shadow-sm hover:shadow-md transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}
                     >
                       <div className="flex justify-between items-center mb-4">
                         <span className={`text-sm font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
@@ -216,7 +197,7 @@ const EmployeeProject = () => {
                     </div>
                   ))}
                 </div>
-              </div >
+              </div>
 
               {/* Footer Info */}
               <div className={`px-6 sm:px-10 py-5 sm:py-6 border-t flex flex-col xs:flex-row justify-between items-center gap-4 text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.25em] transition-colors duration-500 ${isDarkMode ? 'bg-slate-950/80 border-slate-800' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
@@ -234,10 +215,10 @@ const EmployeeProject = () => {
                   {Math.ceil((new Date(item.endDate) - new Date()) / (1000 * 60 * 60 * 24))} DAYS REMAINING
                 </span>
               </div>
-            </div >
+            </div>
           ))
         )}
-      </div >
+      </div>
 
       {/* Project Chat Modal */}
       {
@@ -276,7 +257,7 @@ const EmployeeProject = () => {
             </div>
           </div>
         )}
-    </div >
+    </div>
   );
 };
 

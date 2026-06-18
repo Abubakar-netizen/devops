@@ -3,7 +3,6 @@ import axios from "axios";
 import { API_BASE_URL } from "../../../config";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
-import AttendenceCard from "../../../component/Attendence/AttendenceCard";
 import { getActiveOffDays } from "../../../utils/dateHelpers";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
@@ -38,8 +37,7 @@ const Attendance = () => {
     late: 0,
   });
 
-  // Calendar State
-  const [viewMode, setViewMode] = useState("calendar"); // "ledger" or "calendar"
+  // Month Navigation
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [settings, setSettings] = useState({ weeklyOffs: [0] });
   const [holidays, setHolidays] = useState([]);
@@ -267,15 +265,15 @@ const Attendance = () => {
               setIsDetailsModalOpen(true);
             }
           }}
-          className={`min-h-[110px] p-2 border rounded-2xl flex flex-col justify-between text-[10px] transition-all hover:shadow-lg hover:-translate-y-1 cursor-pointer ${statusColor} ${isToday
-            ? `ring-2 ring-blue-500 ring-offset-2 scale-[1.02] z-10 ${isDarkMode ? "ring-offset-slate-900" : "ring-offset-white"}`
+          className={`min-h-[90px] p-1 border rounded-lg flex flex-col justify-between text-[9px] transition-all hover:shadow-md hover:-translate-y-0.5 cursor-pointer ${statusColor} ${isToday
+            ? `ring-1 ring-blue-500 ring-offset-1 scale-[1.02] z-10 ${isDarkMode ? "ring-offset-slate-900" : "ring-offset-white"}`
             : ""
             }`}
         >
           <div className="flex justify-between items-start">
-            <span className={`font-black text-sm ${isToday ? "text-blue-600" : "opacity-60"}`}>{d}</span>
+            <span className={`font-medium text-xs ${isToday ? "text-blue-600" : "opacity-60"}`}>{d}</span>
             {statusText && (
-              <span className="font-black uppercase tracking-widest text-[7px] px-1.5 py-0.5 rounded-full bg-white/50 border border-current/10">
+              <span className="font-bold uppercase tracking-wide text-[7px] px-1 py-0.5 rounded-full bg-white/50 border border-current/10">
                 {statusText}
               </span>
             )}
@@ -349,233 +347,53 @@ const Attendance = () => {
 
   return (
     <div className={`employee-attendance-page min-h-screen p-4 transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
-      <div className="mb-4">
-        <h1 className={`text-4xl font-black tracking-tight ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>Attendance Logs</h1>
-        <p className={`mt-1 font-medium italic ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>Your daily check-in and work duration history.</p>
-      </div>
-
-      <div className="w-full flex gap-3 mb-4 overflow-x-auto pb-2 custom-scrollbar">
-        <AttendenceCard
-          title="Present Days"
-          value={stats.present}
-          color={isDarkMode ? "bg-emerald-900/20 text-emerald-400 border border-emerald-900/40" : "bg-white text-blue-600 border border-blue-100 shadow-xl shadow-blue-900/5"}
-        />
-
-        <AttendenceCard
-          title="Absent Days"
-          value={stats.absent}
-          color={isDarkMode ? "bg-rose-900/20 text-rose-400 border border-rose-900/40" : "bg-white text-rose-600 border border-rose-100 shadow-xl shadow-rose-900/5"}
-        />
-
-        <AttendenceCard
-          title="Leaves"
-          value={stats.leaves}
-          color={isDarkMode ? "bg-blue-900/20 text-blue-400 border border-blue-900/40" : "bg-white text-purple-600 border border-purple-100 shadow-xl shadow-purple-900/5"}
-        />
-
-        <AttendenceCard
-          title="Late Days"
-          value={stats.late}
-          color={isDarkMode ? "bg-amber-900/20 text-yellow-400 border border-amber-900/40" : "bg-white text-indigo-600 border border-indigo-100 shadow-xl shadow-indigo-900/5"}
-        />
-      </div>
-
-      <div className={`rounded-2xl border overflow-hidden shadow-2xl transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-        <div className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50 border-gray-50'}`}>
-          <div>
-            <h2 className={`text-xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>Attendance Details</h2>
-            <span className={`text-[10px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-md ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
-              History Ledger
-            </span>
-          </div>
-
-          <div className={`flex items-center gap-1 p-1 rounded-lg ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
-            <button
-              onClick={() => setViewMode("ledger")}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${viewMode === "ledger"
-                ? "bg-blue-600 text-white shadow-lg"
-                : isDarkMode ? "text-slate-400 hover:text-white" : "text-gray-500 hover:text-gray-900"
-                }`}
-            >
-              Ledger
-            </button>
-            <button
-              onClick={() => setViewMode("calendar")}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${viewMode === "calendar"
-                ? "bg-blue-600 text-white shadow-lg"
-                : isDarkMode ? "text-slate-400 hover:text-white" : "text-gray-500 hover:text-gray-900"
-                }`}
-            >
-              Calendar
-            </button>
-          </div>
+      <div className={`rounded-lg border overflow-hidden shadow transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+        <div className={`border flex justify-end items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-gray-50/50 border-gray-50'}`}>
         </div>
 
-        {viewMode === "ledger" ? (
-          <div className="overflow-x-auto">
-            {/* Desktop Table View */}
-            <div className="hidden md:block">
-              <table className="w-full text-[13px]">
-                <thead className={`${isDarkMode ? 'bg-slate-950' : 'bg-gray-50'} text-gray-400 font-black uppercase tracking-[0.2em] border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
-                  <tr>
-                    <th className="px-4 py-3 text-left">Date</th>
-                    <th className="px-4 py-3 text-left">Check In</th>
-                    <th className="px-4 py-3 text-left">Check Out</th>
-                    <th className="px-4 py-3 text-left">Working Hours</th>
-                    <th className="px-4 py-3 text-left">Productive Time</th>
-                    <th className="px-4 py-3 text-left">Break Time</th>
-                    <th className="px-4 py-3 text-left">Awaiting Task</th>
-                    <th className="px-4 py-3 text-left">Dose Off Time</th>
-                    <th className="px-4 py-3 text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className={`divide-y ${isDarkMode ? 'divide-slate-800/50' : 'divide-gray-50'}`}>
-                  {attendanceHistory.length > 0 ? (
-                    attendanceHistory.map((item, index) => (
-                      <tr key={index} className={`transition-all ${isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-gray-50/50'}`}>
-                        <td className={`px-4 py-3 font-black ${isDarkMode ? 'text-slate-300' : 'text-gray-800'}`}>{formatDate(item.date)}</td>
-                        <td className="px-4 py-3 text-gray-500 font-medium">{formatTime(item.firstCheckIn)}</td>
-                        <td className="px-4 py-3 text-gray-500 font-medium">{formatTime(item.lastCheckOut)}</td>
-                        <td className="px-4 py-3">
-                          <span className={`font-black text-base tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}>{formatDuration(item.totalWorkingDuration || item.workDuration)}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <span className="font-black text-base tracking-tighter text-blue-500">
-                              {formatDuration(item.productiveDuration)}
-                            </span>
-                            {item.isTaskRunning && (
-                              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse shadow-[0_0_10px_rgba(59,130,246,0.5)]"></span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-black text-base tracking-tighter text-purple-600">
-                            {formatDuration(item.breakDuration || 0)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-black text-base tracking-tighter text-orange-500">
-                            {formatDuration(item.awaitingAssignmentDuration || 0)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-black text-base tracking-tighter text-amber-600">
-                            {formatDuration(item.doseOffDuration || 0)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase border tracking-tight ${getStatusColors(item.status, isDarkMode)}`}>
-                            {getStatusDisplay(item.status)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr><td colSpan="9" className="py-20 text-center text-gray-400 font-bold uppercase tracking-widest">No Records Found</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Card View */}
-            <div className="md:hidden p-3 space-y-3">
-              {attendanceHistory.length > 0 ? (
-                attendanceHistory.map((item, index) => (
-                  <div key={index} className={`rounded-xl p-4 border transition-all duration-300 ${isDarkMode ? 'bg-slate-950/40 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-sm'}`}>
-                    <div className="flex justify-between items-start mb-4">
-                      <div>
-                        <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">{formatDate(item.date)}</p>
-                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase border tracking-tight ${getStatusColors(item.status, isDarkMode)}`}>
-                          {getStatusDisplay(item.status)}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Work</p>
-                        <p className={`text-lg font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{formatDuration(item.totalWorkingDuration || item.workDuration)}</p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 mb-3 pt-3 border-t border-dashed border-gray-100 dark:border-slate-800">
-                      <div>
-                        <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest">In / Out</p>
-                        <p className={`text-[11px] font-bold ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
-                          {formatTime(item.firstCheckIn)} - {formatTime(item.lastCheckOut)}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[8px] font-black text-blue-500 uppercase tracking-widest">Productive</p>
-                        <div className="flex items-center justify-end gap-1">
-                          <p className="text-[11px] font-black text-blue-500">{formatDuration(item.productiveDuration)}</p>
-                          {item.isTaskRunning && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-gray-50/50 dark:bg-slate-900/50">
-                      <div className="text-center">
-                        <p className="text-[7px] font-black text-purple-500 uppercase tracking-tighter mb-0.5">Break</p>
-                        <p className="text-[9px] font-black text-purple-600">{formatDuration(item.breakDuration || 0).split(' ').slice(0, 2).join(' ')}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-[7px] font-black text-orange-500 uppercase tracking-tighter mb-0.5">Await</p>
-                        <p className="text-[9px] font-black text-orange-600">{formatDuration(item.awaitingAssignmentDuration || 0).split(' ').slice(0, 2).join(' ')}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-[7px] font-black text-amber-500 uppercase tracking-tighter mb-0.5">Dose</p>
-                        <p className="text-[9px] font-black text-amber-600">{formatDuration(item.doseOffDuration || 0).split(' ').slice(0, 2).join(' ')}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="py-20 text-center text-gray-400 font-bold uppercase tracking-widest">No Records Found</div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="p-4">
-            <div className="flex items-center justify-between mb-10 px-2 mt-4">
-              <h3 className={`text-4xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
+        <div className="p-4">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <h3 className={`text-lg font-medium whitespace-nowrap ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
                 {currentMonth.toLocaleString("default", { month: "long", year: "numeric" })}
               </h3>
-              <div className={`flex items-center gap-1.5 p-1.5 rounded-lg ${isDarkMode ? 'bg-slate-900/50 border border-slate-800/50' : 'bg-gray-100'}`}>
+
+              <div className="flex gap-2 text-[10px] font-semibold uppercase tracking-widest flex-wrap">
+                <div className="flex items-center gap-1.5 text-emerald-500"><div className="w-2 h-2 rounded-full bg-emerald-500"></div> Present</div>
+                <div className="flex items-center gap-1.5 text-yellow-500"><div className="w-2 h-2 rounded-full bg-yellow-500"></div> Late</div>
+                <div className="flex items-center gap-1.5 text-blue-500"><div className="w-2 h-2 rounded-full bg-blue-500"></div> Leave</div>
+                <div className="flex items-center gap-1.5 text-cyan-500"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> WFH</div>
+                <div className="flex items-center gap-1.5 text-pink-500"><div className="w-2 h-2 rounded-full bg-pink-500"></div> Holiday</div>
+                <div className="flex items-center gap-1.5 text-indigo-400"><div className="w-2 h-2 rounded-full bg-indigo-400"></div> Weekly Off</div>
+                <div className="flex items-center gap-1.5 text-rose-500"><div className="w-2 h-2 rounded-full bg-rose-500"></div> Absent</div>
+              </div>
+
+              <div className={`flex items-center gap-1 p-1 rounded-lg ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
                 <button
                   onClick={() => changeMonth(-1)}
-                  className={`p-2.5 rounded-xl transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-800 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600 shadow-sm'}`}
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-700 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600'}`}
                 >
-                  <FaChevronLeft size={16} />
+                  <FaChevronLeft size={14} />
                 </button>
                 <button
                   onClick={() => changeMonth(1)}
-                  className={`p-2.5 rounded-xl transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-800 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600 shadow-sm'}`}
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-700 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600'}`}
                 >
-                  <FaChevronRight size={16} />
+                  <FaChevronRight size={14} />
                 </button>
               </div>
             </div>
 
-            <div className={`grid grid-cols-7 text-center py-4 text-[10px] font-black uppercase tracking-[0.3em] border-b ${isDarkMode ? 'bg-slate-950/50 text-slate-500 border-slate-800' : 'bg-gray-50/50 text-gray-400 border-gray-100'}`}>
+            <div className={`grid grid-cols-7 text-center py-3 text-[10px] font-bold uppercase tracking-[0.2em] border-b ${isDarkMode ? 'bg-slate-950/50 text-slate-500 border-slate-800' : 'bg-gray-50/50 text-gray-400 border-gray-100'}`}>
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => <div key={day}>{day}</div>)}
             </div>
-            <div className="grid grid-cols-7 gap-3 mt-6">{renderCalendar()}</div>
-            <div className={`mt-10 p-6 rounded-3xl border flex gap-6 text-[10px] font-black uppercase tracking-widest justify-center flex-wrap ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/30 border-gray-100'}`}>
-              <div className="flex items-center gap-2 text-emerald-500"><div className="w-2.5 h-2.5 rounded-full bg-emerald-500"></div> Present</div>
-              <div className="flex items-center gap-2 text-yellow-500"><div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div> Late</div>
-              <div className="flex items-center gap-2 text-blue-500"><div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div> Leave</div>
-              <div className="flex items-center gap-2 text-cyan-500"><div className="w-2.5 h-2.5 rounded-full bg-cyan-500"></div> WFH</div>
-              <div className="flex items-center gap-2 text-pink-500"><div className="w-2.5 h-2.5 rounded-full bg-pink-500"></div> Holiday</div>
-              <div className="flex items-center gap-2 text-indigo-400"><div className="w-2.5 h-2.5 rounded-full bg-indigo-400"></div> Weekly Off</div>
-              <div className="flex items-center gap-2 text-rose-500"><div className="w-2.5 h-2.5 rounded-full bg-rose-500"></div> Absent</div>
-            </div>
-          </div>
-        )}
+            <div className="grid grid-cols-7 gap-1.5 mt-2">{renderCalendar()}</div>
+        </div>
       </div>
 
       {/* ================= DETAILS MODAL ================= */}
       {isDetailsModalOpen && selectedDayRecord && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-fadeIn">
-          <div className={`w-full max-w-lg rounded-[32px] border shadow-2xl overflow-hidden flex flex-col transition-all duration-500 transform ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-blue-900/10'}`}>
+          <div className={`w-full max-w-4xl max-h-[70vh] rounded-[32px] border shadow-2xl overflow-hidden flex flex-col transition-all duration-500 transform ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-blue-900/10'}`}>
             <div className={`p-8 border-b flex-shrink-0 ${isDarkMode ? 'border-slate-800 bg-slate-950/30' : 'border-gray-50 bg-gray-50/30'}`}>
               <div className="flex justify-between items-start">
                 <div>
@@ -585,7 +403,6 @@ const Attendance = () => {
                     {new Date(selectedDayRecord.date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                   </p>
                 </div>
-                <button onClick={() => setIsDetailsModalOpen(false)} className="p-3 rounded-2xl bg-slate-800/10 hover:bg-slate-800/20 transition-all text-slate-500 cursor-pointer">✕</button>
               </div>
             </div>
 
@@ -600,7 +417,6 @@ const Attendance = () => {
                   <p className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{formatTime(selectedDayRecord.lastCheckOut)}</p>
                 </div>
               </div>
-
               <div className="space-y-4">
                 <div className={`p-5 rounded-3xl border flex items-center justify-between ${isDarkMode ? 'bg-emerald-950/20 border-emerald-900/30' : 'bg-emerald-50 border-emerald-100'}`}>
                   <div className="flex items-center gap-4">

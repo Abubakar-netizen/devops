@@ -407,220 +407,221 @@ const AdminProject = () => {
                 <FaTimesCircle size={18} />
               </button>
             </div>
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-6 custom-scrollbar">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                      PROJECT NAME
-                    </label>
-                    <input
-                      name="name" value={formData.name} onChange={handleChange}
-                      placeholder="Enter Project Name..."
-                      className={`w-full px-4 py-2.5 rounded-xl border font-bold text-[11px] outline-none transition-all shadow-lg ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                      CLIENT
-                    </label>
-                    <select
-                      name="client" value={formData.client} onChange={handleChange}
-                      className={`w-full px-4 py-2.5 rounded-xl border font-bold text-[11px] outline-none transition-all shadow-lg appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-blue-100 text-gray-800 focus:ring-4 focus:ring-blue-50'}`}
-                      required
-                    >
-                      <option value="">Select Client Entity</option>
-                      {clients.map((c) => (
-                        <option key={c._id} value={c._id}>{c.companyName}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
+             <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar">
+               <form onSubmit={handleSubmit} className="space-y-3">
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                   {/* LEFT SECTION */}
+                   <div className="space-y-2">
+                     <div className="space-y-1">
+                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                         PROJECT NAME
+                       </label>
+                       <input
+                         name="name" value={formData.name} onChange={handleChange}
+                         placeholder="Enter Project Name..."
+                         className={`w-full px-3 py-2 rounded-lg border text-[11px] outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                         required
+                       />
+                     </div>
+                     <div className="space-y-1">
+                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                         CLIENT
+                       </label>
+                       <select
+                         name="client" value={formData.client} onChange={handleChange}
+                         className={`w-full px-3 py-2 rounded-lg border text-[11px] outline-none transition-all appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                         required
+                       >
+                         <option value="">Select Client Entity</option>
+                         {clients.map((c) => (
+                           <option key={c._id} value={c._id}>{c.companyName}</option>
+                         ))}
+                       </select>
+                     </div>
+                     <div className="space-y-1">
+                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                         TEAM LEAD
+                       </label>
+                       <select
+                         name="teamLead" value={formData.teamLead} onChange={handleChange}
+                         className={`w-full px-3 py-2 rounded-lg border text-[11px] outline-none transition-all appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                         required
+                       >
+                         <option value="">Select Team Lead</option>
+                         {employees
+                           .filter((emp) => emp.designation?.toLowerCase().trim() !== "admin")
+                           .map((emp) => (
+                             <option key={emp._id} value={emp._id}>{emp.fullName}</option>
+                           ))}
+                       </select>
+                     </div>
+                     <div className="grid grid-cols-2 gap-2">
+                       <div className="space-y-1">
+                         <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                           START DATE
+                         </label>
+                         <input
+                           type="date" name="startDate" value={formData.startDate} onChange={handleChange}
+                           className={`w-full px-2 py-1.5 rounded border text-[10px] outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                         />
+                       </div>
+                       <div className="space-y-1">
+                         <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                           DEADLINE
+                         </label>
+                         <input
+                           type="date" name="endDate" value={formData.endDate} onChange={handleChange}
+                           className={`w-full px-2 py-1.5 rounded border text-[10px] outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                         />
+                       </div>
+                     </div>
+                     <div className="space-y-1">
+                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                         PROJECT DESCRIPTION
+                       </label>
+                       <textarea
+                         name="description" value={formData.description} onChange={handleChange}
+                         placeholder="Enter full description..."
+                         rows="2"
+                         className={`w-full px-3 py-2 rounded-lg border text-[11px] outline-none transition-all resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                       />
+                     </div>
+                   </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                    PROJECT DESCRIPTION
-                  </label>
-                  <textarea
-                    name="description" value={formData.description} onChange={handleChange}
-                    placeholder="Enter full description..."
-                    rows="3"
-                    className={`w-full px-4 py-2.5 rounded-xl border font-bold text-[11px] outline-none transition-all shadow-lg resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                  />
-                </div>
+                   {/* RIGHT SECTION */}
+                   <div className="space-y-3">
+                     <div className="space-y-2">
+                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                         ASSIGN DEPARTMENTS & LEADS
+                       </label>
+                       <div className={`p-2 rounded-lg border max-h-[250px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                         {departments.length === 0 ? (
+                           <div className="text-center py-3">
+                             <p className="text-[10px] text-gray-500 font-bold mb-0.5">No Departments Found</p>
+                             <p className="text-[8.5px] text-gray-400">Please create departments first.</p>
+                           </div>
+                         ) : (
+                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                             {departments.map((dept) => {
+                               const existingLink = formData.departments.find(d => (d.department?._id || d.department) === dept._id);
+                               const isSelected = !!existingLink;
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="space-y-2 col-span-1 md:col-span-3">
-                    <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                      ASSIGN DEPARTMENTS & LEADS
-                    </label>
-                    <div className={`p-3 rounded-2xl border shadow-xl max-h-[250px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                      {departments.length === 0 ? (
-                        <div className="text-center py-3">
-                          <p className="text-[10px] text-gray-500 font-bold mb-0.5">No Departments Found</p>
-                          <p className="text-[8.5px] text-gray-400">Please create departments first.</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {departments.map((dept) => {
-                            const existingLink = formData.departments.find(d => (d.department?._id || d.department) === dept._id);
-                            const isSelected = !!existingLink;
+                               const deptEmployees = employees.filter(emp =>
+                                 (emp.department?._id || emp.department) === dept._id &&
+                                 emp.designation?.toLowerCase().trim() !== "admin"
+                               );
 
-                            // Filter eligible leads for this department
-                            const deptEmployees = employees.filter(emp =>
-                              (emp.department?._id || emp.department) === dept._id &&
-                              emp.designation?.toLowerCase().trim() !== "admin"
-                            );
+                               return (
+                                 <div
+                                   key={dept._id}
+                                   className={`p-2 rounded border transition-all ${isSelected
+                                     ? (isDarkMode ? "bg-purple-900/10 border-purple-600/50" : "bg-purple-50 border-purple-200")
+                                     : (isDarkMode ? "border-slate-800 bg-slate-900/50" : "border-gray-200 bg-white")
+                                     }`}
+                                 >
+                                   <div
+                                     onClick={() => toggleDepartment(dept._id)}
+                                     className="flex items-center gap-2 cursor-pointer mb-1.5"
+                                   >
+                                     <div className={`w-3 h-3 rounded flex items-center justify-center border transition-all ${isSelected ? "bg-purple-600 border-purple-600" : "border-slate-400"}`}>
+                                       {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
+                                     </div>
+                                     <span className={`text-[10px] font-bold truncate ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{dept.name}</span>
+                                   </div>
 
-                            return (
-                              <div
-                                key={dept._id}
-                                className={`p-3 rounded-xl border transition-all ${isSelected
-                                  ? (isDarkMode ? "bg-purple-900/10 border-purple-600/50" : "bg-purple-50 border-purple-200")
-                                  : (isDarkMode ? "border-slate-800 bg-slate-900/50" : "border-gray-200 bg-white")
-                                  }`}
-                              >
-                                <div
-                                  onClick={() => toggleDepartment(dept._id)}
-                                  className="flex items-center gap-3 cursor-pointer mb-2"
-                                >
-                                  <div className={`w-3.5 h-3.5 rounded flex items-center justify-center border transition-all ${isSelected ? "bg-purple-600 border-purple-600" : "border-slate-400"}`}>
-                                    {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
-                                  </div>
-                                  <span className={`text-[11px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{dept.name}</span>
-                                </div>
+                                   {isSelected && (
+                                     <div className="animate-fadeIn">
+                                       <select
+                                         value={existingLink.teamLead?._id || existingLink.teamLead || ""}
+                                         onChange={(e) => updateDepartmentLead(dept._id, e.target.value)}
+                                         onClick={(e) => e.stopPropagation()}
+                                         className={`w-full p-1.5 text-[9px] rounded border outline-none font-medium ${isDarkMode ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-700'}`}
+                                         required
+                                       >
+                                         <option value="">Select Lead</option>
+                                         {deptEmployees.map(emp => (
+                                           <option key={emp._id} value={emp._id}>{emp.fullName}</option>
+                                         ))}
+                                       </select>
+                                     </div>
+                                   )}
+                                 </div>
+                               );
+                             })}
+                           </div>
+                         )}
+                       </div>
+                     </div>
 
-                                {isSelected && (
-                                  <div className="ml-6 animate-fadeIn">
-                                    <select
-                                      value={existingLink.teamLead?._id || existingLink.teamLead || ""}
-                                      onChange={(e) => updateDepartmentLead(dept._id, e.target.value)}
-                                      onClick={(e) => e.stopPropagation()}
-                                      className={`w-full p-2 text-[9.5px] rounded-lg border outline-none font-bold ${isDarkMode ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-700'}`}
-                                      required
-                                    >
-                                      <option value="">Select Dept. Lead</option>
-                                      {deptEmployees.map(emp => (
-                                        <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.designation})</option>
-                                      ))}
-                                    </select>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                     <div className="space-y-2">
+                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                         ASSIGN TEAM MEMBERS
+                       </label>
+                       <div className={`p-2 rounded-lg border max-h-[250px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                         {formData.departments.length === 0 ? (
+                           <p className="text-[10px] text-center text-gray-400 font-medium py-3">Please select departments to view team members.</p>
+                         ) : (
+                           formData.departments.map(deptConfig => {
+                             const deptId = deptConfig.department?._id || deptConfig.department;
+                             const dept = departments.find(d => d._id === deptId);
+                             const deptEmployees = employees.filter(emp =>
+                               (emp.department?._id || emp.department) === deptId &&
+                               emp.designation?.toLowerCase().trim() !== "admin" &&
+                               emp._id !== formData.teamLead
+                             );
 
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                      TEAM LEAD
-                    </label>
-                    <select
-                      name="teamLead" value={formData.teamLead} onChange={handleChange}
-                      className={`w-full px-4 py-2.5 rounded-xl border font-bold text-[11px] outline-none transition-all shadow-lg appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                      required
-                    >
-                      <option value="">Select Team Lead</option>
-                      {employees
-                        .filter((emp) => emp.designation?.toLowerCase().trim() !== "admin")
-                        .map((emp) => (
-                          <option key={emp._id} value={emp._id}>{emp.fullName}</option>
-                        ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                      START DATE
-                    </label>
-                    <input
-                      type="date" name="startDate" value={formData.startDate} onChange={handleChange}
-                      className={`w-full px-4 py-2.5 rounded-xl border font-bold text-[11px] outline-none transition-all shadow-lg ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                      DEADLINE
-                    </label>
-                    <input
-                      type="date" name="endDate" value={formData.endDate} onChange={handleChange}
-                      className={`w-full px-4 py-2.5 rounded-xl border font-bold text-[11px] outline-none transition-all shadow-lg ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                    />
-                  </div>
-                </div>
+                             if (!dept) return null;
 
-                <div className="space-y-2">
-                  <label className="text-[9px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">
-                    ASSIGN TEAM MEMBERS
-                  </label>
-                  <div className={`p-3 rounded-2xl border shadow-xl max-h-[250px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                    {formData.departments.length === 0 ? (
-                      <p className="text-[10px] text-center text-gray-400 font-bold py-3">Please select departments to view team members.</p>
-                    ) : (
-                      formData.departments.map(deptConfig => {
-                        const deptId = deptConfig.department?._id || deptConfig.department;
-                        const dept = departments.find(d => d._id === deptId);
-                        const deptEmployees = employees.filter(emp =>
-                          (emp.department?._id || emp.department) === deptId &&
-                          emp.designation?.toLowerCase().trim() !== "admin" &&
-                          emp._id !== formData.teamLead
-                        );
+                             return (
+                               <div key={deptId} className="mb-3 last:mb-0">
+                                 <h4 className={`text-[9px] font-bold uppercase tracking-widest mb-1.5 pl-2 border-b pb-0.5 ${isDarkMode ? 'text-blue-500 border-slate-800' : 'text-blue-600 border-gray-200'}`}>
+                                   {dept.name}
+                                 </h4>
+                                 {deptEmployees.length === 0 ? (
+                                   <p className="text-[8.5px] italic opacity-50 pl-2">No members found.</p>
+                                 ) : (
+                                   <div className="grid grid-cols-1 gap-1.5">
+                                     {deptEmployees.map((emp) => {
+                                       const isSelected = formData.members.includes(emp._id);
+                                       return (
+                                         <div
+                                           key={emp._id}
+                                           onClick={() => toggleMember(emp._id)}
+                                           className={`flex items-center gap-2 p-1.5 rounded cursor-pointer transition-all border ${isSelected
+                                             ? (isDarkMode ? "bg-blue-900/20 border-blue-600/50" : "bg-blue-50 border-blue-200")
+                                             : (isDarkMode ? "hover:bg-slate-900 border-transparent" : "hover:bg-white border-transparent")
+                                             }`}
+                                         >
+                                           <div className={`w-3 h-3 rounded flex items-center justify-center border transition-all ${isSelected ? "bg-blue-600 border-blue-600" : "border-slate-400"}`}>
+                                             {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
+                                           </div>
+                                           <div className="flex flex-col">
+                                             <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{emp.fullName}</span>
+                                             <span className="text-[7px] opacity-60 uppercase">{emp.designation}</span>
+                                           </div>
+                                         </div>
+                                       );
+                                     })}
+                                   </div>
+                                 )}
+                               </div>
+                             );
+                           })
+                         )}
+                       </div>
+                     </div>
+                   </div>
+                 </div>
 
-                        if (!dept) return null;
-
-                        return (
-                          <div key={deptId} className="mb-4 last:mb-0">
-                            <h4 className={`text-[9px] font-black uppercase tracking-widest mb-2 pl-2 border-b pb-0.5 ${isDarkMode ? 'text-blue-500 border-slate-800' : 'text-blue-600 border-gray-200'}`}>
-                              {dept.name}
-                            </h4>
-                            {deptEmployees.length === 0 ? (
-                              <p className="text-[8.5px] italic opacity-50 pl-2">No members found.</p>
-                            ) : (
-                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                                {deptEmployees.map((emp) => {
-                                  const isSelected = formData.members.includes(emp._id);
-                                  return (
-                                    <div
-                                      key={emp._id}
-                                      onClick={() => toggleMember(emp._id)}
-                                      className={`flex items-center gap-2 p-2 rounded-xl cursor-pointer transition-all border ${isSelected
-                                        ? (isDarkMode ? "bg-blue-900/20 border-blue-600/50" : "bg-blue-50 border-blue-200")
-                                        : (isDarkMode ? "hover:bg-slate-900 border-transparent" : "hover:bg-white border-transparent")
-                                        }`}
-                                    >
-                                      <div className={`w-3.5 h-3.5 rounded flex items-center justify-center border transition-all ${isSelected ? "bg-blue-600 border-blue-600" : "border-slate-400"}`}>
-                                        {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
-                                      </div>
-                                      <div className="flex flex-col">
-                                        <span className={`text-[11px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{emp.fullName}</span>
-                                        <span className="text-[7.5px] opacity-60 uppercase">{emp.designation}</span>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-
-
-
-                <div className="pt-4 border-t border-slate-800">
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 bg-blue-600 text-white font-black uppercase text-[9px] tracking-[0.4em] rounded-[18px] shadow-2xl shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-none"
-                  >
-                    {isEdit ? "Update Project" : "Create Project"}
-                  </button>
-                </div>
-              </form>
+                 <div className="pt-3 border-t border-slate-800">
+                   <button
+                     type="submit"
+                     className="w-full py-2.5 bg-blue-600 text-white font-bold uppercase text-[9px] tracking-[0.3em] rounded-lg hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-none"
+                   >
+                     {isEdit ? "Update Project" : "Create Project"}
+                   </button>
+                 </div>
+                </form>
             </div>
           </div>
         </div>

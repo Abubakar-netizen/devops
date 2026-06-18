@@ -78,7 +78,7 @@ const Layout = () => {
         {/* ========== DESKTOP: Sidebar inline (takes flex space) ========== */}
         <div className={`
           hidden lg:flex flex-shrink-0 h-full transition-all duration-300
-          ${isSidebarCollapsed ? 'w-20' : 'w-[190px]'}
+          ${isSidebarCollapsed ? 'w-20' : 'w-[210px]'}
         `}>
           <Sidebar
             isCollapsed={isSidebarCollapsed}
@@ -184,7 +184,7 @@ const Layout = () => {
                   src={`${API_BASE_URL}${user.profilePicture}`}
                   alt="Profile"
                   className="w-8 h-8 rounded-full border-2 border-white/30 object-cover"
-                />
+                 onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.fullName || "User")}&background=random&color=fff&rounded=true`; }} />
               ) : (
                 <div className="w-8 h-8 rounded-full border-2 border-white/30 flex items-center justify-center bg-indigo-500 text-white font-bold text-xs uppercase shadow-sm">
                   {(user?.fullName || "U").charAt(0)}

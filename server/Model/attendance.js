@@ -12,7 +12,7 @@ const attendanceSchema = new mongoose.Schema(
       required: true,
       default: () => {
         const d = new Date();
-        d.setHours(0, 0, 0, 0);
+        d.setUTCHours(0, 0, 0, 0);
         return d;
       },
     },

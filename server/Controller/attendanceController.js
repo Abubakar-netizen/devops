@@ -172,10 +172,17 @@ export const startTimer = async (req, res) => {
         productiveDuration: 900, // 15 minutes productivity bonus
       });
 
-      // Snapshot required hours from employee profile
-      const emp = await Employee.findById(employeeId);
-      if (emp) {
-        attendance.requiredHours = emp.currentDailyRequiredHours || 8;
+      // Snapshot required hours from Roster or fallback to employee profile
+      const Roster = (await import("../Model/roster.js")).default;
+      const rosterToday = await Roster.findOne({ employee: employeeId, date: today });
+      
+      if (rosterToday && rosterToday.requiredHours) {
+        attendance.requiredHours = rosterToday.requiredHours;
+      } else {
+        const emp = await Employee.findById(employeeId);
+        if (emp) {
+          attendance.requiredHours = emp.currentDailyRequiredHours || 8;
+        }
       }
     }
 
@@ -3364,3 +3371,82 @@ export const checkAndRunShiftResets = async () => {
 
 // Legacy Export for Compatibility (calls Day sync)
 export const syncMachineAttendanceMidnight = () => syncShiftAttendance("day");
+
+export const importAttendanceCsv = async (req, res) => {
+  try {
+    const { employeeId, rows } = req.body;
+    if (!employeeId || !rows || !Array.isArray(rows)) {
+      return res.status(400).json({ message: "Employee ID and rows are required." });
+    }
+
+    const employee = await Employee.findById(employeeId);
+    if (!employee) {
+      return res.status(404).json({ message: "Employee not found." });
+    }
+
+    let importedCount = 0;
+
+    for (const row of rows) {
+      if (!row.Date) continue;
+      
+      const recordDate = new Date(row.Date);
+      recordDate.setHours(0, 0, 0, 0);
+
+      // Parse durations
+      const workHours = parseFloat(row.WorkingTime) || 0;
+      const workDuration = Math.floor(workHours * 3600);
+
+      const prodHours = parseFloat(row.ProductiveTime) || 0;
+      const productiveDuration = Math.floor(prodHours * 3600);
+
+      const breakHours = parseFloat(row.Break) || 0;
+      const breakDuration = Math.floor(breakHours * 3600);
+
+      const idleDuration = Math.floor((parseFloat(row.IdleTime) || 0) * 3600);
+      const approvedIdleDuration = Math.floor((parseFloat(row.ClearTime) || 0) * 3600);
+      const awaitingAssignmentDuration = Math.floor((parseFloat(row.AwaitingAssignment) || 0) * 3600);
+      const doseOffDuration = Math.floor((parseFloat(row.DoseOff) || 0) * 3600);
+      const requiredHours = row.RequiredHours !== undefined ? parseFloat(row.RequiredHours) : 8;
+
+      // Optional checkin checkout
+      let firstCheckIn = null;
+      let lastCheckOut = null;
+      if (row.FirstCheckIn) {
+        firstCheckIn = new Date(`${row.Date}T${row.FirstCheckIn}`);
+      }
+      if (row.LastCheckOut) {
+        lastCheckOut = new Date(`${row.Date}T${row.LastCheckOut}`);
+      }
+
+      const status = row.Status || "checked-out";
+
+      // Upsert record
+      await Attendance.findOneAndUpdate(
+        { employee: employeeId, date: recordDate },
+        {
+          $set: {
+            firstCheckIn,
+            lastCheckOut,
+            workDuration,
+            productiveDuration,
+            breakDuration,
+            idleDuration,
+            approvedIdleDuration,
+            awaitingAssignmentDuration,
+            doseOffDuration,
+            requiredHours,
+            status,
+            isDoseOffOverridden: true // mark as manually edited
+          }
+        },
+        { upsert: true, new: true }
+      );
+      importedCount++;
+    }
+
+    res.status(200).json({ message: `Successfully imported ${importedCount} attendance records.` });
+  } catch (error) {
+    console.error("Error importing attendance CSV:", error);
+    res.status(500).json({ message: "Server error importing attendance CSV.", error: error.message });
+  }
+};

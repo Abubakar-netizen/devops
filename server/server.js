@@ -37,7 +37,7 @@ import kpiRoutes from "./Routes/kpiRoutes.js";
 import permissionRoutes from "./Routes/permissionRoutes.js";
 import documentRoutes from "./Routes/documentRoutes.js";
 import chatRoutes from "./Routes/chatRoutes.js";
-
+import rosterRoutes from "./Routes/rosterRoutes.js";
 import { initRealtimeService } from "./Services/zkRealtimeService.js";
 import { checkAndRunShiftResets } from "./Controller/attendanceController.js";
 import {
@@ -254,6 +254,7 @@ app.use("/service/kpi", kpiRoutes); // Unified to /service/kpi
 app.use("/service/permissions", permissionRoutes);
 app.use("/service/documents", documentRoutes);
 app.use("/service/chat", chatRoutes);
+app.use("/service/roster", rosterRoutes);
 
 // Static Asset Serving
 app.use(express.static(path.join(__dirname, "../dist"), staticOptions));
@@ -377,6 +378,10 @@ app.post("/api/attendance/sync-machine", async (req, res) => {
       });
 
       if (!attendance) {
+        const Roster = (await import("./Model/roster.js")).default;
+        const rosterToday = await Roster.findOne({ employee: emp._id, date: dayStart });
+        const reqHours = rosterToday && rosterToday.requiredHours ? rosterToday.requiredHours : (emp.currentDailyRequiredHours || 8);
+        
         // Create new record for the machine punch
         attendance = new Attendance({
           employee: emp._id,
@@ -386,7 +391,7 @@ app.post("/api/attendance/sync-machine", async (req, res) => {
           productiveDuration: 900, // Bonus
           status: "working",
           lastStatusChange: logDate,
-          requiredHours: emp.currentDailyRequiredHours || 8,
+          requiredHours: reqHours,
         });
         await attendance.save();
         createdCount++;

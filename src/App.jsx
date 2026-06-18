@@ -42,7 +42,7 @@ import Settings from "./View/Pages/Setting/Settings";
 import MyRequests from "./View/Pages/Request/MyRequests";
 
 // Admin Pages
-import AdminDashboard from "./View/Pages/Dashboard/AdminDashboard";
+
 import CompanyOverview from "./View/Pages/CompanyOverview/CompanyOverview";
 
 // Auth Pages
@@ -301,16 +301,7 @@ function AppRoutes() {
 
               {/* Settings */}
               <Route path="settings" element={<Settings />} />
-              <Route
-                path="admin-dashboard"
-                element={
-                  user?.role === "superadmin" ? (
-                    <AdminDashboard />
-                  ) : (
-                    <Navigate to="/" replace />
-                  )
-                }
-              />
+
               <Route
                 path="company-overview"
                 element={

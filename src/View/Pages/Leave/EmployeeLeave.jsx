@@ -73,22 +73,22 @@ const EmployeeLeave = () => {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 p-6 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className={`min-h-screen transition-colors duration-300 p-4 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Section */}
-        <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b pb-8 transition-colors duration-300 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
+        <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 transition-colors duration-300 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
           <div>
-            <h1 className={`text-3xl md:text-4xl font-black tracking-tight flex items-center gap-4 ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
+            <h1 className={`text-xl font-bold tracking-tight flex items-center gap-3 ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
               <FaCalendarPlus className="text-blue-500 opacity-50" />
               Leave <span className={isDarkMode ? 'text-slate-100' : 'text-slate-900'}>Management</span>
             </h1>
-            <p className={`mt-2 font-medium italic text-sm md:text-base ${isDarkMode ? 'text-slate-400' : 'text-gray-400'}`}>
+            <p className={`mt-1 font-normal text-xs ${isDarkMode ? 'text-slate-400' : 'text-gray-400'}`}>
               Track your leave history and apply leave
             </p>
           </div>
           <button
             onClick={() => setShowModal(true)}
-            className="w-full md:w-auto flex items-center justify-center gap-3 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-blue-900/20 transition-all active:scale-95 cursor-pointer"
+            className="w-full md:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-bold uppercase text-[10px] tracking-widest shadow-md transition-all active:scale-95 cursor-pointer"
           >
             <FaPlus />
             Apply Leave
@@ -96,13 +96,13 @@ const EmployeeLeave = () => {
         </div>
 
         {/* Leave History Table (Full Width) */}
-        <div className={`rounded-3xl border overflow-hidden shadow-2xl transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-          <div className={`p-6 md:p-8 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50 border-gray-50'}`}>
-            <h2 className={`text-xl font-black tracking-tight flex items-center gap-3 ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+        <div className={`rounded-lg border overflow-hidden shadow transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+          <div className={`p-4 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50/50 border-gray-50'}`}>
+            <h2 className={`text-base font-bold tracking-tight flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
               <FaHistory className="text-blue-500 opacity-50" />
               Leave History
             </h2>
-            <span className={`text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+            <span className={`text-[9px] font-bold uppercase tracking-[0.15em] px-2 py-0.5 rounded-md ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
               Historical Records
             </span>
           </div>
@@ -111,13 +111,14 @@ const EmployeeLeave = () => {
             {/* Desktop Table */}
             <div className="hidden md:block">
               <table className="w-full text-left border-collapse">
-                <thead className={`${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-gray-50 text-gray-400'} font-black uppercase tracking-[0.2em] border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
-                  <tr className="text-sm">
-                    <th className="px-8 py-6">Type</th>
-                    <th className="px-8 py-6">Date</th>
-                    <th className="px-8 py-6">Reason</th>
-                    <th className="px-8 py-6">Applied On</th>
-                    <th className="px-8 py-6 text-center">Status</th>
+                <thead className={`${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-gray-50 text-gray-400'} border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'} uppercase text-[10px] tracking-wider font-medium`}>
+                  <tr>
+                    <th className="px-4 py-2.5">Type</th>
+                    <th className="px-4 py-2.5">From</th>
+                    <th className="px-4 py-2.5">To</th>
+                    <th className="px-4 py-2.5">Reason</th>
+                    <th className="px-4 py-2.5">Applied On</th>
+                    <th className="px-4 py-2.5 text-center">Status</th>
                   </tr>
                 </thead>
                 <tbody className={`divide-y ${isDarkMode ? 'divide-slate-800/50' : 'divide-white/5'}`}>
@@ -127,29 +128,28 @@ const EmployeeLeave = () => {
                         key={leave._id}
                         className={`transition-colors ${isDarkMode ? 'hover:bg-slate-800/40' : 'border-b border-gray-50 hover:bg-gray-50/50'}`}
                       >
-                        <td className="px-8 py-5">
-                          <span className={`font-black text-sm tracking-tight ${isDarkMode ? 'text-slate-300' : 'text-gray-800'}`}>{leave.leaveType}</span>
+                        <td className="px-4 py-2.5">
+                          <span className={`font-bold text-xs tracking-tight ${isDarkMode ? 'text-slate-300' : 'text-gray-800'}`}>{leave.leaveType}</span>
                         </td>
-                        <td className="px-8 py-5">
-                          <div className="flex flex-col gap-0.5">
-                            <span className={`text-[13px] font-bold ${isDarkMode ? 'text-slate-200' : 'text-gray-700'}`}>
-                              {new Date(leave.fromDate).toLocaleDateString()}
-                            </span>
-                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">to</span>
-                            <span className={`text-[13px] font-bold ${isDarkMode ? 'text-slate-200' : 'text-gray-700'}`}>
-                              {new Date(leave.toDate).toLocaleDateString()}
-                            </span>
-                          </div>
+                        <td className="px-4 py-2.5">
+                          <span className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-200' : 'text-gray-700'}`}>
+                            {new Date(leave.fromDate).toLocaleDateString()}
+                          </span>
                         </td>
-                        <td className={`px-8 py-5 text-sm font-medium max-w-xs truncate italic ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                        <td className="px-4 py-2.5">
+                          <span className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-200' : 'text-gray-700'}`}>
+                            {new Date(leave.toDate).toLocaleDateString()}
+                          </span>
+                        </td>
+                        <td className={`px-4 py-2.5 text-xs font-normal max-w-xs truncate italic ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
                           "{leave.reason}"
                         </td>
-                        <td className="px-8 py-5 text-gray-400 font-black uppercase text-[10px] tracking-widest">
+                        <td className="px-4 py-2.5 text-gray-400 font-medium uppercase text-[9px] tracking-widest">
                           {new Date(leave.createdAt).toLocaleDateString()}
                         </td>
-                        <td className="px-8 py-5 text-center">
+                        <td className="px-4 py-2.5 text-center">
                           <span
-                            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase border tracking-tight ${leave.status === "Approved"
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[8px] font-bold uppercase border tracking-tight ${leave.status === "Approved"
                               ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800" : "bg-emerald-50 text-emerald-600 border-emerald-100")
                               : leave.status === "Rejected"
                                 ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800" : "bg-rose-50 text-rose-600 border-rose-100")
@@ -163,7 +163,7 @@ const EmployeeLeave = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="5" className="p-8 text-center text-gray-500 italic font-bold uppercase tracking-widest">
+                      <td colSpan="6" className="px-4 py-6 text-center text-xs text-gray-500 italic font-medium uppercase tracking-widest">
                         No leave history found
                       </td>
                     </tr>
@@ -173,17 +173,17 @@ const EmployeeLeave = () => {
             </div>
 
             {/* Mobile Card View */}
-            <div className="md:hidden p-4 space-y-4">
+            <div className="md:hidden p-3 space-y-3">
               {leaves.length > 0 ? (
                 leaves.map((leave) => (
-                  <div key={leave._id} className={`rounded-2xl p-5 border transition-all duration-300 ${isDarkMode ? 'bg-slate-950/40 border-slate-800' : 'bg-white border-gray-100'}`}>
-                    <div className="flex justify-between items-start mb-4">
+                  <div key={leave._id} className={`rounded-lg p-3 border transition-all duration-300 ${isDarkMode ? 'bg-slate-950/40 border-slate-800' : 'bg-white border-gray-100'}`}>
+                    <div className="flex justify-between items-start mb-3">
                       <div>
-                        <p className={`font-black text-sm tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{leave.leaveType} Leave</p>
-                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Applied: {new Date(leave.createdAt).toLocaleDateString()}</p>
+                        <p className={`font-bold text-xs tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{leave.leaveType} Leave</p>
+                        <p className="text-[9px] font-medium text-slate-500 uppercase tracking-widest">Applied: {new Date(leave.createdAt).toLocaleDateString()}</p>
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-[9px] font-black uppercase border tracking-tight ${leave.status === "Approved"
+                        className={`px-2 py-0.5 rounded-full text-[8px] font-bold uppercase border tracking-tight ${leave.status === "Approved"
                           ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800" : "bg-emerald-50 text-emerald-600 border-emerald-100")
                           : leave.status === "Rejected"
                             ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800" : "bg-rose-50 text-rose-600 border-rose-100")
@@ -194,28 +194,28 @@ const EmployeeLeave = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 py-4 border-y border-dashed border-gray-100 dark:border-slate-800 mb-4">
+                    <div className="flex items-center gap-3 py-3 border-y border-dashed border-gray-100 dark:border-slate-800 mb-3">
                       <div className="flex-1">
-                        <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">From</p>
-                        <p className={`text-xs font-bold ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>{new Date(leave.fromDate).toLocaleDateString()}</p>
+                        <p className="text-[8px] font-medium text-slate-500 uppercase tracking-widest mb-0.5">From</p>
+                        <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>{new Date(leave.fromDate).toLocaleDateString()}</p>
                       </div>
                       <div className="flex-none">
-                        <div className="w-8 h-[1px] bg-gray-300 dark:bg-slate-700 mt-4"></div>
+                        <div className="w-6 h-[1px] bg-gray-300 dark:bg-slate-700 mt-3"></div>
                       </div>
                       <div className="flex-1 text-right">
-                        <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">To</p>
-                        <p className={`text-xs font-bold ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>{new Date(leave.toDate).toLocaleDateString()}</p>
+                        <p className="text-[8px] font-medium text-slate-500 uppercase tracking-widest mb-0.5">To</p>
+                        <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>{new Date(leave.toDate).toLocaleDateString()}</p>
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Reason</p>
-                      <p className={`text-xs italic font-medium leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>"{leave.reason}"</p>
+                      <p className="text-[8px] font-medium text-slate-500 uppercase tracking-widest mb-0.5">Reason</p>
+                      <p className={`text-[11px] italic font-normal leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>"{leave.reason}"</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="py-20 text-center text-gray-500 font-bold uppercase tracking-widest">No Records Found</div>
+                <div className="py-12 text-center text-xs text-gray-500 font-medium uppercase tracking-widest">No Records Found</div>
               )}
             </div>
           </div>

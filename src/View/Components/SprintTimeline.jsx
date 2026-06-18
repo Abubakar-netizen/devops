@@ -180,12 +180,20 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
                     onMouseEnter={() => setHoveredTooltipId(phase._id)}
                     onMouseLeave={() => setHoveredTooltipId(null)}
                   >
-                    <div className="text-[7px] font-medium tracking-wider opacity-60 mb-0.5">
-                      {getShortEntityName(phase.entityType)}
-                    </div>
-                    <div className="text-[8px] leading-snug line-clamp-2">
-                      {getDisplayLabel(phase)}
-                    </div>
+                    {compact ? (
+                      <div className="text-[9px] font-bold leading-snug line-clamp-2">
+                        {phase.entityName || getShortEntityName(phase.entityType)}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="text-[7px] font-medium tracking-wider opacity-60 mb-0.5">
+                          {getShortEntityName(phase.entityType)}
+                        </div>
+                        <div className="text-[8px] leading-snug line-clamp-2">
+                          {getDisplayLabel(phase)}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Details Card (Shown on click or hover) */}

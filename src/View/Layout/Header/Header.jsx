@@ -12,6 +12,7 @@ import {
   IoBriefcaseOutline,
   IoPieChartOutline,
   IoAirplaneOutline,
+  IoPaperPlane,
 } from "react-icons/io5";
 import { RiFileList3Line } from "react-icons/ri";
 import { FaTasks } from "react-icons/fa";
@@ -67,43 +68,54 @@ const Header = ({ onMenuToggle }) => {
     }
   };
 
-  const getPageInfo = (pathname) => {
+const getPageInfo = (pathname) => {
     switch (pathname) {
       case "/":
         return { title: "Dashboard", icon: <MdOutlineDashboard size={18} /> };
       case "/adminEmployee":
-        return { title: "Employees", icon: <IoPersonAddOutline size={18} /> };
+        return { title: "Biodata", icon: <IoPersonAddOutline size={18} /> };
       case "/admintask":
+        return { title: "Manage Tasks", icon: <RiFileList3Line size={18} /> };
       case "/tasks":
-        return { title: "Tasks", icon: <RiFileList3Line size={18} /> };
+        return { title: "My Tasks", icon: <RiFileList3Line size={18} /> };
       case "/adminProject":
+        return { title: "Manage Projects", icon: <IoBriefcaseOutline size={18} /> };
       case "/projects":
-        return { title: "Projects", icon: <IoBriefcaseOutline size={18} /> };
+        return { title: "My Projects", icon: <IoBriefcaseOutline size={18} /> };
       case "/adminDepartment":
         return { title: "Department", icon: <IoBriefcaseOutline size={18} /> };
       case "/adminAttendence":
+        return { title: "Manage Attendance", icon: <TfiAnnouncement size={18} /> };
       case "/attendence":
-        return { title: "Attendance", icon: <TfiAnnouncement size={18} /> };
+        return { title: "My Attendance", icon: <TfiAnnouncement size={18} /> };
       case "/adminLeave":
+        return { title: "Manage Leaves", icon: <IoAirplaneOutline size={18} /> };
       case "/leave":
-        return { title: "Leaves", icon: <IoAirplaneOutline size={18} /> };
+        return { title: "My Leaves", icon: <IoAirplaneOutline size={18} /> };
       case "/project-reports":
+        return { title: "Project Analytics", icon: <IoPieChartOutline size={18} /> };
       case "/reports":
-        return { title: "Reports", icon: <IoPieChartOutline size={18} /> };
+        return { title: "My Performance", icon: <IoPieChartOutline size={18} /> };
       case "/adminSetting":
+        return { title: "Admin Setting", icon: <IoSettingsOutline size={18} /> };
       case "/settings":
-        return { title: "Settings", icon: <IoSettingsOutline size={18} /> };
+        return { title: "My Setting", icon: <IoSettingsOutline size={18} /> };
       case "/adminClient":
         return { title: "Client Management", icon: <IoSettingsOutline size={18} /> };
       case "/task-pool":
+        return { title: "My Task Pool", icon: <RiFileList3Line size={18} /> };
       case "/admin-task-pool":
-        return { title: "Task Pool", icon: <RiFileList3Line size={18} /> };
+        return { title: "Manage Pool", icon: <RiFileList3Line size={18} /> };
       case "/kanban":
         return { title: "Global Workflow", icon: <FaTasks size={18} /> };
       case "/client-reports":
         return { title: "Client Analytics", icon: <IoSettingsOutline size={18} /> };
       case "/permissions":
         return { title: "Access & Permissions", icon: <IoPersonAddOutline size={18} /> };
+      case "/manage-requests":
+        return { title: "Manage Requests", icon: <IoPaperPlane size={18} /> };
+      case "/requests":
+        return { title: "My Requests", icon: <IoPaperPlane size={18} /> };
 
       default:
         return { title: "Dashboard", icon: <MdOutlineDashboard size={18} /> };
@@ -132,7 +144,7 @@ const Header = ({ onMenuToggle }) => {
           <HiMenu size={20} />
         </button>
         <span className="opacity-90 hidden sm:block">{icon}</span>
-        <h1 className="text-sm lg:text-base font-bold tracking-tight truncate max-w-[180px] sm:max-w-[300px] lg:max-w-none">{title}</h1>
+        <h1 className="text-sm lg:text-base font-normal tracking-tight truncate max-w-[180px] sm:max-w-[300px] lg:max-w-none">{title}</h1>
       </div>
 
       <div className="flex items-center gap-5 text-white">
@@ -237,7 +249,7 @@ const Header = ({ onMenuToggle }) => {
               ref={fileInputRef}
               className="hidden"
               accept="image/*"
-              onChange={handleFileChange}
+onChange={handleFileChange}
             />
             {user?.profilePicture ? (
               <img

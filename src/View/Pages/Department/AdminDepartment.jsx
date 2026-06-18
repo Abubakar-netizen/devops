@@ -267,7 +267,7 @@ const AdminDepartment = () => {
                                                     src={`${API_BASE_URL}${headEmployee.profilePicture}`}
                                                     alt="Head"
                                                     className="w-8 h-8 rounded-full object-cover ring-2 ring-blue-500/20"
-                                                />
+                                                 onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(headEmployee.fullName || headEmployee.name || "User")}&background=random&color=fff&rounded=true`; }} />
                                             ) : (
                                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isDarkMode ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500"}`}>
                                                     <FaUserTie size={12} />
@@ -397,7 +397,7 @@ const AdminDepartment = () => {
                                                         <div className="flex items-center gap-2">
                                                             <div className={`w-6 h-6 rounded-full flex items-center justify-center ${isDarkMode ? "bg-slate-800" : "bg-slate-200"}`}>
                                                                 {emp.profilePicture ? (
-                                                                    <img src={`${API_BASE_URL}${emp.profilePicture}`} alt="" className="w-full h-full rounded-full object-cover" />
+                                                                    <img src={`${API_BASE_URL}${emp.profilePicture}`} alt="" className="w-full h-full rounded-full object-cover"  onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`; }} />
                                                                 ) : (
                                                                     <span className="text-[10px] font-bold">{emp.fullName.charAt(0)}</span>
                                                                 )}

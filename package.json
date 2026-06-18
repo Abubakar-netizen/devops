@@ -14,6 +14,7 @@
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "electron:dev": "concurrently \"cross-env BROWSER=none npm run client\" \"wait-on http://localhost:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron .\"",
     "electron:build": "npm run build && electron-builder",
+    "electron:build:linux": "npm run build && electron-builder --linux",
     "server": "cd server && nodemon server.js",
     "client": "vite --host",
     "build": "vite build",
@@ -36,8 +37,7 @@
     },
     "linux": {
       "target": [
-        "AppImage",
-        "deb"
+        "zip"
       ]
     },
     "win": {

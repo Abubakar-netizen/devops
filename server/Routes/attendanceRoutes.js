@@ -23,6 +23,7 @@ import {
   requestAssignment,
   startNamazTimer,
   stopNamazTimer,
+  importAttendanceCsv,
 } from "../Controller/attendanceController.js";
 import { getSystemSettings } from "../Controller/adminController.js";
 
@@ -35,6 +36,7 @@ router.post("/timer/checkout", checkout);
 router.post("/timer/logout-stop", logoutStop);
 router.post("/attendance/sync", syncMachineAttendance);
 router.post("/attendance/manual-override", manualAttendanceUpdate);
+router.post("/attendance/import-csv", importAttendanceCsv);
 router.post("/timer/idle/start", startIdleTimer);
 router.post("/timer/idle/resume", resumeFromIdle);
 router.post("/timer/assignment/request", requestAssignment);

@@ -216,19 +216,19 @@ const KanbanBoard = () => {
 
     if (!hasPermission && !loading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 p-8 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl rounded-3xl m-4 border border-white/20 dark:border-slate-800/20 shadow-2xl">
-                <div className="w-20 h-20 bg-red-500/10 rounded-3xl flex items-center justify-center">
+            <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 p-8 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl rounded-md m-4 border border-white/20 dark:border-slate-800/20 shadow-2xl">
+                <div className="w-20 h-20 bg-red-500/10 rounded-md flex items-center justify-center">
                     <FaFlag className="text-red-500 text-3xl" />
                 </div>
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">Access Restricted</h2>
+                    <h2 className="text-2xl font-normal text-slate-800 dark:text-white mb-2">Access Restricted</h2>
                     <p className="text-slate-500 dark:text-slate-400 max-w-sm">
                         You do not have the required permissions to access the Workflow Board. Please contact your administrator for access.
                     </p>
                 </div>
                 <button
                     onClick={() => navigate(-1)}
-                    className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-200 dark:shadow-none transition-all active:scale-95"
+                    className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-normal rounded-md shadow-lg shadow-indigo-200 dark:shadow-none transition-all active:scale-95"
                 >
                     Go Back
                 </button>
@@ -825,23 +825,23 @@ const KanbanBoard = () => {
 
     const getStatusColorClass = (status) => {
         switch (status) {
-            case "Raw Data": return "border-red-500";
-            case "Filter Data": return "border-blue-500";
-            case "Assigned to": return "border-green-500";
-            case "Review": return "border-green-500";
-            case "Complete": return "border-green-500";
-            case "Requirements": return "border-red-500";
-            default: return "border-gray-400";
+            case "Raw Data": return "border-slate-200";
+            case "Filter Data": return "border-slate-200";
+            case "Assigned to": return "border-slate-200";
+            case "Review": return "border-slate-200";
+            case "Complete": return "border-slate-200";
+            case "Requirements": return "border-slate-200";
+            default: return "border-slate-300";
         }
     };
 
     const getPriorityBadgeClass = (priority) => {
         switch (priority) {
-            case "Urgent": return "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50";
-            case "High": return "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400";
-            case "Medium": return "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400";
-            case "Low": return "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400";
-            default: return "bg-gray-100 text-gray-600";
+            case "Urgent": return "bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300 border border-rose-300/50 dark:border-rose-700/50";
+            case "High": return "bg-red-100 text-red-500 dark:bg-red-900/30 dark:text-red-300";
+            case "Medium": return "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300";
+            case "Low": return "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300";
+            default: return "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
         }
     };
 
@@ -849,21 +849,21 @@ const KanbanBoard = () => {
     if (loading && !Object.values(boardData).some(arr => Array.isArray(arr) && arr.length > 0)) {
         return (
             <div className="flex flex-col items-center justify-center h-screen bg-slate-50 dark:bg-slate-900">
-                <div className="w-12 h-12 border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin"></div>
-                <p className="mt-4 text-slate-500 dark:text-slate-400 font-medium">Loading Workflow...</p>
+                <div className="w-0.52 h-12 border-4 border-slate-200 border-t-blue-500 rounded-full animate-spin"></div>
+                <p className="mt-4 text-slate-500 dark:text-slate-400 font-normal">Loading Workflow...</p>
             </div>
         );
     }
 
     return (
         <React.Fragment>
-            <div className={`flex flex-col min-h-screen md:h-full md:max-h-full md:overflow-hidden p-3 md:p-4 transition-all duration-300 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
+            <div className={`flex flex-col min-h-screen md:h-full md:max-h-full md:overflow-hidden p-2 md:p-3 transition-all duration-300 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
 
                 {/* Controls Bar */}
                 <div className={`flex flex-col md:flex-row items-stretch md:items-center ${filterParentId ? 'justify-between' : 'justify-end'} gap-3 mb-4 flex-shrink-0`}>
                     {filterParentId && (
-                        <div className="flex items-center gap-2 md:gap-3 px-3 md:px-5 py-2 md:py-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30 rounded-xl text-indigo-700 dark:text-indigo-300 font-medium animate-in fade-in slide-in-from-top-2 w-full md:w-auto overflow-hidden">
-                            <span className="text-xs md:text-sm truncate">Filtering by: <span className="font-bold underline decoration-2 underline-offset-2">{filterParentTitle}</span></span>
+                        <div className="flex items-center gap-2 md:gap-3 px-3 md:px-5 py-2 md:py-3 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30 rounded-md text-indigo-700 dark:text-indigo-300 font-normal animate-in fade-in slide-in-from-top-2 w-full md:w-auto overflow-hidden">
+                            <span className="text-xs md:text-sm truncate">Filtering by: <span className="font-normal underline decoration-2 underline-offset-2">{filterParentTitle}</span></span>
                             <button
                                 className="ml-auto flex-shrink-0 px-3 py-1.5 bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 rounded-lg text-xs hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors shadow-sm"
                                 onClick={() => { setFilterParentId(null); setFilterParentTitle(''); }}
@@ -876,7 +876,7 @@ const KanbanBoard = () => {
                     <select
                         value={currentClientId}
                         onChange={(e) => setCurrentClientId(e.target.value)}
-                        className="w-full md:w-auto px-3 py-2 md:py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm transition-all"
+                        className="w-full md:w-auto px-3 py-2 md:py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm font-normal text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm transition-all"
                     >
                         <option value="">Global Board (All Clients)</option>
                         {Array.isArray(clients) && clients.map(c => (
@@ -934,15 +934,15 @@ const KanbanBoard = () => {
                             return (
                                 <div
                                     key={status}
-                                    className={`flex flex-col h-auto md:h-full w-full md:min-w-[280px] md:max-w-[280px] snap-center rounded-2xl border transition-colors flex-shrink-0 ${isDarkMode ? 'bg-slate-900/40 border-slate-800/50' : 'bg-slate-100 border-slate-200'}`}
+                                    className={`flex flex-col h-auto md:h-full w-full md:min-w-[280px] md:max-w-[280px] snap-center rounded-md transition-colors flex-shrink-0 ${isDarkMode ? 'bg-slate-900/40' : 'bg-slate-100'}`}
                                     onDragOver={handleDragOver}
                                     onDragEnter={(e) => { e.preventDefault(); }}
                                     onDragLeave={handleDragLeave}
                                     onDrop={(e) => handleDrop(e, status)}
                                 >
-                                    <div className={`flex-shrink-0 p-4 rounded-t-2xl border-t-4 ${getStatusColorClass(status)}`}>
+                                    <div className={`flex-shrink-0 p-3 rounded-t-md border-t ${getStatusColorClass(status)}`}>
                                         <div className="flex items-center justify-between">
-                                            <h3 className="flex items-center gap-2 font-bold text-sm text-slate-700 dark:text-slate-300">
+                                            <h3 className="flex items-center gap-2 font-normal text-sm text-slate-700 dark:text-slate-300">
                                                 {status}
                                                 <span className="px-2.5 py-0.5 bg-slate-200 dark:bg-slate-700 text-xs rounded-full text-slate-500 dark:text-slate-400">
                                                     {filteredItems.length}
@@ -964,7 +964,7 @@ const KanbanBoard = () => {
                                         </div>
                                     </div>
 
-                                    <div className="flex-[1_1_0%] flex flex-col gap-6 p-3 overflow-y-auto min-h-0 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent">
+                                    <div className="flex-[1_1_0%] flex flex-col gap-3 p-3 overflow-y-auto min-h-0 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent">
                                         {["Urgent", "High", "Medium", "Low"].map(prio => {
                                             const itemsInPrio = filteredItems.filter(i => i.priority === prio);
                                             const isRawData = status === "Raw Data";
@@ -984,7 +984,7 @@ const KanbanBoard = () => {
                                                             onDrop={(e) => { e.preventDefault(); e.stopPropagation(); handleDrop(e, status, null, prio); }}
                                                         >
                                                             <div className="h-[1px] flex-grow bg-slate-300 dark:bg-slate-700 group-hover/prio-header:bg-indigo-400 transition-colors"></div>
-                                                            <span className={`text-[9px] font-black capitalize tracking-[0.2em] transition-colors ${
+                                                            <span className={`text-[9px] font-normal capitalize tracking-[0.2em] transition-colors ${
                                                                 prio === 'Urgent' ? 'text-rose-600 group-hover/prio-header:text-rose-700' :
                                                                 prio === 'High' ? 'text-rose-500 group-hover/prio-header:text-rose-600' : 
                                                                 prio === 'Medium' ? 'text-amber-500 group-hover/prio-header:text-amber-600' : 
@@ -998,7 +998,7 @@ const KanbanBoard = () => {
 
                                                     {itemsInPrio.length === 0 && isDragging && (
                                                         <div 
-                                                            className="h-12 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl flex items-center justify-center text-[8px] text-slate-400 font-black capitalize tracking-widest bg-slate-50/50 dark:bg-slate-900/20"
+                                                            className="h-12 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-md flex items-center justify-center text-[8px] text-slate-400 font-normal capitalize tracking-widest bg-slate-50/50 dark:bg-slate-900/20"
                                                             onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
                                                             onDrop={(e) => { 
                                                                 e.preventDefault(); 
@@ -1011,32 +1011,20 @@ const KanbanBoard = () => {
                                                     )}
 
                                                     {itemsInPrio.map((item, index) => {
-                                                        const reqs = item.requirements || [];
+const reqs = item.requirements || [];
                                                         const completedReqCount = reqs.filter(r => r.isCompleted).length;
                                                         const allReqsDone = reqs.length > 0 && completedReqCount === reqs.length;
                                                         const reqIndicatorColor = allReqsDone ? '#10b981' : '#ef4444';
                                                         const statusLabel = status === 'Raw Data' ? 'Discovery' : status === 'Filter Data' ? 'Filtered' : status;
 
-                                                        // User logic: Green if has children, Red if not
-                                                        const hasChildren = parentIdSet.has(item._id);
-                                                        const statusIndicatorColor = hasChildren ? "#10b981" : "#ef4444";
-                                                        
-                                                        const borderClass = item.priority === 'Urgent' ? 'border-rose-500/50 dark:border-rose-500/30 ring-1 ring-rose-500/20' :
-                                                                           item.priority === 'High' ? 'border-rose-400/30' : 
-                                                                           item.priority === 'Medium' ? 'border-amber-400/30' : 
-                                                                           'border-slate-200 dark:border-slate-700/50';
-                                                        
-                                                        const indicatorColor = item.priority === 'Urgent' ? '#e11d48' : 
-                                                                              item.priority === 'High' ? '#ef4444' : 
-                                                                              item.priority === 'Medium' ? '#f59e0b' : 
-                                                                              '#64748b';
+// User logic: Green if has children, Red if not
+                                                         const hasChildren = parentIdSet.has(item._id);
+                                                         const statusIndicatorColor = hasChildren ? "#22c55e" : "#f97316";
 
-                                                        const statusBorderClass = getStatusColorClass(status);
-
-                                                        return (
+                                                         return (
                                                             <div
                                                                 key={item._id}
-                                                        className={`group relative flex flex-col flex-shrink-0 p-3 pt-7 rounded-xl shadow-sm transition-colors ${isDragging ? '' : 'hover:-translate-y-0.5 hover:shadow-xl'} duration-300 cursor-pointer overflow-hidden select-none ${isDarkMode ? 'bg-slate-800' : 'bg-white'} ${item.priority === 'Urgent' ? 'ring-1 ring-rose-500/20' : ''}`}
+                                                        className={`group relative flex flex-col flex-shrink-0 p-3 pt-7 rounded-md shadow-sm transition-colors ${isDragging ? '' : 'hover:-translate-y-0.5 hover:shadow-xl'} duration-300 cursor-pointer overflow-hidden select-none ${isDarkMode ? 'bg-slate-800' : 'bg-white'} ${item.priority === 'Urgent' ? 'ring-1 ring-rose-500/20' : ''}`}
                                                         style={{ touchAction: isMobile ? 'none' : 'auto' }}
                                                         draggable="true"
                                                         onDragStart={(e) => { handleDragStart(e, item._id); }}
@@ -1073,26 +1061,26 @@ const KanbanBoard = () => {
                                                             }
                                                         }}
                                                     >
-                                                    {/* Insertion Indicator (Blue Line) */}
-                                                    {dragOverCardId === item._id && (
-                                                        <div className={`absolute left-0 right-0 h-1 bg-indigo-500 z-50 rounded-full transition-all duration-150 ${dragOverPosition === 'top' ? 'top-0' : 'bottom-0'}`} />
-                                                    )}
-                                                    {/* Status Bar (left stripe) */}
-                                                    <div
-                                                        className="absolute left-0 top-0 bottom-0 w-1.5"
-                                                        style={{ backgroundColor: statusIndicatorColor }}
-                                                    />
-                                                    {isRequirements && (
-                                                        <div
-                                                            className="absolute left-0 top-0 bottom-0 w-1.5 transition-colors duration-500"
-                                                            style={{ backgroundColor: reqIndicatorColor }}
-                                                        />
-                                                    )}
+{/* Insertion Indicator (Blue Line) */}
+                                                     {dragOverCardId === item._id && (
+                                                         <div className={`absolute left-0 right-0 h-1 bg-indigo-500 z-50 rounded-full transition-all duration-150 ${dragOverPosition === 'top' ? 'top-0' : 'bottom-0'}`} />
+                                                     )}
+                                                     {/* Status Bar (left stripe) */}
+                                                     <div
+                                                         className="absolute left-0 top-0 bottom-0 w-0.5"
+                                                         style={{ backgroundColor: statusIndicatorColor }}
+                                                     />
+                                                     {isRequirements && (
+                                                         <div
+                                                             className="absolute left-0 top-0 bottom-0 w-0.5 transition-colors duration-500"
+                                                             style={{ backgroundColor: reqIndicatorColor }}
+                                                         />
+                                                     )}
 
                                                     {/* Status Badge - only for Raw Data */}
                                                     {isRawData && (
                                                         <div
-                                                            className="absolute top-3 left-3 text-[9px] font-black capitalize px-2 py-0.5 rounded-full"
+                                                            className="absolute top-3 left-3 text-[9px] font-normal capitalize px-2 py-0.5 rounded-full"
                                                             style={{ backgroundColor: `${statusIndicatorColor}15`, color: statusIndicatorColor }}
                                                         >
                                                             {statusLabel}
@@ -1100,7 +1088,7 @@ const KanbanBoard = () => {
                                                     )}
                                                     {isRequirements && (
                                                         <div
-                                                            className="absolute top-3 left-3 text-[9px] font-black capitalize px-2 py-0.5 rounded-full"
+                                                            className="absolute top-3 left-3 text-[9px] font-normal capitalize px-2 py-0.5 rounded-full"
                                                             style={{ backgroundColor: `${reqIndicatorColor}15`, color: reqIndicatorColor }}
                                                         >
                                                             {reqs.length === 0 ? 'No Reqs' : allReqsDone ? 'Ready!' : `${completedReqCount}/${reqs.length} Done`}
@@ -1110,7 +1098,7 @@ const KanbanBoard = () => {
 
 
                                                     {/* Priority Badge */}
-                                                    <div className={`absolute top-2 right-2 text-[9px] font-bold px-2 py-0.5 rounded capitalize tracking-wide ${getPriorityBadgeClass(item.priority)}`}>
+                                                    <div className={`absolute top-2 right-2 text-[9px] font-normal px-2 py-0.5 rounded capitalize tracking-wide ${getPriorityBadgeClass(item.priority)}`}>
                                                         {item.priority || 'Medium'}
                                                     </div>
 
@@ -1120,11 +1108,11 @@ const KanbanBoard = () => {
                                                             className="cursor-pointer hover:text-indigo-600 transition-colors flex-1 min-w-0"
                                                             onClick={(e) => { e.stopPropagation(); setViewItem(item); setShowViewModal(true); }}
                                                         >
-                                                            <h4 className="text-sm md:text-base font-black text-indigo-600 dark:text-indigo-400 line-clamp-2 leading-tight break-words" title={item.title}>
+                                                            <h4 className="text-xs font-normal text-indigo-600 dark:text-indigo-400 line-clamp-2 leading-tight break-words" title={item.title}>
                                                                 {item.title || 'BOX WITHOUT TITLE'}
                                                             </h4>
                                                             {status !== "Raw Data" && item.parentId && (
-                                                                <p className="text-[9px] md:text-[10px] font-bold text-indigo-400 capitalize tracking-widest mt-0.5 truncate max-w-full" title={item.parentId.title || ''}>
+                                                                <p className="text-[9px] md:text-[10px] font-normal text-indigo-400 capitalize tracking-widest mt-0.5 truncate max-w-full" title={item.parentId.title || ''}>
                                                                     {item.parentId.title || 'Parent'}
                                                                 </p>
                                                             )}
@@ -1147,19 +1135,11 @@ const KanbanBoard = () => {
                                                                 </button>
                                                             </div>
                                                         )}
-                                                    </div>
+</div>
 
-                                                    {status === "Raw Data" && (
-                                                        <p 
-                                                            className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mb-2 cursor-pointer hover:text-indigo-400 transition-colors"
-                                                            onClick={(e) => { e.stopPropagation(); setViewItem(item); setShowViewModal(true); }}
-                                                        >
-                                                            {item.description}
-                                                        </p>
-                                                    )}
-                                                    {(status === "Assigned to" || status === "Review" || status === "Complete") && (
+                                                     {(status === "Assigned to" || status === "Review" || status === "Complete") && (
                                                         <div className="flex items-center gap-2 mt-auto pt-1">
-                                                            <div className="flex-grow flex flex-col gap-0.5 text-[10px] font-medium text-slate-400">
+                                                            <div className="flex-grow flex flex-col gap-0.5 text-[10px] font-normal text-slate-400">
                                                                 <span className="flex items-center gap-1.5 truncate max-w-[150px]">
                                                                     <FaUser size={10} className="text-indigo-400" /> {item.assignedTo?.fullName || 'Unassigned'}
                                                                 </span>
@@ -1172,7 +1152,7 @@ const KanbanBoard = () => {
 
                                                             {/* Circular Progress Bar for Assigned items */}
                                                             {status === "Assigned to" && item.bulletPoints && item.bulletPoints.length > 0 && (
-                                                                <div className="relative w-10 h-10 flex items-center justify-center">
+                                                                <div className="relative w-0.50 h-10 flex items-center justify-center">
                                                                     <svg className="w-full h-full transform -rotate-90">
                                                                         <circle
                                                                             cx="20" cy="20" r="16"
@@ -1188,7 +1168,7 @@ const KanbanBoard = () => {
                                                                             className="text-indigo-500 transition-all duration-500"
                                                                         />
                                                                     </svg>
-                                                                    <span className="absolute text-[9px] font-black text-slate-700 dark:text-slate-200">
+                                                                    <span className="absolute text-[9px] font-normal text-slate-700 dark:text-slate-200">
                                                                         {Math.round((item.bulletPoints.filter(b => b.isCompleted).length / item.bulletPoints.length) * 100)}%
                                                                     </span>
                                                                 </div>
@@ -1199,7 +1179,7 @@ const KanbanBoard = () => {
                                                     {/* Unified Sub-Tasks / Requirements Section */}
                                                     {status !== "Raw Data" && ((item.bulletPoints && item.bulletPoints.length > 0) || isRequirements) && (
                                                         <div className="mt-2 space-y-1 pb-1">
-                                                            <p className="text-[9px] font-black capitalize text-slate-400 tracking-wider">
+                                                            <p className="text-[9px] font-normal capitalize text-slate-400 tracking-wider">
                                                                 {isRequirements ? 'Requirements' : 'Sub-Tasks'}
                                                             </p>
                                                             <div className="grid grid-cols-2 gap-x-2 gap-y-1 max-h-[80px] overflow-y-auto pr-1">
@@ -1221,7 +1201,7 @@ const KanbanBoard = () => {
                                                                                 } catch (err) { }
                                                                             }}
                                                                         >
-                                                                            <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${req.isCompleted ? 'bg-emerald-500' : 'bg-indigo-400/50'}`} />
+                                                                            <div className={`w-1 h-1.5 rounded-full flex-shrink-0 ${req.isCompleted ? 'bg-emerald-500' : 'bg-indigo-400/50'}`} />
                                                                             <span className={`text-[10px] truncate ${req.isCompleted ? 'text-slate-400 line-through' : 'text-slate-600 dark:text-slate-400'}`}>{req.text}</span>
                                                                         </div>
                                                                         {isRequirements && (
@@ -1285,7 +1265,7 @@ const KanbanBoard = () => {
 
                                                     <div className="flex items-center justify-between gap-1.5 mt-2 pt-2 border-t border-slate-50 dark:border-slate-700/30 opacity-100 transition-opacity">
                                                         {item.client && !currentClientId && (
-                                                            <div className="flex items-center gap-1 text-[9px] font-black capitalize text-slate-400 truncate max-w-[130px]" title={item.client.companyName}>
+                                                            <div className="flex items-center gap-1 text-[9px] font-normal capitalize text-slate-400 truncate max-w-[130px]" title={item.client.companyName}>
                                                                 <FaBuilding size={9} className="text-indigo-400 flex-shrink-0" />
                                                                 <span className="truncate">{item.client.companyName}</span>
                                                             </div>
@@ -1312,7 +1292,7 @@ const KanbanBoard = () => {
                                                             )}
                                                             {isRequirements && (
                                                                 <button
-                                                                    className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 shadow-sm transition-all text-[9px] font-black capitalize tracking-widest ${allReqsDone ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-500 hover:text-white active:scale-90' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-60'}`}
+                                                                    className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 shadow-sm transition-all text-[9px] font-normal capitalize tracking-widest ${allReqsDone ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-500 hover:text-white active:scale-90' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 cursor-not-allowed opacity-60'}`}
                                                                     title={allReqsDone ? "Assign Task" : "Complete all requirements first"}
                                                                     disabled={!allReqsDone}
                                                                     onClick={(e) => { e.stopPropagation(); if (allReqsDone) { setTargetStatus('Assigned to'); handleOpenAssignModal(item); } }}
@@ -1327,7 +1307,7 @@ const KanbanBoard = () => {
                                                                     title="Apply for Review"
                                                                     onClick={(e) => { e.stopPropagation(); validateAndMove(item, "Review"); }}
                                                                 >
-                                                                    <span className="text-[10px] font-bold capitalize tracking-wider">Apply Review</span>
+                                                                    <span className="text-[10px] font-normal capitalize tracking-wider">Apply Review</span>
                                                                     <FaEye size={12} />
                                                                 </button>
                                                             )}
@@ -1342,7 +1322,7 @@ const KanbanBoard = () => {
                                                                             showToast("Task rejected and returned to employee.", "info");
                                                                         }}
                                                                     >
-                                                                        <span className="text-[10px] font-bold capitalize tracking-wider">Reject</span>
+                                                                        <span className="text-[10px] font-normal capitalize tracking-wider">Reject</span>
                                                                         <FaSyncAlt size={10} className="rotate-180" />
                                                                     </button>
                                                                     <button
@@ -1350,7 +1330,7 @@ const KanbanBoard = () => {
                                                                         title="Approve & Complete"
                                                                         onClick={(e) => { e.stopPropagation(); validateAndMove(item, "Complete"); }}
                                                                     >
-                                                                        <span className="text-[10px] font-bold capitalize tracking-wider">Approve</span>
+                                                                        <span className="text-[10px] font-normal capitalize tracking-wider">Approve</span>
                                                                         <FaCheck size={12} />
                                                                     </button>
                                                                 </div>
@@ -1372,7 +1352,7 @@ const KanbanBoard = () => {
                                             )
                                         })}
                                         {filteredItems.length === 0 && !isDragging && (
-                                            <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-200 dark:border-slate-700/50 rounded-2xl text-slate-400 text-sm">
+                                            <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-200 dark:border-slate-700/50 rounded-md text-slate-400 text-sm">
                                                 Empty
                                             </div>
                                         )}
@@ -1387,48 +1367,48 @@ const KanbanBoard = () => {
             {/* Modals - Moved outside for clickability */}
             {showAddModal && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-lg rounded-3xl shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
+                    <div className={`w-full max-w-lg rounded-md shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
                         <div className={`flex items-center justify-between p-6 border-b ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/50 border-slate-100'}`}>
                             <div>
-                                <h3 className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{formData.status}</h3>
-                                <p className="text-[10px] font-black text-blue-500 capitalize tracking-widest mt-0.5">Add New Workflow Element</p>
+                                <h3 className={`text-xl font-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{formData.status}</h3>
+                                <p className="text-[10px] font-normal text-blue-500 capitalize tracking-widest mt-0.5">Add New Workflow Element</p>
                             </div>
-                            <button onClick={() => setShowAddModal(false)} className={`p-2 rounded-xl transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
+                            <button onClick={() => setShowAddModal(false)} className={`p-2 rounded-md transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
                                 <FaTimes size={18} />
                             </button>
                         </div>
                         <form onSubmit={handleAddItem} className="p-8 space-y-6">
                             <div className="space-y-5 max-h-[70vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-200">
                                 <div className="space-y-1.5">
-                                    <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Title</label>
+                                    <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Title</label>
                                     <input
                                         type="text" required placeholder="Task title..."
-                                        className={`w-full px-4 py-2.5 rounded-xl border focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-2.5 rounded-md border focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Description</label>
+                                    <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Description</label>
                                     <textarea
                                         rows="3" placeholder="Describe the work..."
-                                        className={`w-full px-4 py-2.5 rounded-xl border focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-2.5 rounded-md border focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                     />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Status</label>
+                                        <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Status</label>
                                         <select
-                                            className={`w-full px-4 py-2.5 rounded-xl border outline-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                            className={`w-full px-4 py-2.5 rounded-md border outline-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                             value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                                         >
                                             {statuses.map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Client</label>
+                                        <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Client</label>
                                         <select
-                                            className={`w-full px-4 py-2.5 rounded-xl border outline-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                            className={`w-full px-4 py-2.5 rounded-md border outline-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                             value={formData.clientId} onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
                                             required
                                         >
@@ -1440,9 +1420,9 @@ const KanbanBoard = () => {
                                     </div>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Priority</label>
+                                    <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Priority</label>
                                     <select
-                                        className={`w-full px-4 py-2.5 rounded-xl border outline-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-2.5 rounded-md border outline-none ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
                                     >
                                         <option value="Urgent">Urgent</option>
@@ -1455,9 +1435,9 @@ const KanbanBoard = () => {
                                 {(formData.status !== "Raw Data") && ( // Sub-tasks/Assignment only for other statuses
                                     <div className={`space-y-5 pt-5 border-t mt-5 ${isDarkMode ? 'border-slate-800' : 'border-slate-100'}`}>
                                         <div className="space-y-1.5">
-                                            <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Assign To Employee</label>
+                                            <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Assign To Employee</label>
                                             <select
-                                                className={`w-full px-4 py-2.5 rounded-xl border focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-bold ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                                className={`w-full px-4 py-2.5 rounded-md border focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-normal ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                                 value={formData.assignedTo} onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
                                             >
                                                 <option value="">Choose Employee...</option>
@@ -1468,16 +1448,16 @@ const KanbanBoard = () => {
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Deadline</label>
+                                            <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Deadline</label>
                                             <input
                                                 type="date"
-                                                className={`w-full px-4 py-2.5 rounded-xl border focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                                className={`w-full px-4 py-2.5 rounded-md border focus:ring-2 focus:ring-indigo-500 outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                                 value={formData.deadline} onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
                                             />
                                         </div>
 
                                         <div className="space-y-3">
-                                            <label className={`text-sm font-semibold flex items-center justify-between ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                            <label className={`text-sm font-normal flex items-center justify-between ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                                                 Sub-Tasks (Bullet Points)
                                                 <button type="button" onClick={() => setFormData({ ...formData, bulletPoints: [...formData.bulletPoints, ''] })} className="text-indigo-500 hover:text-indigo-600 transition-colors">
                                                     <FaPlus size={14} />
@@ -1487,7 +1467,7 @@ const KanbanBoard = () => {
                                                 <div key={idx} className="flex gap-2">
                                                     <input
                                                         type="text" placeholder={`Task detail ${idx + 1}...`}
-                                                        className={`flex-grow px-4 py-2 rounded-xl border outline-none text-sm ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                                        className={`flex-grow px-4 py-2 rounded-md border outline-none text-sm ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                                         value={bullet} onChange={(e) => {
                                                             const newBullets = [...formData.bulletPoints];
                                                             newBullets[idx] = e.target.value;
@@ -1506,10 +1486,10 @@ const KanbanBoard = () => {
                                 )}
                             </div>
                             <div className="flex gap-4 pt-4">
-                                <button type="button" onClick={() => setShowAddModal(false)} className={`flex-1 px-6 py-3 font-bold rounded-2xl transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                                <button type="button" onClick={() => setShowAddModal(false)} className={`flex-1 px-6 py-3 font-normal rounded-md transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
                                     Cancel
                                 </button>
-                                <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all">
+                                <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white font-normal rounded-md hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all">
                                     Create Item
                                 </button>
                             </div>
@@ -1520,25 +1500,25 @@ const KanbanBoard = () => {
 
             {showSplitModal && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-3xl rounded-3xl shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
+                    <div className={`w-full max-w-3xl rounded-md shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
                         <div className={`p-6 border-b transition-colors ${isDarkMode ? 'bg-indigo-950/20 border-slate-800' : 'bg-indigo-50/50 border-slate-100'}`}>
                             <div className="flex items-center justify-between mb-2">
-                                <h3 className={`text-xl font-black capitalize tracking-tighter ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>Divide Raw Data</h3>
-                                <button onClick={() => setShowSplitModal(false)} className={`p-2 rounded-xl transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-white text-slate-400'}`}>
+                                <h3 className={`text-xl font-normal capitalize tracking-tighter ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`}>Divide Raw Data</h3>
+                                <button onClick={() => setShowSplitModal(false)} className={`p-2 rounded-md transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-white text-slate-400'}`}>
                                     <FaTimes size={18} />
                                 </button>
                             </div>
-                            <p className={`font-bold text-lg line-clamp-1 ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>{selectedItem?.title}</p>
-                            <div className={`mt-2 p-3 rounded-xl text-sm max-h-[100px] overflow-y-auto ${isDarkMode ? 'bg-slate-950/50 text-slate-400' : 'bg-white/50 text-slate-500'}`}>
+                            <p className={`font-normal text-lg line-clamp-1 ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>{selectedItem?.title}</p>
+                            <div className={`mt-2 p-3 rounded-md text-sm max-h-[100px] overflow-y-auto ${isDarkMode ? 'bg-slate-950/50 text-slate-400' : 'bg-white/50 text-slate-500'}`}>
                                 {selectedItem?.description}
                             </div>
                         </div>
                         <form onSubmit={handleSplitSubmit} className="p-5 space-y-5">
                             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-200">
                                 <div className="space-y-1.5 mb-6">
-                                    <label className={`text-[10px] font-black capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Set Priority for Chunks</label>
+                                    <label className={`text-[10px] font-normal capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Set Priority for Chunks</label>
                                     <select
-                                        className={`w-full px-4 py-3 rounded-xl border outline-none font-bold transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-3 rounded-md border outline-none font-normal transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={splitPriority} onChange={(e) => setSplitPriority(e.target.value)}
                                     >
                                         <option value="Low">Low - Baseline</option>
@@ -1550,9 +1530,9 @@ const KanbanBoard = () => {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     {chunks.map((chunk, index) => (
-                                        <div key={index} className={`flex flex-col gap-2 p-3 rounded-2xl border ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                                        <div key={index} className={`flex flex-col gap-2 p-3 rounded-md border ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
                                             <div className="flex gap-2 items-center">
-                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isDarkMode ? 'bg-indigo-900 text-indigo-400' : 'bg-indigo-100 text-indigo-600'}`}>
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-normal shrink-0 ${isDarkMode ? 'bg-indigo-900 text-indigo-400' : 'bg-indigo-100 text-indigo-600'}`}>
                                                     {index + 1}
                                                 </div>
                                                 <textarea
@@ -1568,9 +1548,9 @@ const KanbanBoard = () => {
                                                 )}
                                             </div>
                                             <div className="flex items-center gap-3 pl-11">
-                                                <span className={`text-[10px] font-black capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Priority:</span>
+                                                <span className={`text-[10px] font-normal capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Priority:</span>
                                                 <select
-                                                    className={`px-3 py-1.5 rounded-lg border outline-none text-xs font-bold transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'}`}
+                                                    className={`px-3 py-1.5 rounded-lg border outline-none text-xs font-normal transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'}`}
                                                     value={chunk.priority} onChange={(e) => handleChunkChange(index, 'priority', e.target.value)}
                                                 >
                                                     <option value="Low">Low</option>
@@ -1583,14 +1563,14 @@ const KanbanBoard = () => {
                                     ))}
                                 </div>
                             </div>
-                            <button type="button" onClick={handleAddChunk} className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm hover:underline">
+                            <button type="button" onClick={handleAddChunk} className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-normal text-sm hover:underline">
                                 <FaPlus size={14} /> Add Another Chunk
                             </button>
                             <div className="flex gap-4 pt-6">
-                                <button type="button" onClick={() => setShowSplitModal(false)} className={`flex-1 px-6 py-3 font-bold rounded-2xl transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                                <button type="button" onClick={() => setShowSplitModal(false)} className={`flex-1 px-6 py-3 font-normal rounded-md transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
                                     Cancel
                                 </button>
-                                <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all">
+                                <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white font-normal rounded-md hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all">
                                     Create Workflow Chunks
                                 </button>
                             </div>
@@ -1601,22 +1581,22 @@ const KanbanBoard = () => {
 
             {showAssignModal && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-md rounded-3xl shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
+                    <div className={`w-full max-w-md rounded-md shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
                         <div className={`p-6 border-b ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/50 border-slate-100'}`}>
-                            <h3 className={`text-xl font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Assign Task</h3>
-                            <p className="text-[10px] font-black text-blue-500 capitalize tracking-widest mt-0.5">Define Workflow Assignment</p>
+                            <h3 className={`text-xl font-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Assign Task</h3>
+                            <p className="text-[10px] font-normal text-blue-500 capitalize tracking-widest mt-0.5">Define Workflow Assignment</p>
                         </div>
                         <form onSubmit={handleAssignSubmit} className="p-8 space-y-6">
-                            <div className={`p-4 rounded-2xl border scroll-m-2 transition-all ${isDarkMode ? 'bg-indigo-950/10 border-indigo-900/30' : 'bg-indigo-50/50 border-indigo-100/50'}`}>
-                                <label className="text-[9px] capitalize tracking-[0.2em] font-black text-indigo-400 mb-1 block">Selected Task</label>
-                                <p className={`font-black tracking-tight ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>{selectedItem?.title}</p>
+                            <div className={`p-4 rounded-md border scroll-m-2 transition-all ${isDarkMode ? 'bg-indigo-950/10 border-indigo-900/30' : 'bg-indigo-50/50 border-indigo-100/50'}`}>
+                                <label className="text-[9px] capitalize tracking-[0.2em] font-normal text-indigo-400 mb-1 block">Selected Task</label>
+                                <p className={`font-normal tracking-tight ${isDarkMode ? 'text-slate-100' : 'text-slate-800'}`}>{selectedItem?.title}</p>
                             </div>
                             <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-2 scrollbar-thin">
                                 <div className="space-y-1.5">
-                                    <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Assign To Employee</label>
+                                    <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Assign To Employee</label>
                                     <select
                                         required
-                                        className={`w-full px-4 py-3 rounded-xl border outline-none font-bold transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-3 rounded-md border outline-none font-normal transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={selectedEmployee} onChange={(e) => setSelectedEmployee(e.target.value)}
                                     >
                                         <option value="">Choose Employee...</option>
@@ -1627,16 +1607,16 @@ const KanbanBoard = () => {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className={`text-sm font-semibold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Deadline</label>
+                                    <label className={`text-sm font-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>Deadline</label>
                                     <input
                                         type="date"
-                                        className={`w-full px-4 py-3 rounded-xl border outline-none font-bold transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-3 rounded-md border outline-none font-normal transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={assignDeadline} onChange={(e) => setAssignDeadline(e.target.value)}
                                     />
                                 </div>
 
                                 <div className="space-y-3 pt-2">
-                                    <label className={`text-sm font-semibold flex items-center justify-between ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                    <label className={`text-sm font-normal flex items-center justify-between ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                                         Sub-Tasks (Bullet Points)
                                         <button type="button" onClick={() => setBullets([...bullets, ''])} className="text-indigo-500 hover:text-indigo-600 transition-colors">
                                             <FaPlus size={14} />
@@ -1646,7 +1626,7 @@ const KanbanBoard = () => {
                                         <div key={idx} className="flex gap-2">
                                             <input
                                                 type="text" placeholder={`Task detail ${idx + 1}...`}
-                                                className={`flex-grow px-4 py-2 rounded-xl border outline-none text-sm ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                                className={`flex-grow px-4 py-2 rounded-md border outline-none text-sm ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                                 value={bullet} onChange={(e) => {
                                                     const newBullets = [...bullets];
                                                     newBullets[idx] = e.target.value;
@@ -1663,10 +1643,10 @@ const KanbanBoard = () => {
                                 </div>
                             </div>
                             <div className="flex gap-4 pt-4">
-                                <button type="button" onClick={() => setShowAssignModal(false)} className={`flex-1 px-6 py-3 font-bold rounded-2xl transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                                <button type="button" onClick={() => setShowAssignModal(false)} className={`flex-1 px-6 py-3 font-normal rounded-md transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
                                     Cancel
                                 </button>
-                                <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all">
+                                <button type="submit" className="flex-1 px-6 py-3 bg-indigo-600 text-white font-normal rounded-md hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all">
                                     Assign & Move
                                 </button>
                             </div>
@@ -1678,32 +1658,32 @@ const KanbanBoard = () => {
             {/* Edit Modal */}
             {showEditModal && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-md rounded-3xl shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
+                    <div className={`w-full max-w-md rounded-md shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
                         <div className={`p-6 border-b ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/50 border-slate-100'}`}>
-                            <h3 className={`text-xl font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Modify Directive</h3>
-                            <p className="text-[10px] font-black text-indigo-500 capitalize tracking-widest mt-0.5">Admin Update Terminal</p>
+                            <h3 className={`text-xl font-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Modify Directive</h3>
+                            <p className="text-[10px] font-normal text-indigo-500 capitalize tracking-widest mt-0.5">Admin Update Terminal</p>
                         </div>
                         <form onSubmit={handleEditSubmit} className="p-8 space-y-6">
                             <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-2 scrollbar-thin">
                                 <div className="space-y-1.5">
-                                    <label className={`text-[10px] font-black capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Identifier</label>
+                                    <label className={`text-[10px] font-normal capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Identifier</label>
                                     <input
                                         required
-                                        className={`w-full px-4 py-3 rounded-xl border outline-none font-bold transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-3 rounded-md border outline-none font-normal transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className={`text-[10px] font-black capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Description</label>
+                                    <label className={`text-[10px] font-normal capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Description</label>
                                     <textarea
-                                        className={`w-full px-4 py-3 rounded-xl border outline-none text-sm transition-all focus:ring-2 focus:ring-indigo-500 min-h-[80px] ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-3 rounded-md border outline-none text-sm transition-all focus:ring-2 focus:ring-indigo-500 min-h-[80px] ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className={`text-[10px] font-black capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Priority Matrix</label>
+                                    <label className={`text-[10px] font-normal capitalize tracking-widest ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>Priority Matrix</label>
                                     <select
-                                        className={`w-full px-4 py-3 rounded-xl border outline-none font-bold transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                        className={`w-full px-4 py-3 rounded-md border outline-none font-normal transition-all focus:ring-2 focus:ring-indigo-500 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                         value={formData.priority} onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
                                     >
                                         <option value="Low">Low - Baseline</option>
@@ -1715,7 +1695,7 @@ const KanbanBoard = () => {
 
                                 {formData.status !== "Raw Data" && (
                                     <div className="space-y-3 pt-2">
-                                        <label className={`text-[10px] font-black capitalize tracking-widest flex items-center justify-between ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
+                                        <label className={`text-[10px] font-normal capitalize tracking-widest flex items-center justify-between ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
                                             Sub-Tasks (Bullet Points)
                                             <button type="button" onClick={() => setBullets([...bullets, ''])} className="text-indigo-500 hover:text-indigo-600 transition-colors">
                                                 <FaPlus size={14} />
@@ -1725,7 +1705,7 @@ const KanbanBoard = () => {
                                             <div key={idx} className="flex gap-2">
                                                 <input
                                                     type="text" placeholder={`Step ${idx + 1}...`}
-                                                    className={`flex-grow px-4 py-2 rounded-xl border outline-none text-sm ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
+                                                    className={`flex-grow px-4 py-2 rounded-md border outline-none text-sm ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'}`}
                                                     value={bullet} onChange={(e) => {
                                                         const newBullets = [...bullets];
                                                         newBullets[idx] = e.target.value;
@@ -1741,10 +1721,10 @@ const KanbanBoard = () => {
                                 )}
                             </div>
                             <div className="flex gap-4 pt-4">
-                                <button type="button" onClick={() => setShowEditModal(false)} className={`flex-1 px-6 py-3 font-bold rounded-2xl transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                                <button type="button" onClick={() => setShowEditModal(false)} className={`flex-1 px-6 py-3 font-normal rounded-md transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
                                     Cancel
                                 </button>
-                                <button type="submit" className="flex-1 px-6 py-3 bg-amber-600 text-white font-bold rounded-2xl hover:bg-amber-700 shadow-lg shadow-amber-900/20 active:scale-95 transition-all">
+                                <button type="submit" className="flex-1 px-6 py-3 bg-amber-600 text-white font-normal rounded-md hover:bg-amber-700 shadow-lg shadow-amber-900/20 active:scale-95 transition-all">
                                     Save Update
                                 </button>
                             </div>
@@ -1756,18 +1736,18 @@ const KanbanBoard = () => {
             {/* View Details Modal */}
             {showViewModal && viewItem && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-2xl rounded-3xl shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
+                    <div className={`w-full max-w-2xl rounded-md shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
                         <div className={`flex items-center justify-between p-6 border-b ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/50 border-slate-100'}`}>
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
+                                <div className={`p-2 rounded-md ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
                                     <FaStickyNote className="text-indigo-500" size={20} />
                                 </div>
                                 <div>
-                                    <h3 className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{viewItem.title}</h3>
-                                    <p className="text-[10px] font-black text-indigo-500 capitalize tracking-widest mt-0.5">Workflow Detail View</p>
+                                    <h3 className={`text-xl font-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{viewItem.title}</h3>
+                                    <p className="text-[10px] font-normal text-indigo-500 capitalize tracking-widest mt-0.5">Workflow Detail View</p>
                                 </div>
                             </div>
-                            <button onClick={() => setShowViewModal(false)} className={`p-2 rounded-xl transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
+                            <button onClick={() => setShowViewModal(false)} className={`p-2 rounded-md transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
                                 <FaTimes size={18} />
                             </button>
                         </div>
@@ -1776,24 +1756,24 @@ const KanbanBoard = () => {
                             {/* Metadata Grid */}
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-slate-400 capitalize tracking-widest">Priority Status</p>
+                                    <p className="text-[10px] font-normal text-slate-400 capitalize tracking-widest">Priority Status</p>
                                     <div className="flex">
-                                        <span className={`px-3 py-1 rounded-lg text-[10px] font-bold capitalize tracking-wider ${getPriorityBadgeClass(viewItem.priority)}`}>
+                                        <span className={`px-3 py-1 rounded-lg text-[10px] font-normal capitalize tracking-wider ${getPriorityBadgeClass(viewItem.priority)}`}>
                                             {viewItem.priority || 'Medium'}
                                         </span>
                                     </div>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-slate-400 capitalize tracking-widest">Workflow Phase</p>
-                                    <div className="flex items-center gap-1.5 font-bold text-slate-600 dark:text-slate-300">
+                                    <p className="text-[10px] font-normal text-slate-400 capitalize tracking-widest">Workflow Phase</p>
+                                    <div className="flex items-center gap-1.5 font-normal text-slate-600 dark:text-slate-300">
                                         <div className="w-2 h-2 rounded-full bg-indigo-500" />
                                         {viewItem.status}
                                     </div>
                                 </div>
                                 {viewItem.client && (
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black text-slate-400 capitalize tracking-widest">Client Instance</p>
-                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold">
+                                        <p className="text-[10px] font-normal text-slate-400 capitalize tracking-widest">Client Instance</p>
+                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-normal">
                                             <FaBuilding className="text-indigo-400" size={14} />
                                             {viewItem.client.companyName || viewItem.client.name}
                                         </div>
@@ -1801,8 +1781,8 @@ const KanbanBoard = () => {
                                 )}
                                 {viewItem.deadline && (
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black text-slate-400 capitalize tracking-widest">Timeline Target</p>
-                                        <div className="flex items-center gap-2 text-rose-500 font-bold">
+                                        <p className="text-[10px] font-normal text-slate-400 capitalize tracking-widest">Timeline Target</p>
+                                        <div className="flex items-center gap-2 text-rose-500 font-normal">
                                             <FaCalendarAlt size={14} />
                                             {formatDateOnlyConsistent(viewItem.deadline)}
                                         </div>
@@ -1812,20 +1792,20 @@ const KanbanBoard = () => {
 
                             {/* Description Section */}
                             <div className="space-y-3">
-                                <p className="text-[10px] font-black text-slate-400 capitalize tracking-widest flex items-center gap-2">
+                                <p className="text-[10px] font-normal text-slate-400 capitalize tracking-widest flex items-center gap-2">
                                     Full Description
                                     <span className="h-[1px] flex-grow bg-slate-100 dark:bg-slate-800" />
                                 </p>
-                                <div className={`p-6 rounded-2xl border leading-relaxed text-sm ${isDarkMode ? 'bg-slate-950/30 border-slate-800 text-slate-300' : 'bg-slate-50/50 border-slate-100 text-slate-600'}`}>
+                                <div className={`p-6 rounded-md border leading-relaxed text-sm ${isDarkMode ? 'bg-slate-950/30 border-slate-800 text-slate-300' : 'bg-slate-50/50 border-slate-100 text-slate-600'}`}>
                                     {viewItem.description || "No detailed description provided."}
                                 </div>
                             </div>
 
                             {/* Parent Reference if applicable */}
                             {viewItem.parentId && (
-                                <div className="p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100/50 dark:border-indigo-900/20">
-                                    <p className="text-[9px] font-black text-indigo-400 capitalize tracking-[0.2em] mb-1">Origin Reference</p>
-                                    <p className="text-xs font-bold text-slate-700 dark:text-slate-300">Parent: {viewItem.parentId.title}</p>
+                                <div className="p-4 rounded-md bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100/50 dark:border-indigo-900/20">
+                                    <p className="text-[9px] font-normal text-indigo-400 capitalize tracking-[0.2em] mb-1">Origin Reference</p>
+                                    <p className="text-xs font-normal text-slate-700 dark:text-slate-300">Parent: {viewItem.parentId.title}</p>
                                 </div>
                             )}
                         </div>
@@ -1836,14 +1816,14 @@ const KanbanBoard = () => {
                                     setShowViewModal(false);
                                     handleOpenEditModal(viewItem);
                                 }}
-                                className="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-900/20 flex items-center gap-2 text-sm"
+                                className="px-6 py-2.5 bg-indigo-600 text-white font-normal rounded-md hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-900/20 flex items-center gap-2 text-sm"
                             >
                                 <FaEdit size={14} />
                                 Edit Directive
                             </button>
                             <button
                                 onClick={() => setShowViewModal(false)}
-                                className={`px-6 py-2.5 font-bold rounded-xl transition-all text-sm ${isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}
+                                className={`px-6 py-2.5 font-normal rounded-md transition-all text-sm ${isDarkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}
                             >
                                 Close View
                             </button>
@@ -1855,7 +1835,7 @@ const KanbanBoard = () => {
             {/* Requirements Modal */}
             {showRequirementsModal && requirementsItem && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-lg rounded-3xl shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
+                    <div className={`w-full max-w-lg rounded-md shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-100'}`}>
 
                         {/* Header */}
                         <div className={`p-6 border-b ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/50 border-slate-100'}`}>
@@ -1863,16 +1843,16 @@ const KanbanBoard = () => {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
                                         <FaClipboardList className="text-indigo-500 shrink-0" size={14} />
-                                        <p className="text-[10px] font-black text-indigo-500 capitalize tracking-widest">Filter Data Requirements</p>
+                                        <p className="text-[10px] font-normal text-indigo-500 capitalize tracking-widest">Filter Data Requirements</p>
                                     </div>
-                                    <h3 className={`text-lg font-black tracking-tight line-clamp-1 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                                    <h3 className={`text-lg font-normal tracking-tight line-clamp-1 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                                         {requirementsItem.title}
                                     </h3>
                                     <p className={`text-[11px] mt-0.5 line-clamp-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                                         {requirementsItem.description}
                                     </p>
                                 </div>
-                                <button onClick={() => setShowRequirementsModal(false)} className={`p-2 rounded-xl transition-all shrink-0 ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
+                                <button onClick={() => setShowRequirementsModal(false)} className={`p-2 rounded-md transition-all shrink-0 ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
                                     <FaTimes size={16} />
                                 </button>
                             </div>
@@ -1885,23 +1865,23 @@ const KanbanBoard = () => {
                                 return (
                                     <div className="mt-4">
                                         <div className="flex justify-between items-center mb-1.5">
-                                            <span className={`text-[10px] font-bold capitalize tracking-widest ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Progress</span>
-                                            <span className="text-[10px] font-black" style={{ color: barColor }}>{doneCount}/{requirementsList.length} — {pct}%</span>
+                                            <span className={`text-[10px] font-normal capitalize tracking-widest ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Progress</span>
+                                            <span className="text-[10px] font-normal" style={{ color: barColor }}>{doneCount}/{requirementsList.length} — {pct}%</span>
                                         </div>
                                         <div className={`h-2 rounded-full overflow-hidden ${isDarkMode ? 'bg-slate-800' : 'bg-slate-100'}`}>
                                             <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: barColor }} />
                                         </div>
                                         {pct === 100
-                                            ? <p className="text-[10px] font-black text-emerald-500 mt-1.5 flex items-center gap-1"><FaCheck size={9} /> All requirements complete — ready to assign!</p>
-                                            : <p className="text-[10px] font-bold text-rose-400 mt-1.5">⚠ Complete all requirements before assigning</p>
+                                            ? <p className="text-[10px] font-normal text-emerald-500 mt-1.5 flex items-center gap-1"><FaCheck size={9} /> All requirements complete — ready to assign!</p>
+                                            : <p className="text-[10px] font-normal text-rose-400 mt-1.5">⚠ Complete all requirements before assigning</p>
                                         }
                                     </div>
                                 );
                             })()}
 
                             {requirementsList.length === 0 && (
-                                <div className={`mt-4 flex items-center gap-2 p-3 rounded-xl border ${isDarkMode ? 'bg-rose-950/10 border-rose-900/30 text-rose-400' : 'bg-rose-50 border-rose-100 text-rose-500'}`}>
-                                    <span className="text-[10px] font-bold">⚠ No requirements added. Add at least one before assigning.</span>
+                                <div className={`mt-4 flex items-center gap-2 p-3 rounded-md border ${isDarkMode ? 'bg-rose-950/10 border-rose-900/30 text-rose-400' : 'bg-rose-50 border-rose-100 text-rose-500'}`}>
+                                    <span className="text-[10px] font-normal">⚠ No requirements added. Add at least one before assigning.</span>
                                 </div>
                             )}
                         </div>
@@ -1909,12 +1889,12 @@ const KanbanBoard = () => {
                         {/* Requirements List */}
                         <div className="p-6 space-y-3 max-h-[35vh] overflow-y-auto scrollbar-thin">
                             {requirementsList.length === 0 && (
-                                <p className={`text-center text-sm font-medium py-4 ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
+                                <p className={`text-center text-sm font-normal py-4 ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
                                     No requirements yet. Add one below.
                                 </p>
                             )}
                             {requirementsList.map((req, idx) => (
-                                <div key={idx} className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${req.isCompleted
+                                <div key={idx} className={`flex items-center gap-3 p-3 rounded-md border transition-all ${req.isCompleted
                                     ? isDarkMode ? 'bg-emerald-950/20 border-emerald-800/30' : 'bg-emerald-50 border-emerald-100'
                                     : isDarkMode ? 'bg-slate-800/50 border-slate-700/50' : 'bg-slate-50 border-slate-200'
                                     }`}>
@@ -1925,7 +1905,7 @@ const KanbanBoard = () => {
                                     >
                                         {req.isCompleted && <FaCheck size={9} />}
                                     </button>
-                                    <span className={`flex-1 text-sm font-medium ${req.isCompleted ? 'line-through opacity-60' : ''} ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+                                    <span className={`flex-1 text-sm font-normal ${req.isCompleted ? 'line-through opacity-60' : ''} ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
                                         {req.text}
                                     </span>
                                     <button
@@ -1947,11 +1927,11 @@ const KanbanBoard = () => {
                                     value={newRequirementText}
                                     onChange={(e) => setNewRequirementText(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddRequirement())}
-                                    className={`flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400'}`}
+                                    className={`flex-1 px-4 py-2.5 rounded-md border text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400'}`}
                                 />
                                 <button
                                     onClick={handleAddRequirement}
-                                    className="px-4 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:scale-95 transition-all"
+                                    className="px-4 py-2.5 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 active:scale-95 transition-all"
                                 >
                                     <FaPlus size={13} />
                                 </button>
@@ -1962,13 +1942,13 @@ const KanbanBoard = () => {
                         <div className="px-6 pb-6 flex gap-3">
                             <button
                                 onClick={() => setShowRequirementsModal(false)}
-                                className={`flex-1 px-5 py-3 font-bold rounded-2xl transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                className={`flex-1 px-5 py-3 font-normal rounded-md transition-all ${isDarkMode ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveRequirements}
-                                className="flex-1 px-5 py-3 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all"
+                                className="flex-1 px-5 py-3 bg-indigo-600 text-white font-normal rounded-md hover:bg-indigo-700 shadow-lg shadow-indigo-900/20 active:scale-95 transition-all"
                             >
                                 Save Requirements
                             </button>

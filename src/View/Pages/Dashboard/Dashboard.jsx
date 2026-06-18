@@ -14,7 +14,7 @@ import {
   FaTrash,
   FaCheck,
 } from "react-icons/fa";
-import AdminDashboard from "./AdminDashboard";
+
 import { API_BASE_URL } from "../../../config";
 import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../context/ThemeContext";
