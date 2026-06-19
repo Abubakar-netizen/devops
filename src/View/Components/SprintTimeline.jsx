@@ -23,6 +23,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
   const [formData, setFormData] = useState({
     entityType: "Department",
     entityName: "",
+    employeeName: "",
     employeeDepartment: "",
     reason: "",
     startDate: new Date().toISOString().split("T")[0],
@@ -53,9 +54,27 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
 
   const handleOpenModal = (phase = null) => {
     if (phase) {
+      let entityType = phase.entityType;
+      let employeeName = "";
+      let employeeDepartment = "";
+
+      if (entityType === "Employee" && phase.employeeDepartment) {
+        employeeDepartment = phase.employeeDepartment || "";
+        const dept = getProjectDepartments().find(d => d.name === employeeDepartment);
+        if (dept) {
+          const deptEmp = employees.find(emp =>
+            (emp.department?._id || emp.department) === dept._id &&
+            emp.fullName === phase.entityName
+          );
+          if (deptEmp) employeeName = deptEmp.fullName;
+        }
+      }
+
       setFormData({
-        entityType: phase.entityType,
+        entityType,
         entityName: phase.entityName || "",
+        employeeName,
+        employeeDepartment,
         reason: phase.reason,
         startDate: phase.startDate ? new Date(phase.startDate).toISOString().split("T")[0] : "",
         executionDate: phase.executionDate ? new Date(phase.executionDate).toISOString().split("T")[0] : "",
@@ -68,6 +87,8 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
       setFormData({
         entityType: "Department",
         entityName: "",
+        employeeName: "",
+        employeeDepartment: "",
         reason: "",
         startDate: new Date().toISOString().split("T")[0],
         executionDate: "",
@@ -266,7 +287,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
             <div className="p-4">
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-                <div className={`grid ${formData.entityType === "Client" || formData.entityType === "Employee" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
+                <div className="space-y-2">
                   <div>
                     <label className="block text-[9px] font-medium mb-1.5 opacity-70">Entity</label>
                     <select
@@ -277,30 +298,64 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
                     >
                       <option value="Department">Department</option>
                       <option value="Executive">Executive</option>
-                      <option value="Employee">Employee</option>
                       <option value="Client">Client</option>
                     </select>
                   </div>
 
-                  {formData.entityType !== "Client" && formData.entityType !== "Employee" && (
+                  {formData.entityType === "Department" && (
                     <div>
-                      <label className="block text-[10px] font-medium uppercase tracking-wider mb-2 opacity-80">
-                        {formData.entityType === "Department" ? "Department" : "Executive"}
-                      </label>
+                      <label className="block text-[10px] font-medium uppercase tracking-wider mb-2 opacity-80">Department</label>
                       <select
                         name="entityName"
                         value={formData.entityName}
-                        onChange={handleChange}
+                        onChange={(e) => {
+                          handleChange(e);
+                          setFormData(prev => ({ ...prev, employeeDepartment: "" }));
+                        }}
                         className={`w-full p-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-gray-200 text-gray-900'}`}
                       >
-                        <option value="">-- Select --</option>
-                        {formData.entityType === "Department" && getProjectDepartments().map(d => (
+                        <option value="">-- Select Department --</option>
+                        {getProjectDepartments().map(d => (
                           <option key={d._id} value={d.name}>{d.name}</option>
                         ))}
-                        {formData.entityType === "Executive" && getExecutiveEmployees().map(emp => (
-                          <option key={emp._id} value={emp.fullName}>{emp.fullName}</option>
-                        ))}
                       </select>
+
+                      {formData.entityName && (
+                        <div className="mt-2">
+                          <label className="block text-[9px] font-medium mb-1 opacity-70">Employee (optional)</label>
+                          <select
+                            name="employeeName"
+                            value={formData.employeeName || ""}
+                            onChange={(e) => {
+                              const emp = employees.find(emp => emp.fullName === e.target.value);
+                              const deptName = emp?.department?.name || formData.entityName;
+                              setFormData(prev => ({
+                                ...prev,
+                                entityName: e.target.value || prev.entityName,
+                                employeeName: e.target.value,
+                                employeeDepartment: deptName,
+                                entityType: e.target.value ? "Employee" : "Department"
+                              }));
+                            }}
+                            className={`w-full p-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-gray-200 text-gray-900'}`}
+                          >
+                            <option value="">-- None (Department Phase) --</option>
+                            {(() => {
+                              const dept = getProjectDepartments().find(d => d.name === formData.entityName);
+                              if (!dept) return null;
+                              const deptId = dept._id;
+                              const deptEmps = employees.filter(emp =>
+                                (emp.department?._id || emp.department) === deptId
+                              );
+                              return deptEmps.map(emp => (
+                                <option key={emp._id} value={emp.fullName}>
+                                  {emp.fullName} {emp.designation === "Department Head" ? "(Head)" : ""}
+                                </option>
+                              ));
+                            })()}
+                          </select>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -308,19 +363,32 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
                     <div>
                       <label className="block text-[10px] font-medium uppercase tracking-wider mb-2 opacity-80">Employee</label>
                       <select
-                        name="entityName"
-                        value={formData.entityName}
+                        name="employeeName"
+                        value={formData.employeeName || ""}
                         onChange={(e) => {
-                          const selectedEmp = employees.find(emp => emp.fullName === e.target.value);
-                          const deptName = selectedEmp?.department?.name || selectedEmp?.department || "";
-                          setFormData(prev => ({ ...prev, entityName: e.target.value, employeeDepartment: deptName }));
+                          const emp = employees.find(emp => emp.fullName === e.target.value);
+                          const deptName = emp?.department?.name || "";
+                          setFormData(prev => ({
+                            ...prev,
+                            employeeName: e.target.value,
+                            employeeDepartment: deptName
+                          }));
                         }}
                         className={`w-full p-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-gray-200 text-gray-900'}`}
                       >
                         <option value="">-- Select Employee --</option>
-                        {employees.filter(emp => emp.designation?.toLowerCase().trim() !== "admin").map(emp => (
-                          <option key={emp._id} value={emp.fullName}>{emp.fullName} ({emp.designation})</option>
-                        ))}
+                        {(() => {
+                          const dept = getProjectDepartments().find(d => d.name === formData.employeeDepartment);
+                          const deptId = dept?._id;
+                          const deptEmps = employees.filter(emp =>
+                            (emp.department?._id || emp.department) === deptId
+                          );
+                          return deptEmps.map(emp => (
+                            <option key={emp._id} value={emp.fullName}>
+                              {emp.fullName} {emp.designation === "Department Head" ? "(Head)" : ""}
+                            </option>
+                          ));
+                        })()}
                       </select>
                     </div>
                   )}

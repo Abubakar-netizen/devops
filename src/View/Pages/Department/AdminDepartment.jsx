@@ -143,10 +143,8 @@ const AdminDepartment = () => {
         }
     };
 
-    // Filter out admins from employee list
-    const eligibleEmployees = employees.filter(emp =>
-        emp.role !== "admin" && emp.designation?.toLowerCase() !== "admin"
-    );
+    // Remove admin filter so admins can be assigned to departments
+    const eligibleEmployees = employees;
 
     const filteredDepartments = departments.filter((dept) =>
         dept.name.toLowerCase().includes(searchTerm.toLowerCase())

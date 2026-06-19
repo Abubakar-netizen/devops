@@ -1763,8 +1763,7 @@ className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-a
                               const isSelected = !!existingLink;
 
                               const deptEmployees = employees.filter(emp =>
-                                ((emp.department?._id || emp.department) === dept._id || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
-                                emp.designation?.toLowerCase().trim() !== "admin"
+                                ((emp.department?._id || emp.department) === dept._id || (dept && String(dept.head?._id || dept.head) === String(emp._id)))
                               );
 
                               return (
@@ -1817,7 +1816,6 @@ className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-a
                       >
                         <option value="">Select Team Lead</option>
                         {employees
-                          .filter((emp) => emp.designation?.toLowerCase().trim() !== "admin")
                           .map((emp) => (
                             <option key={emp._id} value={emp._id}>{emp.fullName}</option>
                           ))}
@@ -1856,7 +1854,6 @@ className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-a
                           const dept = departments.find(d => d._id === deptId);
                           const deptEmployees = employees.filter(emp =>
                             ((emp.department?._id || emp.department) === deptId || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
-                            emp.designation?.toLowerCase().trim() !== "admin" &&
                             emp._id !== projectForm.teamLead
                           );
 
