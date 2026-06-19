@@ -5,7 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useToast } from "../../context/ToastContext";
 import { FaPlus, FaArrowRight, FaEdit, FaTrash, FaTimesCircle, FaChevronDown } from "react-icons/fa";
 
-const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees = [], departments = [], clients = [] }) => {
+const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees = [], departments = [] }) => {
   const { isDarkMode } = useTheme();
   const { showToast } = useToast();
 
@@ -40,10 +40,6 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
     if (name === "entityType") {
       setFormData(prev => ({ ...prev, entityType: value, entityName: "", employeeDepartment: "" }));
     }
-  };
-
-  const getExecutiveEmployees = () => {
-    return employees.filter(emp => emp.designation === "Executive");
   };
 
   const getProjectDepartments = () => {
@@ -149,11 +145,6 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
       case "Employee": return "EMP";
       default: return entityType;
     }
-  };
-
-  const getDisplayLabel = (phase) => {
-    if (phase.entityName) return phase.entityName;
-    return getShortEntityName(phase.entityType);
   };
 
   const getPhaseBoxContent = (phase) => {
