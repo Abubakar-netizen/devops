@@ -1763,7 +1763,7 @@ className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-a
                               const isSelected = !!existingLink;
 
                               const deptEmployees = employees.filter(emp =>
-                                (emp.department?._id || emp.department) === dept._id &&
+                                ((emp.department?._id || emp.department) === dept._id || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
                                 emp.designation?.toLowerCase().trim() !== "admin"
                               );
 
@@ -1855,7 +1855,7 @@ className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-a
                           const deptId = deptConfig.department?._id || deptConfig.department;
                           const dept = departments.find(d => d._id === deptId);
                           const deptEmployees = employees.filter(emp =>
-                            (emp.department?._id || emp.department) === deptId &&
+                            ((emp.department?._id || emp.department) === deptId || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
                             emp.designation?.toLowerCase().trim() !== "admin" &&
                             emp._id !== projectForm.teamLead
                           );

@@ -23,6 +23,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
   const [formData, setFormData] = useState({
     entityType: "Department",
     entityName: "",
+    employeeDepartment: "",
     reason: "",
     startDate: new Date().toISOString().split("T")[0],
     executionDate: "",
@@ -36,7 +37,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (name === "entityType") {
-      setFormData(prev => ({ ...prev, entityType: value, entityName: "" }));
+      setFormData(prev => ({ ...prev, entityType: value, entityName: "", employeeDepartment: "" }));
     }
   };
 
@@ -114,6 +115,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
       case "Client": return isDarkMode ? "bg-purple-900/40 border-purple-500 text-purple-300" : "bg-purple-100 border-purple-400 text-purple-800";
       case "Department": return isDarkMode ? "bg-blue-900/40 border-blue-500 text-blue-300" : "bg-blue-100 border-blue-400 text-blue-800";
       case "Executive": return isDarkMode ? "bg-amber-900/40 border-amber-500 text-amber-300" : "bg-amber-100 border-amber-400 text-amber-800";
+      case "Employee": return isDarkMode ? "bg-emerald-900/40 border-emerald-500 text-emerald-300" : "bg-emerald-100 border-emerald-400 text-emerald-800";
       default: return isDarkMode ? "bg-slate-800 border-slate-600 text-slate-300" : "bg-gray-100 border-gray-400 text-gray-800";
     }
   };
@@ -123,6 +125,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
       case "Client": return "CLI";
       case "Department": return "DEPT";
       case "Executive": return "EXEC";
+      case "Employee": return "EMP";
       default: return entityType;
     }
   };
@@ -130,6 +133,35 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
   const getDisplayLabel = (phase) => {
     if (phase.entityName) return phase.entityName;
     return getShortEntityName(phase.entityType);
+  };
+
+  const getPhaseBoxContent = (phase) => {
+    const name = phase.entityName || getShortEntityName(phase.entityType);
+    if (phase.entityType === "Employee" && phase.employeeDepartment) {
+      return (
+        <>
+          <div className="text-[7px] font-medium tracking-wider opacity-60 mb-0.5 line-clamp-1">
+            {phase.employeeDepartment}
+          </div>
+          <div className="text-[8px] leading-snug line-clamp-2">
+            {name}
+          </div>
+        </>
+      );
+    }
+    if (compact) {
+      return <div className="text-[9px] font-bold leading-snug line-clamp-2">{name}</div>;
+    }
+    return (
+      <>
+        <div className="text-[7px] font-medium tracking-wider opacity-60 mb-0.5">
+          {getShortEntityName(phase.entityType)}
+        </div>
+        <div className="text-[8px] leading-snug line-clamp-2">
+          {name}
+        </div>
+      </>
+    );
   };
 
   return (
@@ -180,20 +212,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
                     onMouseEnter={() => setHoveredTooltipId(phase._id)}
                     onMouseLeave={() => setHoveredTooltipId(null)}
                   >
-                    {compact ? (
-                      <div className="text-[9px] font-bold leading-snug line-clamp-2">
-                        {phase.entityName || getShortEntityName(phase.entityType)}
-                      </div>
-                    ) : (
-                      <>
-                        <div className="text-[7px] font-medium tracking-wider opacity-60 mb-0.5">
-                          {getShortEntityName(phase.entityType)}
-                        </div>
-                        <div className="text-[8px] leading-snug line-clamp-2">
-                          {getDisplayLabel(phase)}
-                        </div>
-                      </>
-                    )}
+                    {getPhaseBoxContent(phase)}
                   </div>
 
                   {/* Details Card (Shown on click or hover) */}
@@ -247,7 +266,7 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
             <div className="p-4">
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-                <div className={`grid ${formData.entityType === "Client" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
+                <div className={`grid ${formData.entityType === "Client" || formData.entityType === "Employee" ? "grid-cols-1" : "grid-cols-2"} gap-2`}>
                   <div>
                     <label className="block text-[9px] font-medium mb-1.5 opacity-70">Entity</label>
                     <select
@@ -258,11 +277,12 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
                     >
                       <option value="Department">Department</option>
                       <option value="Executive">Executive</option>
+                      <option value="Employee">Employee</option>
                       <option value="Client">Client</option>
                     </select>
                   </div>
 
-                  {formData.entityType !== "Client" && (
+                  {formData.entityType !== "Client" && formData.entityType !== "Employee" && (
                     <div>
                       <label className="block text-[10px] font-medium uppercase tracking-wider mb-2 opacity-80">
                         {formData.entityType === "Department" ? "Department" : "Executive"}
@@ -283,7 +303,29 @@ const SprintTimeline = ({ project, onUpdate, isAdmin, compact = false, employees
                       </select>
                     </div>
                   )}
+
+                  {formData.entityType === "Employee" && (
+                    <div>
+                      <label className="block text-[10px] font-medium uppercase tracking-wider mb-2 opacity-80">Employee</label>
+                      <select
+                        name="entityName"
+                        value={formData.entityName}
+                        onChange={(e) => {
+                          const selectedEmp = employees.find(emp => emp.fullName === e.target.value);
+                          const deptName = selectedEmp?.department?.name || selectedEmp?.department || "";
+                          setFormData(prev => ({ ...prev, entityName: e.target.value, employeeDepartment: deptName }));
+                        }}
+                        className={`w-full p-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDarkMode ? 'bg-slate-800 border-slate-700 text-white' : 'bg-slate-50 border-gray-200 text-gray-900'}`}
+                      >
+                        <option value="">-- Select Employee --</option>
+                        {employees.filter(emp => emp.designation?.toLowerCase().trim() !== "admin").map(emp => (
+                          <option key={emp._id} value={emp.fullName}>{emp.fullName} ({emp.designation})</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
+
 
                 <div>
                   <label className="block text-[10px] font-medium uppercase tracking-wider mb-2 opacity-80">Title</label>

@@ -507,7 +507,7 @@ const AdminProject = () => {
                                const isSelected = !!existingLink;
 
                                const deptEmployees = employees.filter(emp =>
-                                 (emp.department?._id || emp.department) === dept._id &&
+                                 ((emp.department?._id || emp.department) === dept._id || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
                                  emp.designation?.toLowerCase().trim() !== "admin"
                                );
 
@@ -564,11 +564,11 @@ const AdminProject = () => {
                            formData.departments.map(deptConfig => {
                              const deptId = deptConfig.department?._id || deptConfig.department;
                              const dept = departments.find(d => d._id === deptId);
-                             const deptEmployees = employees.filter(emp =>
-                               (emp.department?._id || emp.department) === deptId &&
-                               emp.designation?.toLowerCase().trim() !== "admin" &&
-                               emp._id !== formData.teamLead
-                             );
+                              const deptEmployees = employees.filter(emp =>
+                                ((emp.department?._id || emp.department) === deptId || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
+                                emp.designation?.toLowerCase().trim() !== "admin" &&
+                                emp._id !== formData.teamLead
+                              );
 
                              if (!dept) return null;
 
