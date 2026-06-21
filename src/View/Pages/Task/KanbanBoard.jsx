@@ -1848,9 +1848,6 @@ const reqs = item.requirements || [];
                                     <h3 className={`text-lg font-normal tracking-tight line-clamp-1 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                                         {requirementsItem.title}
                                     </h3>
-                                    <p className={`text-[11px] mt-0.5 line-clamp-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                                        {requirementsItem.description}
-                                    </p>
                                 </div>
                                 <button onClick={() => setShowRequirementsModal(false)} className={`p-2 rounded-md transition-all shrink-0 ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-slate-100 text-slate-400'}`}>
                                     <FaTimes size={16} />

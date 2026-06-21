@@ -51,6 +51,48 @@ const projectSchema = new mongoose.Schema(
         totalWeightage: { type: Number, default: 0 },
       },
     ],
+    // New hierarchical structure: Deliverables -> Departments -> Milestones -> Employees
+    deliverables: [
+      {
+        title: { type: String, required: true },
+        description: { type: String },
+        departments: [
+          { type: mongoose.Schema.Types.ObjectId, ref: "Department" }
+        ],
+        milestones: [
+          {
+            title: { type: String, required: true },
+            description: { type: String },
+            departmentId: {
+              type: mongoose.Schema.Types.ObjectId,
+              ref: "Department",
+            },
+            assignedEmployees: [
+              { type: mongoose.Schema.Types.ObjectId, ref: "Employee" }
+            ],
+            progress: { type: Number, default: 0, min: 0 },
+            status: {
+              type: String,
+              enum: ["Pending", "Under Review", "Completed", "Rejected"],
+              default: "Pending",
+            },
+            link: { type: String, default: "" },
+            feedback: { type: String, default: "" },
+            weightage: { type: Number, default: 0, min: 0, max: 100 },
+            totalWeightage: { type: Number, default: 0 },
+            createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Employee" },
+            createdAt: { type: Date, default: Date.now }
+          }
+        ],
+        status: {
+          type: String,
+          enum: ["Pending", "In Progress", "Completed"],
+          default: "Pending",
+        },
+        createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Employee" },
+        createdAt: { type: Date, default: Date.now }
+      }
+    ],
     status: {
       type: String,
       enum: ["active", "completed", "on hold"],

@@ -287,7 +287,7 @@ const AdminProject = () => {
           { label: "Active Nodes", val: projects.filter(p => p.status === 'active').length, icon: <FaPlus />, color: "text-blue-500", bg: "bg-blue-500/10" },
           { label: "Protocols", val: projects.reduce((acc, p) => acc + (p.tasks?.length || 0), 0), icon: <FaTasks />, color: "text-emerald-500", bg: "bg-emerald-500/10" },
           { label: "Partners", val: clients.length, icon: <FaPlus />, color: "text-purple-500", bg: "bg-purple-500/10" },
-          { label: "Upcoming", val: projects.reduce((acc, p) => acc + (p.milestones?.filter(m => m.status !== 'Completed').length || 0), 0), icon: <FaTasks />, color: "text-amber-500", bg: "bg-amber-500/10" },
+          { label: "Upcoming", val: projects.reduce((acc, p) => acc + (p.deliverables?.reduce((dAcc, d) => dAcc + (d.milestones?.filter(m => m.status !== 'Completed').length || 0), 0) || p.milestones?.filter(m => m.status !== 'Completed').length || 0), 0), icon: <FaTasks />, color: "text-amber-500", bg: "bg-amber-500/10" },
         ].map((stat, i) => (
           <div key={i} className={`p-3 sm:p-3 rounded-xl border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
             <div className="flex items-center gap-3">
@@ -329,7 +329,7 @@ const AdminProject = () => {
                     {item.status}
                   </span>
                   <span className={`text-[9px] font-bold ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
-                    {Math.round(item.milestones?.reduce((acc, m) => acc + (m.progress || 0), 0) / (item.milestones?.length || 1))}%
+                    {Math.round((item.deliverables?.flatMap(d => d.milestones) || item.milestones || []).reduce((acc, m) => acc + (m.progress || 0), 0) / ((item.deliverables?.flatMap(d => d.milestones) || item.milestones || []).length || 1))}%
                   </span>
                 </div>
               </div>
@@ -348,7 +348,7 @@ const AdminProject = () => {
             <div className={`px-4 py-2 border-t flex justify-between items-center transition-colors ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
               <div className="flex items-center gap-1.5 text-[7px] text-slate-400">
                 <FaTasks className="text-blue-500" size={10} />
-                {item.milestones?.length || 0} Milestones
+                {(item.deliverables?.flatMap(d => d.milestones) || item.milestones || []).length} Milestones
               </div>
               {isAdmin && (
                 <div className="flex gap-1 opacity-100">

@@ -173,54 +173,104 @@ export const getProjectById = async (req, res) => {
   }
 };
 
-export const addMilestone = async (req, res) => {
+export const addDeliverable = async (req, res) => {
   try {
-    const { title, description, weightage, departmentId } = req.body;
+    const { title, description, departments } = req.body;
     const project = await Project.findById(req.params.projectId);
     if (!project) return res.status(404).json({ message: "Project not found" });
 
-    project.milestones.push({ title, description, weightage, departmentId });
+    project.deliverables.push({ title, description, departments, createdBy: req.body.userId });
     await project.save();
     res.json(project);
   } catch (error) {
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateDeliverable = async (req, res) => {
+  try {
+    const { projectId, deliverableId } = req.params;
+    const { title, description, departments, status } = req.body;
+
+    const updateFields = {};
+    if (title !== undefined) updateFields["deliverables.$.title"] = title;
+    if (description !== undefined) updateFields["deliverables.$.description"] = description;
+    if (departments !== undefined) updateFields["deliverables.$.departments"] = departments;
+    if (status !== undefined) updateFields["deliverables.$.status"] = status;
+
+    const project = await Project.findOneAndUpdate(
+      { _id: projectId, "deliverables._id": deliverableId },
+      { $set: updateFields },
+      { new: true }
+    );
+
+    if (!project) return res.status(404).json({ message: "Project or Deliverable not found" });
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const deleteDeliverable = async (req, res) => {
+  try {
+    const { projectId, deliverableId } = req.params;
+    const project = await Project.findByIdAndUpdate(
+      projectId,
+      { $pull: { deliverables: { _id: deliverableId } } },
+      { new: true }
+    );
+    if (!project) return res.status(404).json({ message: "Project not found" });
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const addMilestone = async (req, res) => {
+  try {
+    const { title, description, weightage, departmentId, assignedEmployees } = req.body;
+    const { projectId, deliverableId } = req.params;
+    
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    const deliverable = project.deliverables.id(deliverableId);
+    if (!deliverable) return res.status(404).json({ message: "Deliverable not found" });
+
+    deliverable.milestones.push({ title, description, weightage, departmentId, assignedEmployees, createdBy: req.body.userId });
+    await project.save();
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
 export const updateMilestone = async (req, res) => {
   try {
-    const { milestoneId, projectId } = req.params;
-    const { progress, status, link, feedback, title, description, weightage } = req.body;
+    const { projectId, deliverableId, milestoneId } = req.params;
+    const { progress, status, link, feedback, title, description, weightage, departmentId, assignedEmployees } = req.body;
 
-    const updateFields = {};
-    if (progress !== undefined) {
-      updateFields["milestones.$.progress"] = progress;
-    } else if (status === "Rejected") {
-      updateFields["milestones.$.progress"] = 90;
-    }
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
 
-    if (status !== undefined) updateFields["milestones.$.status"] = status;
-    if (link !== undefined) updateFields["milestones.$.link"] = link;
-    if (feedback !== undefined)
-      updateFields["milestones.$.feedback"] = feedback;
-    if (title !== undefined) updateFields["milestones.$.title"] = title;
-    if (description !== undefined)
-      updateFields["milestones.$.description"] = description;
-    if (weightage !== undefined)
-      updateFields["milestones.$.weightage"] = weightage;
-    if (req.body.departmentId !== undefined)
-      updateFields["milestones.$.departmentId"] = req.body.departmentId;
+    let deliverable = project.deliverables.id(deliverableId);
+    if (!deliverable) return res.status(404).json({ message: "Deliverable not found" });
 
-    const project = await Project.findOneAndUpdate(
-      { _id: projectId, "milestones._id": milestoneId },
-      { $set: updateFields },
-      { new: true }
-    );
+    let milestone = deliverable.milestones.id(milestoneId);
+    if (!milestone) return res.status(404).json({ message: "Milestone not found" });
 
-    if (!project)
-      return res
-        .status(404)
-        .json({ message: "Project or Milestone not found" });
+    if (progress !== undefined) milestone.progress = progress;
+    if (status === "Rejected") milestone.progress = 90;
+    if (status !== undefined) milestone.status = status;
+    if (link !== undefined) milestone.link = link;
+    if (feedback !== undefined) milestone.feedback = feedback;
+    if (title !== undefined) milestone.title = title;
+    if (description !== undefined) milestone.description = description;
+    if (weightage !== undefined) milestone.weightage = weightage;
+    if (departmentId !== undefined) milestone.departmentId = departmentId;
+    if (assignedEmployees !== undefined) milestone.assignedEmployees = assignedEmployees;
+
+    await project.save();
 
     if (status === "Under Review") {
       const io = req.app.get("io");
@@ -243,13 +293,16 @@ export const updateMilestone = async (req, res) => {
 
 export const deleteMilestone = async (req, res) => {
   try {
-    const { projectId, milestoneId } = req.params;
-    const project = await Project.findByIdAndUpdate(
-      projectId,
-      { $pull: { milestones: { _id: milestoneId } } },
-      { new: true }
-    );
+    const { projectId, deliverableId, milestoneId } = req.params;
+    const project = await Project.findById(projectId);
     if (!project) return res.status(404).json({ message: "Project not found" });
+
+    let deliverable = project.deliverables.id(deliverableId);
+    if (!deliverable) return res.status(404).json({ message: "Deliverable not found" });
+
+    deliverable.milestones.pull({ _id: milestoneId });
+    await project.save();
+
     res.json(project);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
@@ -556,6 +609,147 @@ export const deleteSprintPhase = async (req, res) => {
       { new: true }
     );
     if (!project) return res.status(404).json({ message: "Project not found" });
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// ===================== DELIVERABLES CRUD =====================
+
+export const addDeliverable = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const { title, description, departments, userId } = req.body;
+
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    project.deliverables.push({
+      title,
+      description,
+      departments: departments || [],
+      milestones: [],
+      createdBy: userId,
+    });
+
+    await project.save();
+    res.status(201).json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateDeliverable = async (req, res) => {
+  try {
+    const { projectId, deliverableId } = req.params;
+    const { title, description, departments } = req.body;
+
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    const deliv = project.deliverables.id(deliverableId);
+    if (!deliv) return res.status(404).json({ message: "Deliverable not found" });
+
+    if (title !== undefined) deliv.title = title;
+    if (description !== undefined) deliv.description = description;
+    if (departments !== undefined) deliv.departments = departments;
+
+    await project.save();
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const deleteDeliverable = async (req, res) => {
+  try {
+    const { projectId, deliverableId } = req.params;
+
+    const project = await Project.findByIdAndUpdate(
+      projectId,
+      { $pull: { deliverables: { _id: deliverableId } } },
+      { new: true }
+    );
+    if (!project) return res.status(404).json({ message: "Project not found" });
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// ===================== MILESTONES CRUD (inside deliverables) =====================
+
+export const addMilestone = async (req, res) => {
+  try {
+    const { projectId, deliverableId } = req.params;
+    const { title, description, weightage, departmentId, assignedEmployees, userId } = req.body;
+
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    const deliv = project.deliverables.id(deliverableId);
+    if (!deliv) return res.status(404).json({ message: "Deliverable not found" });
+
+    deliv.milestones.push({
+      title,
+      description,
+      weightage: weightage || 0,
+      departmentId,
+      assignedEmployees: assignedEmployees || [],
+      createdBy: userId,
+    });
+
+    await project.save();
+    res.status(201).json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateMilestone = async (req, res) => {
+  try {
+    const { projectId, deliverableId, milestoneId } = req.params;
+    const { title, description, weightage, departmentId, assignedEmployees, status, link, feedback } = req.body;
+
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    const deliv = project.deliverables.id(deliverableId);
+    if (!deliv) return res.status(404).json({ message: "Deliverable not found" });
+
+    const milestone = deliv.milestones.id(milestoneId);
+    if (!milestone) return res.status(404).json({ message: "Milestone not found" });
+
+    if (title !== undefined) milestone.title = title;
+    if (description !== undefined) milestone.description = description;
+    if (weightage !== undefined) milestone.weightage = weightage;
+    if (departmentId !== undefined) milestone.departmentId = departmentId;
+    if (assignedEmployees !== undefined) milestone.assignedEmployees = assignedEmployees;
+    if (status !== undefined) milestone.status = status;
+    if (link !== undefined) milestone.link = link;
+    if (feedback !== undefined) milestone.feedback = feedback;
+
+    await project.save();
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const deleteMilestone = async (req, res) => {
+  try {
+    const { projectId, deliverableId, milestoneId } = req.params;
+
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    const deliv = project.deliverables.id(deliverableId);
+    if (!deliv) return res.status(404).json({ message: "Deliverable not found" });
+
+    deliv.milestones.pull(milestoneId);
+
+    await project.save();
     res.json(project);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
