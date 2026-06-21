@@ -38,6 +38,7 @@ const AdminProject = () => {
   const [showModal, setShowModal] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [currentProject, setCurrentProject] = useState(null);
+  const [newDeliverableTitle, setNewDeliverableTitle] = useState("");
 
   const isAdmin =
     user?.role === "admin" ||
@@ -57,6 +58,7 @@ const AdminProject = () => {
     status: "active",
     client: "",
     departments: [],
+    deliverables: [],
   });
 
   useEffect(() => {
@@ -107,7 +109,9 @@ const AdminProject = () => {
       status: "active",
       client: "",
       departments: [],
+      deliverables: [],
     });
+    setNewDeliverableTitle("");
     setShowModal(true);
   };
 
@@ -134,7 +138,9 @@ const AdminProject = () => {
         }
         return { department: d._id || d, teamLead: null };
       }) || [],
+      deliverables: project.deliverables?.map(d => ({ title: d.title, description: d.description || "" })) || [],
     });
+    setNewDeliverableTitle("");
     setShowModal(true);
   };
 
@@ -199,6 +205,22 @@ const AdminProject = () => {
 
       return { ...prev, departments: newDepartments, members: newMembers };
     });
+  };
+
+  const addDeliverable = () => {
+    if (!newDeliverableTitle.trim()) return;
+    setFormData(prev => ({
+      ...prev,
+      deliverables: [...prev.deliverables, { title: newDeliverableTitle.trim(), description: "" }],
+    }));
+    setNewDeliverableTitle("");
+  };
+
+  const removeDeliverable = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      deliverables: prev.deliverables.filter((_, i) => i !== index),
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -348,7 +370,7 @@ const AdminProject = () => {
             <div className={`px-4 py-2 border-t flex justify-between items-center transition-colors ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
               <div className="flex items-center gap-1.5 text-[7px] text-slate-400">
                 <FaTasks className="text-blue-500" size={10} />
-                {(item.deliverables?.flatMap(d => d.milestones) || item.milestones || []).length} Milestones
+                {(item.deliverables?.flatMap(d => d.milestones) || []).length} Milestones
               </div>
               {isAdmin && (
                 <div className="flex gap-1 opacity-100">
@@ -385,6 +407,31 @@ const AdminProject = () => {
                  clients={clients}
                />
             </div>
+
+            {/* Deliverables Section - Below Phases */}
+            {(item.deliverables || []).length > 0 && (
+              <div className={`px-3 pb-3 pt-1.5 border-t ${isDarkMode ? 'border-slate-800 bg-slate-950/20' : 'border-gray-100 bg-gray-50/30'}`}>
+                <div className="flex items-center gap-1.5 mb-2">
+                  <FaProjectDiagram className="text-purple-500" size={9} />
+                  <span className={`text-[7px] font-bold uppercase tracking-[0.15em] ${isDarkMode ? 'text-purple-400' : 'text-purple-600'}`}>
+                    Deliverables ({(item.deliverables || []).length})
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {item.deliverables.map((d, idx) => (
+                    <div
+                      key={d._id || idx}
+                      className={`px-2.5 py-1 rounded-md border text-[8px] font-medium flex items-center gap-1.5 transition-all ${isDarkMode ? 'bg-purple-900/10 border-purple-800/30 text-purple-300' : 'bg-purple-50 border-purple-100 text-purple-700'}`}
+                    >
+                      <span className="truncate max-w-[120px]">{d.title}</span>
+                      <span className={`text-[6px] px-1 py-0.5 rounded font-bold ${isDarkMode ? 'bg-slate-800 text-slate-400' : 'bg-purple-100 text-purple-500'}`}>
+                        {(d.milestones || []).length}ms
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -607,6 +654,48 @@ const AdminProject = () => {
                        </div>
                      </div>
                    </div>
+                 </div>
+
+                 {/* DELIVERABLES SECTION */}
+                 <div className={`space-y-2 border-t pt-3 mt-1 ${isDarkMode ? 'border-slate-800' : 'border-gray-200'}`}>
+                   <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
+                     DELIVERABLES
+                   </label>
+                   <div className="flex gap-2">
+                     <input
+                       value={newDeliverableTitle}
+                       onChange={(e) => setNewDeliverableTitle(e.target.value)}
+                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDeliverable(); } }}
+                       placeholder="Enter deliverable title..."
+                       className={`flex-1 px-3 py-2 rounded-lg border text-[11px] outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
+                     />
+                     <button
+                       type="button"
+                       onClick={addDeliverable}
+                       className="px-3 py-2 bg-purple-600 text-white rounded-lg text-[9px] font-bold uppercase tracking-wider hover:bg-purple-700 active:scale-95 transition-all cursor-pointer border-none flex items-center gap-1"
+                     >
+                       <FaPlus size={8} /> Add
+                     </button>
+                   </div>
+                   {formData.deliverables.length > 0 && (
+                     <div className="flex flex-wrap gap-1.5 mt-1">
+                       {formData.deliverables.map((d, idx) => (
+                         <div
+                           key={idx}
+                           className={`px-2.5 py-1.5 rounded-lg border text-[9px] font-medium flex items-center gap-2 transition-all ${isDarkMode ? 'bg-purple-900/10 border-purple-800/30 text-purple-300' : 'bg-purple-50 border-purple-100 text-purple-700'}`}
+                         >
+                           <span>{d.title}</span>
+                           <button
+                             type="button"
+                             onClick={() => removeDeliverable(idx)}
+                             className={`p-0.5 rounded hover:bg-rose-500/20 transition-all cursor-pointer border-none bg-transparent ${isDarkMode ? 'text-rose-400' : 'text-rose-500'}`}
+                           >
+                             <FaTimesCircle size={10} />
+                           </button>
+                         </div>
+                       ))}
+                     </div>
+                   )}
                  </div>
 
                  <div className="pt-3 border-t border-slate-800">

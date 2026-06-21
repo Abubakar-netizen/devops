@@ -2,6 +2,7 @@ import ChatRoom from "../Model/chatRoom.js";
 import ChatMessage from "../Model/chatMessage.js";
 import Employee from "../Model/employee.js";
 import Department from "../Model/department.js";
+import { sendPushToEmployee } from "../Services/pushService.js";
 
 // Ensure department channels exist and user is in them
 const ensureDepartmentChannels = async (userId) => {
@@ -149,8 +150,39 @@ export const sendMessage = async (req, res) => {
       "fullName profilePicture"
     );
 
-    // If using socket in route directly we could emit here, but we will likely emit from frontend or socket event handler
-    // req.app.get("io").to(roomId).emit("chat_receive_message", populatedMessage);
+    // Emit via Socket.IO to the room so all connected clients see it instantly
+    const io = req.app.get("io");
+    if (io) {
+      io.to(roomId).emit("chat_receive_message", populatedMessage);
+    }
+
+    // Send Push Notifications to offline members
+    try {
+      const room = await ChatRoom.findById(roomId);
+      if (room && room.members) {
+        const senderName = populatedMessage.sender?.fullName || "Someone";
+        const truncatedContent = content.length > 100 ? content.substring(0, 100) + "..." : content;
+
+        // Send push to each member except the sender
+        const pushPromises = room.members
+          .filter((memberId) => memberId.toString() !== senderId.toString())
+          .map((memberId) =>
+            sendPushToEmployee(
+              memberId.toString(),
+              `💬 ${senderName}`,
+              truncatedContent,
+              { type: "chat_message", roomId: roomId.toString() }
+            )
+          );
+
+        // Fire and forget - don't block the response
+        Promise.allSettled(pushPromises).catch((err) =>
+          console.error("[Chat Push] Error sending notifications:", err)
+        );
+      }
+    } catch (pushError) {
+      console.error("[Chat Push] Error:", pushError.message);
+    }
 
     res.status(201).json(populatedMessage);
   } catch (error) {

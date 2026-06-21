@@ -5,7 +5,7 @@ import Department from "../Model/department.js";
 
 export const createProject = async (req, res) => {
   try {
-    const { name, description, client, teamLead, members, departments, startDate, endDate } =
+    const { name, description, client, teamLead, members, departments, deliverables, startDate, endDate } =
       req.body;
 
     if (!client) {
@@ -19,6 +19,7 @@ export const createProject = async (req, res) => {
       teamLead,
       members,
       departments,
+      deliverables: deliverables || [],
       startDate,
       endDate,
       createdBy: req.body.createdBy || undefined,

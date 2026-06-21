@@ -129,14 +129,14 @@ const EmployeeProject = () => {
                   <div className="flex flex-col sm:flex-row sm:justify-between gap-2 sm:gap-0 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">
                     <span>PROJECT COMPLETION</span>
                     <span className={`w-fit px-4 py-1 rounded-full text-blue-500 font-mono shadow-lg ${isDarkMode ? 'bg-slate-950/50 border border-slate-800' : 'bg-blue-50'}`}>
-                      {Math.round(item.milestones?.reduce((acc, m) => acc + (m.progress || 0), 0) / (item.milestones?.length || 1))}%
+                      {Math.round((item.deliverables?.flatMap(d => d.milestones) || item.milestones || [])?.reduce((acc, m) => acc + (m.progress || 0), 0) / ((item.deliverables?.flatMap(d => d.milestones) || item.milestones || [])?.length || 1))}%
                     </span>
                   </div>
                   <div className={`h-2 sm:h-2.5 rounded-full overflow-hidden border transition-all duration-500 shadow-inner ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
                     <div
                       className="h-full bg-blue-600 rounded-full transition-all duration-1000 shadow-[0_0_12px_rgba(59,130,246,0.5)]"
                       style={{
-                        width: `${Math.round(item.milestones?.reduce((acc, m) => acc + (m.progress || 0), 0) / (item.milestones?.length || 1))}%`,
+                        width: `${Math.round((item.deliverables?.flatMap(d => d.milestones) || item.milestones || [])?.reduce((acc, m) => acc + (m.progress || 0), 0) / ((item.deliverables?.flatMap(d => d.milestones) || item.milestones || [])?.length || 1))}%`,
                       }}
                     ></div>
                   </div>
@@ -146,7 +146,7 @@ const EmployeeProject = () => {
               {/* Milestones List */}
               <div className={`flex-1 border-t p-4 sm:p-5 space-y-3 ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}>
                 <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {item.milestones?.map((m) => (
+                {(item.deliverables?.flatMap(d => d.milestones) || item.milestones || [])?.map((m) => (
                     <div
                       key={m._id}
                       className={`py-7 px-7 rounded-3xl border shadow-sm hover:shadow-md transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}

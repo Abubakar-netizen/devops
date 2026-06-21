@@ -119,7 +119,8 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 md:p-6 space-y-6 overflow-y-auto custom-scrollbar flex-1">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+          <div className="p-5 md:p-6 space-y-6 overflow-y-auto custom-scrollbar flex-1">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {!initialData?.employeeId && (
               <div>
@@ -309,7 +310,9 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
             </div>
           </div>
 
-          <div className="pt-4 flex-shrink-0">
+          </div>
+
+          <div className={`p-4 md:p-5 border-t flex-shrink-0 ${isDarkMode ? 'border-slate-800 bg-slate-950/30' : 'border-gray-50 bg-gray-50/30'}`}>
             <button
               type="submit"
               disabled={loading}
@@ -333,7 +336,7 @@ const AdminAttendance = () => {
   const [loading, setLoading] = useState(true);
 
   // Extract employees from attendance data for the RosterModal
-  const uniqueEmployees = Array.from(new Map(attendance.map(item => [item.id || item._id, item])).values());
+  const uniqueEmployees = Array.from(new Map((attendance || []).map(item => [item.id || item._id, item])).values());
 
   // Settings & Holidays
   const [settings, setSettings] = useState({ weeklyOffs: [0] }); // Default Sunday
@@ -364,7 +367,7 @@ const AdminAttendance = () => {
   const fetchAttendance = async () => {
     try {
       const response = await axios.get(`${API_BASE_URL}/attendance/all?userId=${user._id}`);
-      setAttendance(response.data);
+      setAttendance(Array.isArray(response.data) ? response.data : []);
       setLoading(false);
     } catch (err) {
       console.error("Error fetching attendance:", err);
@@ -405,7 +408,7 @@ const AdminAttendance = () => {
     // This increments the duration locally so the UI feels real-time
     const ticker = setInterval(() => {
       setAttendance((prev) =>
-        prev.map((att) => {
+        (prev || []).map((att) => {
           const status = att.status?.toLowerCase();
           let newAtt = { ...att };
 
@@ -863,7 +866,7 @@ onClick={() => {
             <button
               onClick={handleSyncMachine}
               disabled={isSyncing}
-              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 font-semibold uppercase text-[8.5px] tracking-[0.2em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? 'opacity-50 cursor-not-allowed' : ''} ${isDarkMode ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'}`}
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? 'opacity-50 cursor-not-allowed' : ''} ${isDarkMode ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'}`}
             >
               <FaClock className={isSyncing ? 'animate-spin' : ''} />
               {isSyncing ? 'Syncing...' : 'Sync Biometric'}
@@ -872,7 +875,7 @@ onClick={() => {
           <PermissionGate permissions={["attendance:manual_entry"]}>
             <button
               onClick={() => { setManualData(null); setManualModalOpen(true); }}
-              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[8.5px] tracking-[0.2em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800' : 'bg-white border-blue-100 text-blue-600 hover:bg-blue-50'}`}
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800' : 'bg-white border-blue-100 text-blue-600 hover:bg-blue-50'}`}
             >
               <FaCalendarPlus /> Manual
             </button>
@@ -882,14 +885,14 @@ onClick={() => {
               <PermissionGate permissions={["attendance:edit"]}>
                 <button
                   onClick={() => setRosterModalOpen(true)}
-                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[8.5px] tracking-[0.2em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-purple-400 hover:bg-slate-800' : 'bg-white border-purple-100 text-purple-600 hover:bg-purple-50'}`}
+                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-purple-400 hover:bg-slate-800' : 'bg-white border-purple-100 text-purple-600 hover:bg-purple-50'}`}
                 >
                   Roster
                 </button>
               </PermissionGate>
               <button
                 onClick={() => setCsvModalOpen(true)}
-                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[8.5px] tracking-[0.2em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-indigo-400 hover:bg-slate-800' : 'bg-white border-indigo-100 text-indigo-600 hover:bg-indigo-50'}`}
+                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-indigo-400 hover:bg-slate-800' : 'bg-white border-indigo-100 text-indigo-600 hover:bg-indigo-50'}`}
               >
                 Import CSV
               </button>

@@ -37,9 +37,33 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
   }, [activeRoom]);
 
   useEffect(() => {
+    // Request notification permission if not granted
+    if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+      Notification.requestPermission();
+    }
+  }, []);
+
+  useEffect(() => {
     const handleReceiveMessage = (message) => {
       if (activeRoom && message.room === activeRoom._id) {
-        setMessages((prev) => [...prev, message]);
+        setMessages((prev) => {
+          // Prevent duplicates if optimistic update already handled it
+          if (prev.some(m => m._id === message._id)) return prev;
+
+          // Native Web Notification if app is hidden
+          if (document.hidden && message.sender?._id !== user._id && "Notification" in window && Notification.permission === "granted") {
+            try {
+              new Notification(`New message from ${message.sender?.fullName || 'Someone'}`, {
+                body: message.content,
+                icon: message.sender?.profilePicture ? `${API_BASE_URL}${message.sender.profilePicture}` : undefined
+              });
+            } catch (e) {
+              console.error("Failed to show notification", e);
+            }
+          }
+
+          return [...prev, message];
+        });
         axios.put(`${API_BASE_URL}/chat/messages/read`, { roomId: activeRoom._id, userId: user._id }).catch(() => {});
       }
     };
@@ -54,17 +78,41 @@ const SlackMainArea = ({ activeRoom, isDarkMode, user }) => {
   const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || !activeRoom) return;
+
+    // Optimistic UI Update
+    const tempId = `temp-${Date.now()}`;
+    const optimisticMsg = {
+      _id: tempId,
+      room: activeRoom._id,
+      sender: {
+        _id: user._id,
+        fullName: user.fullName || "Me",
+        profilePicture: user.profilePicture,
+      },
+      content: newMessage,
+      createdAt: new Date().toISOString(),
+      readBy: [user._id],
+      isOptimistic: true, // Custom flag to show it's sending
+    };
+
+    setMessages((prev) => [...prev, optimisticMsg]);
+    const messageContent = newMessage;
+    setNewMessage("");
+
     try {
       const res = await axios.post(`${API_BASE_URL}/chat/messages`, {
         roomId: activeRoom._id,
         senderId: user._id,
-        content: newMessage,
+        content: messageContent,
       });
       const sentMsg = res.data;
-      socket.emit("chat_send_message", { roomId: activeRoom._id, message: sentMsg });
-      setNewMessage("");
+
+      // Replace optimistic message with actual DB message
+      setMessages((prev) => prev.map((msg) => (msg._id === tempId ? sentMsg : msg)));
     } catch (error) {
       console.error("Error sending message:", error);
+      // Remove optimistic message on failure
+      setMessages((prev) => prev.filter((msg) => msg._id !== tempId));
     }
   };
 

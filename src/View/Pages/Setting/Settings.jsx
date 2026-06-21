@@ -65,7 +65,7 @@ const Settings = () => {
         {/* ===== Profile Card ===== */}
         <div className={`rounded-lg p-4 shadow border transition-all duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/10" : "bg-white border-gray-100 shadow-blue-900/5"}`}>
           <div className={`flex items-center justify-between mb-3 pb-2 border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
-            <h2 className="text-[9px] font-medium text-gray-400 uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-[11px] font-medium text-gray-400 uppercase tracking-wider flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
               Personal Information
             </h2>
@@ -85,12 +85,12 @@ const Settings = () => {
                 </div>
               )}
               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded shadow border border-gray-50 flex items-center justify-center text-blue-600">
-                <span className="text-[9px] font-bold">ID</span>
+                <span className="text-[11px] font-bold">ID</span>
               </div>
             </div>
 
             <div>
-              <p className="text-[9px] font-medium text-blue-500 mb-0.5">
+              <p className="text-[11px] font-medium text-blue-500 mb-0.5">
                 Username
               </p>
               <p className={`text-base font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>@{username}</p>
@@ -100,29 +100,29 @@ const Settings = () => {
           <div className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                   Full Name
                 </label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                 />
               </div>
               <div>
-                <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                   System Username
                 </label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                 />
               </div>
               <div>
-                <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                   Email Address
                 </label>
                 <input
@@ -130,13 +130,13 @@ const Settings = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your.email@example.com"
-                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+              <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                 Phone Number
               </label>
               <input
@@ -144,16 +144,16 @@ const Settings = () => {
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder="+1 234 567 890"
-                className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
               />
             </div>
 
             <div className="pt-3 mt-3 border-t border-gray-50 dark:border-slate-800">
-              <p className="text-[9px] font-medium text-rose-500 mb-3">Emergency Contact Information</p>
+              <p className="text-[11px] font-medium text-rose-500 mb-3">Emergency Contact Information</p>
 
               <div className="space-y-3">
                 <div>
-                  <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                  <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                     Emergency Contact Name
                   </label>
                   <input
@@ -161,12 +161,12 @@ const Settings = () => {
                     value={emergencyContactName}
                     onChange={(e) => setEmergencyContactName(e.target.value)}
                     placeholder="Guardian/Next of kin name"
-                    className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                    className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                   />
                 </div>
 
                 <div>
-                  <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                  <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                     Emergency Contact Phone
                   </label>
                   <input
@@ -174,7 +174,7 @@ const Settings = () => {
                     value={emergencyContactPhone}
                     onChange={(e) => setEmergencyContactPhone(e.target.value)}
                     placeholder="Emergency phone number"
-                    className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                    className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                   />
                 </div>
               </div>
@@ -185,7 +185,7 @@ const Settings = () => {
         {/* ===== Password Card ===== */}
         <div className={`rounded-lg p-4 shadow border transition-all duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/10" : "bg-white border-gray-100 shadow-blue-900/5"}`}>
           <div className={`flex items-center justify-between mb-3 pb-2 border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
-            <h2 className="text-[9px] font-medium text-gray-400 uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-[11px] font-medium text-gray-400 uppercase tracking-wider flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
               Security
             </h2>
@@ -193,7 +193,7 @@ const Settings = () => {
 
           <div className="space-y-3">
             <div>
-              <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+              <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                 Current Password
               </label>
               <input
@@ -201,33 +201,33 @@ const Settings = () => {
                 placeholder="Required for updates"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                   New Password
                 </label>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                   placeholder="Generate new"
                 />
               </div>
 
               <div>
-                <label className="text-[9px] font-medium text-gray-400 mb-1.5 block ml-1">
+                <label className="text-[11px] font-medium text-gray-400 mb-1.5 block ml-1">
                   Confirm Password
                 </label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-xs border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
+                  className={`w-full px-3 py-2 rounded-md outline-none transition-all font-medium text-sm border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100'}`}
                   placeholder="Repeat new"
                 />
               </div>
@@ -237,7 +237,7 @@ const Settings = () => {
           <div className="mt-4 space-y-3">
             {message.text && (
               <div
-                className={`p-2.5 rounded-md text-[9px] font-medium text-center border transition-all ${message.type === "success"
+                className={`p-2.5 rounded-md text-[11px] font-medium text-center border transition-all ${message.type === "success"
                   ? "bg-emerald-50 text-emerald-600 border-emerald-100"
                   : "bg-rose-50 text-rose-600 border-rose-100"
                   }`}
@@ -249,7 +249,7 @@ const Settings = () => {
             <button
               onClick={handleUpdate}
               disabled={loading}
-              className={`w-full py-3 rounded-md font-medium text-[10px] transition-all ${loading
+              className={`w-full py-3 rounded-md font-medium text-[11px] transition-all ${loading
                 ? "bg-gray-100 text-gray-400"
                 : "bg-blue-600 text-white hover:bg-blue-700"
                 }`}
@@ -260,7 +260,7 @@ const Settings = () => {
             <div className="pt-4 mt-4 border-t border-gray-50 dark:border-slate-800">
               <a
                 href={`${API_BASE_URL}/download/app`}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-md font-bold text-[10px] transition-all bg-emerald-600 text-white hover:bg-emerald-700"
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-md font-bold text-[11px] transition-all bg-emerald-600 text-white hover:bg-emerald-700"
               >
                 <span>📱</span>
                 DOWNLOAD MOBILE APK

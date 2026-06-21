@@ -85,7 +85,7 @@ const MyRequests = () => {
                         </div>
                         <div>
                             <h1 className={`text-lg sm:text-lg font-medium tracking-tighter leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>My Requests</h1>
-                            <p className="text-[9px] sm:text-[10px] font-medium text-gray-500 uppercase tracking-[0.2em] mt-2 italic">Submit and track organizational requests</p>
+                            <p className="text-[9px] sm:text-[10px] font-medium text-gray-500 uppercase tracking-[0.2em] mt-2 italic">Submit and Track your requests</p>
                         </div>
                     </div>
 
@@ -240,7 +240,6 @@ const MyRequests = () => {
                     <div className={`w-full max-w-lg rounded-xl border shadow-2xl animate-in zoom-in duration-300 my-4 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
                         <div className={`p-4 sm:p-5 border-b transition-colors duration-500 flex justify-between items-center ${isDarkMode ? 'border-slate-800 bg-slate-950/40' : 'border-gray-50 bg-gray-50/40'}`}>
                             <div>
-                                <p className="text-[9px] font-medium text-blue-500 uppercase tracking-[0.3em] mb-1">New Directive</p>
                                 <h2 className={`text-base sm:text-lg font-medium tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Request Submission</h2>
                             </div>
                             <button onClick={() => setShowModal(false)} className={`p-2 rounded-md transition-all hover:rotate-90 ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white' : 'bg-gray-100 text-gray-500'}`}><FaArrowLeft /></button>

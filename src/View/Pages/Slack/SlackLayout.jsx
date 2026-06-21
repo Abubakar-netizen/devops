@@ -48,7 +48,7 @@ const SlackLayout = () => {
   const mainBg = isDarkMode ? '#020617' : '#f8fafc';
 
   return (
-    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden" style={{ background: mainBg }}>
+    <div className="flex h-full min-h-full w-full overflow-hidden" style={{ background: mainBg }}>
       <SlackSidebar
         rooms={rooms}
         activeRoom={activeRoom}

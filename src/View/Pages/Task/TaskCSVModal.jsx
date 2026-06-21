@@ -123,43 +123,43 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
         onClick={handleClose} 
       />
 
-      <div className={`relative w-full max-w-3xl rounded-[24px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] ${isDarkMode ? 'bg-slate-900 border border-slate-700' : 'bg-white border border-gray-200'}`}>
+      <div className={`relative w-full max-w-3xl rounded-lg shadow-lg overflow-hidden flex flex-col max-h-[90vh] ${isDarkMode ? 'bg-slate-900 border border-slate-700' : 'bg-white border border-gray-200'}`}>
         
         {/* Header */}
-        <div className={`px-6 py-5 border-b flex items-center justify-between sticky top-0 z-10 ${isDarkMode ? 'bg-slate-900/95 border-slate-700' : 'bg-white/95 border-gray-100'}`}>
+        <div className={`px-5 py-4 border-b flex items-center justify-between sticky top-0 z-10 ${isDarkMode ? 'bg-slate-900/95 border-slate-700' : 'bg-white/95 border-gray-100'}`}>
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg ${isDarkMode ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-600'}`}>
-              <FaFileCsv className="text-xl" />
+            <div className={`w-9 h-9 rounded-lg flex items-center justify-center shadow-md ${isDarkMode ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-100 text-indigo-600'}`}>
+              <FaFileCsv className="text-lg" />
             </div>
             <div>
-              <h2 className={`text-xl font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+              <h2 className={`text-lg font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
                 Import Tasks
               </h2>
-              <p className={`text-xs font-bold tracking-widest uppercase mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+              <p className={`text-[10px] font-semibold tracking-wider uppercase mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                 CSV Bulk Upload
               </p>
             </div>
           </div>
           <button 
             onClick={handleClose}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isDarkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-gray-100 text-gray-500'}`}
+            className={`w-8 h-8 rounded flex items-center justify-center transition-colors ${isDarkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-gray-100 text-gray-500'}`}
           >
             <FaTimes />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
           
           {/* Employee Selection */}
           <div>
-            <label className={`block text-xs font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+            <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
               1. Assign to Employee
             </label>
             <select
               value={selectedEmployeeId}
               onChange={(e) => setSelectedEmployeeId(e.target.value)}
-              className={`w-full px-4 py-3 rounded-xl border text-sm font-bold shadow-sm transition-all outline-none focus:ring-2 focus:ring-indigo-500/50 ${
+              className={`w-full px-4 py-2.5 rounded-md border text-sm font-medium transition-all outline-none focus:ring-2 focus:ring-indigo-500/50 ${
                 isDarkMode 
                   ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500/50' 
                   : 'bg-gray-50 border-gray-200 text-gray-900 focus:border-indigo-500'
@@ -176,12 +176,12 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
 
           {/* File Upload Area */}
           <div className={!selectedEmployeeId ? 'opacity-50 pointer-events-none transition-opacity' : 'transition-opacity'}>
-            <label className={`block text-xs font-black uppercase tracking-widest mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-              2. Upload CSV File
+            <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+               2. Upload CSV File
             </label>
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all ${
+              className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all ${
                 isDarkMode 
                   ? 'border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-indigo-500' 
                   : 'border-gray-300 bg-gray-50 hover:bg-indigo-50 hover:border-indigo-400'
@@ -194,8 +194,8 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
                 accept=".csv" 
                 className="hidden" 
               />
-              <FaUpload className={`mx-auto text-3xl mb-3 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`} />
-              <p className={`font-bold ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>
+              <FaUpload className={`mx-auto text-2xl mb-2 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`} />
+              <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>
                 {file ? file.name : 'Click to browse or drag CSV file here'}
               </p>
               <p className={`text-xs mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
@@ -210,28 +210,28 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
           {/* Preview Table */}
           {parsedData.length > 0 && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
-              <div className="flex items-center justify-between mb-2">
-                <label className={`block text-xs font-black uppercase tracking-widest ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+               <div className="flex items-center justify-between mb-2">
+                <label className={`block text-xs font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
                   3. Preview ({parsedData.length} records)
                 </label>
                 {parsedData[0].Title ? (
-                  <span className="flex items-center gap-1 text-xs font-bold text-emerald-500">
+                  <span className="flex items-center gap-1 text-xs font-semibold text-emerald-500">
                     <FaCheckCircle /> Valid Headers
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1 text-xs font-bold text-rose-500">
+                  <span className="flex items-center gap-1 text-xs font-semibold text-rose-500">
                     <FaExclamationTriangle /> Missing 'Title' column
                   </span>
                 )}
               </div>
               
-              <div className={`rounded-xl border overflow-hidden ${isDarkMode ? 'border-slate-800' : 'border-gray-200'}`}>
+              <div className={`rounded-md border overflow-hidden ${isDarkMode ? 'border-slate-800' : 'border-gray-200'}`}>
                 <div className="overflow-x-auto max-h-[250px] custom-scrollbar">
                   <table className="w-full text-left text-xs whitespace-nowrap">
-                    <thead className={`sticky top-0 z-10 ${isDarkMode ? 'bg-slate-950 text-slate-400' : 'bg-gray-100 text-gray-600'} font-black uppercase tracking-wider`}>
+                    <thead className={`sticky top-0 z-10 ${isDarkMode ? 'bg-slate-950 text-slate-400' : 'bg-gray-100 text-gray-600'} font-bold uppercase tracking-wider`}>
                       <tr>
                         {Object.keys(parsedData[0]).map((header, i) => (
-                          <th key={i} className="px-4 py-3">{header}</th>
+                          <th key={i} className="px-3 py-2">{header}</th>
                         ))}
                       </tr>
                     </thead>
@@ -239,7 +239,7 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
                       {parsedData.slice(0, 10).map((row, i) => (
                         <tr key={i}>
                           {Object.values(row).map((val, j) => (
-                            <td key={j} className={`px-4 py-2 max-w-[150px] truncate ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`} title={val}>
+                            <td key={j} className={`px-3 py-1.5 max-w-[150px] truncate ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`} title={val}>
                               {val || '-'}
                             </td>
                           ))}
@@ -249,7 +249,7 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
                   </table>
                 </div>
                 {parsedData.length > 10 && (
-                  <div className={`text-center py-2 text-xs font-bold ${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-gray-50 text-gray-500'}`}>
+                  <div className={`text-center py-1.5 text-xs font-medium ${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-gray-50 text-gray-500'}`}>
                     Showing first 10 rows...
                   </div>
                 )}
@@ -260,30 +260,30 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
         </div>
 
         {/* Footer */}
-        <div className={`px-6 py-4 border-t flex justify-end gap-3 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
+        <div className={`px-5 py-3 border-t flex justify-end gap-2 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
           <button
             onClick={handleClose}
-            className={`px-5 py-2.5 rounded-xl font-bold transition-all ${isDarkMode ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+            className={`px-4 py-2 rounded-md font-medium transition-all ${isDarkMode ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'}`}
           >
             Cancel
           </button>
           <button
             onClick={handleUpload}
             disabled={!selectedEmployeeId || parsedData.length === 0 || isUploading}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white transition-all shadow-lg ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-md font-medium text-white transition-all ${
               !selectedEmployeeId || parsedData.length === 0 || isUploading
-                ? 'bg-indigo-400/50 cursor-not-allowed shadow-none' 
-                : 'bg-indigo-600 hover:bg-indigo-500 shadow-indigo-500/20 active:scale-95'
+                ? 'bg-indigo-400/50 cursor-not-allowed' 
+                : 'bg-indigo-600 hover:bg-indigo-500 active:scale-95'
             }`}
           >
             {isUploading ? (
               <span className="flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                <span className="w-3 h-3 border-2 border-white/20 border-t-white rounded-full animate-spin" />
                 Importing...
               </span>
             ) : (
               <span className="flex items-center gap-2">
-                <FaUpload /> Start Import
+                <FaUpload size={12} /> Start Import
               </span>
             )}
           </button>

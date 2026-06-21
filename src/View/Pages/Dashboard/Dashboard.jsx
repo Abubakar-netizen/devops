@@ -990,10 +990,10 @@ const Dashboard = ({ employeeId }) => {
                 </h2>
               </div>
               <div
-                className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-rose-900/30 border-rose-800/50 shadow-rose-950/20" : "bg-rose-50 border-rose-200 shadow-rose-900/10"}`}
+                className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-orange-900/30 border-orange-800/50 shadow-orange-950/20" : "bg-orange-50 border-orange-200 shadow-orange-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-rose-500 mb-0.5">
+                  <p className="text-[12px] font-bold capitalize tracking-widest text-orange-500 mb-0.5">
                     Dose Off
                   </p>
                   <div className="mt-0.5 text-[11px] font-bold text-white">

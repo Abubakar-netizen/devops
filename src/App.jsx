@@ -1,4 +1,5 @@
 // App.jsx - Build Timestamp: 2026-05-15T13:02:00
+import React from 'react';
 // This comment ensures that Vite generates fresh asset hashes to resolve browser caching issues.
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
