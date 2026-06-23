@@ -40,6 +40,12 @@ const DeliverablesView = ({
   const [activeDelivIdForMs, setActiveDelivIdForMs] = useState(null);
   const [msForm, setMsForm] = useState({ title: "", description: "", weightage: 0, departmentId: "", assignedEmployees: [] });
 
+  // Assign Team Modal State
+  const [showAssignTeamModal, setShowAssignTeamModal] = useState(false);
+  const [activeDelivIdForTeam, setActiveDelivIdForTeam] = useState(null);
+  const [activeDeptIdForTeam, setActiveDeptIdForTeam] = useState(null);
+  const [assignTeamForm, setAssignTeamForm] = useState([]);
+
   // ---------------- Deliverables Handlers ----------------
   const handleDelivSubmit = async (e) => {
     e.preventDefault();
@@ -69,6 +75,22 @@ const DeliverablesView = ({
     }
   };
 
+  // ---------------- Assign Team Handlers ----------------
+  const handleAssignTeamSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`${API_BASE_URL}/projects/${project._id}/deliverables/${activeDelivIdForTeam}/departments/${activeDeptIdForTeam}/assign`, {
+        assignedEmployees: assignTeamForm
+      });
+      showToast("Team assigned successfully", "success");
+      setShowAssignTeamModal(false);
+      fetchProjectDetails();
+    } catch (err) {
+      showToast("Error assigning team", "error");
+    }
+  };
+
+  // ---------------- Render Helpers ----------------
   // ---------------- Milestone Handlers ----------------
   const handleMsSubmit = async (e) => {
     e.preventDefault();
@@ -171,14 +193,49 @@ const DeliverablesView = ({
                           {deptObj?.name || "Unknown Department"}
                         </h5>
                         {(isAdmin || isProjectLead || isMyDept) && (
-                          <button 
-                            onClick={() => { setActiveDelivIdForMs(deliv._id); setIsMsEdit(false); setMsForm({title: "", description: "", weightage: 0, departmentId: deptId, assignedEmployees: []}); setShowMsModal(true); }}
-                            className="text-[9px] bg-blue-600 text-white px-3 py-1.5 rounded uppercase font-bold hover:bg-blue-700 transition-all active:scale-95"
-                          >
-                            + Add Milestone
-                          </button>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => {
+                                setActiveDelivIdForTeam(deliv._id);
+                                setActiveDeptIdForTeam(deptId);
+                                const existingAssignment = deliv.departmentAssignments?.find(da => String(da.departmentId) === String(deptId));
+                                setAssignTeamForm(existingAssignment?.assignedEmployees || []);
+                                setShowAssignTeamModal(true);
+                              }}
+                              className="text-[9px] bg-purple-600 text-white px-3 py-1.5 rounded uppercase font-bold hover:bg-purple-700 transition-all active:scale-95 flex items-center gap-1"
+                            >
+                              <FaUsers /> Assign Team
+                            </button>
+                            <button 
+                              onClick={() => { setActiveDelivIdForMs(deliv._id); setIsMsEdit(false); setMsForm({title: "", description: "", weightage: 0, departmentId: deptId, assignedEmployees: []}); setShowMsModal(true); }}
+                              className="text-[9px] bg-blue-600 text-white px-3 py-1.5 rounded uppercase font-bold hover:bg-blue-700 transition-all active:scale-95"
+                            >
+                              + Add Milestone
+                            </button>
+                          </div>
                         )}
                       </div>
+
+                      {/* Display Assigned Team */}
+                      {(() => {
+                        const assignment = deliv.departmentAssignments?.find(da => String(da.departmentId) === String(deptId));
+                        if (!assignment || !assignment.assignedEmployees.length) return null;
+                        return (
+                          <div className="flex items-center gap-2 mb-4 px-4 py-3 rounded-lg bg-purple-50/50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-900/30">
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 whitespace-nowrap">Assigned Team:</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {assignment.assignedEmployees.map(empId => {
+                                const emp = employees.find(e => String(e._id) === String(empId));
+                                return (
+                                  <span key={empId} className="px-2 py-1 rounded text-[10px] font-medium bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
+                                    {emp?.fullName || "Unknown"}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* Render Milestones inside Department */}
                       <div className="space-y-4 sm:pl-6 sm:border-l border-slate-700/30">
@@ -311,27 +368,74 @@ const DeliverablesView = ({
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-70">Weightage %</label>
                 <input type="number" required min="0" max="100" value={msForm.weightage} onChange={e => setMsForm({...msForm, weightage: e.target.value})} className={`w-full p-3 mt-1.5 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-200'}`} />
               </div>
-              {/* Only Dept Heads can assign employees, but we show to Admin/Lead too if they manage it */}
+              {/* Only assigned employees for this deliverable-department can be given milestones */}
               <div>
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-70 mb-2 block">Assign Employees</label>
                 <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto custom-scrollbar">
-                  {employees.filter(e => String(e.department?._id || e.department) === String(msForm.departmentId)).map(e => (
-                    <div 
-                      key={e._id} 
-                      onClick={() => toggleMsEmp(e._id)}
-                      className={`cursor-pointer px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all active:scale-95 ${msForm.assignedEmployees.includes(e._id) ? 'bg-purple-600 border-purple-600 text-white shadow-lg shadow-purple-600/30' : (isDarkMode ? 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50')}`}
-                    >
-                      {e.fullName}
-                    </div>
-                  ))}
-                  {employees.filter(e => String(e.department?._id || e.department) === String(msForm.departmentId)).length === 0 && (
-                    <span className="opacity-50 text-[10px] italic">No employees found in this department.</span>
-                  )}
+                  {(() => {
+                    const currentDeliv = project.deliverables.find(d => d._id === activeDelivIdForMs);
+                    const assignment = currentDeliv?.departmentAssignments?.find(da => String(da.departmentId) === String(msForm.departmentId));
+                    const assignedEmpIds = assignment?.assignedEmployees || [];
+                    const assignableEmployees = employees.filter(e => assignedEmpIds.includes(String(e._id)));
+
+                    if (assignableEmployees.length === 0) {
+                      return <span className="opacity-50 text-[10px] italic">No employees assigned to this department for this deliverable.</span>;
+                    }
+
+                    return assignableEmployees.map(e => (
+                      <div 
+                        key={e._id} 
+                        onClick={() => toggleMsEmp(e._id)}
+                        className={`cursor-pointer px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all active:scale-95 ${msForm.assignedEmployees.includes(e._id) ? 'bg-purple-600 border-purple-600 text-white shadow-lg shadow-purple-600/30' : (isDarkMode ? 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50')}`}
+                      >
+                        {e.fullName}
+                      </div>
+                    ));
+                  })()}
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-8">
                 <button type="button" onClick={() => setShowMsModal(false)} className={`px-5 py-2.5 rounded-lg font-bold text-[11px] uppercase tracking-wider transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-gray-100 text-gray-600'}`}>Cancel</button>
                 <button type="submit" className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-bold text-[11px] uppercase tracking-wider hover:bg-blue-700 transition-all shadow-lg active:scale-95 border-none">Save Milestone</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ASSIGN TEAM MODAL */}
+      {showAssignTeamModal && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-fadeIn">
+          <div className={`w-full max-w-lg rounded-3xl shadow-2xl border flex flex-col animate-zoomIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+            <div className={`p-5 border-b flex justify-between items-center ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
+              <h2 className="text-xl font-black tracking-tight flex items-center gap-2"><FaUsers className="text-purple-500" /> Assign Team</h2>
+              <button onClick={() => setShowAssignTeamModal(false)} className={`p-2 rounded-xl transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-gray-100 text-gray-600'}`}>
+                <FaTimes />
+              </button>
+            </div>
+            <form onSubmit={handleAssignTeamSubmit} className="p-6 space-y-5">
+              <div>
+                <label className="text-[10px] font-bold uppercase tracking-widest opacity-70 mb-2 block">Select Employees from Department</label>
+                <div className="flex flex-wrap gap-2 max-h-60 overflow-y-auto custom-scrollbar">
+                  {employees.filter(e => String(e.department?._id || e.department) === String(activeDeptIdForTeam)).map(e => (
+                    <div 
+                      key={e._id} 
+                      onClick={() => {
+                        setAssignTeamForm(prev => prev.includes(e._id) ? prev.filter(id => id !== e._id) : [...prev, e._id]);
+                      }}
+                      className={`cursor-pointer px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all active:scale-95 ${assignTeamForm.includes(e._id) ? 'bg-purple-600 border-purple-600 text-white shadow-lg shadow-purple-600/30' : (isDarkMode ? 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700' : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50')}`}
+                    >
+                      {e.fullName}
+                    </div>
+                  ))}
+                  {employees.filter(e => String(e.department?._id || e.department) === String(activeDeptIdForTeam)).length === 0 && (
+                    <span className="opacity-50 text-[10px] italic">No employees found in this department.</span>
+                  )}
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 mt-8">
+                <button type="button" onClick={() => setShowAssignTeamModal(false)} className={`px-5 py-2.5 rounded-lg font-bold text-[11px] uppercase tracking-wider transition-all ${isDarkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-gray-100 text-gray-600'}`}>Cancel</button>
+                <button type="submit" className="px-5 py-2.5 bg-purple-600 text-white rounded-lg font-bold text-[11px] uppercase tracking-wider hover:bg-purple-700 transition-all shadow-lg active:scale-95 border-none">Save Assignment</button>
               </div>
             </form>
           </div>

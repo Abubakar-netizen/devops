@@ -478,8 +478,8 @@ const AdminClient = () => {
                         {/* Header Section */}
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                             <div>
-                                <p className="text-blue-500 font-black text-[9px] tracking-[0.3em] uppercase mb-1">Client Operations</p>
-                                <h1 className="text-2xl font-black tracking-tighter flex items-center gap-3">
+                                <p className="text-blue-500 font-medium text-[10px] tracking-wider mb-1">Client Operations</p>
+                                <h1 className="text-xl font-semibold tracking-tighter flex items-center gap-3">
                                     Client <span className="text-blue-600">Database</span>
 
                                 </h1>
@@ -489,7 +489,7 @@ const AdminClient = () => {
                                     <PermissionGate permissions={["clients:add"]}>
                                         <button
                                             onClick={() => handleOpenModal()}
-                                            className="group px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-4 border-none cursor-pointer"
+                                            className="group px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[10px] tracking-wider rounded-xl shadow-2xl shadow-blue-900/40 transition-all active:scale-95 flex items-center gap-4 border-none cursor-pointer"
                                         >
                                             <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center group-hover:rotate-90 transition-transform">
                                                 <FaPlus size={12} />
@@ -503,7 +503,7 @@ const AdminClient = () => {
                                                 setBulkModalOpen(true);
                                                 fetchTaskDependencies();
                                             }}
-                                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black uppercase text-[9px] tracking-[0.3em] transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700 shadow-purple-900/20' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50 shadow-purple-900/10'}`}
+                                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-[10px] tracking-wider transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700 shadow-purple-900/20' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50 shadow-purple-900/10'}`}
                                         >
                                             <div className="w-6 h-6 bg-purple-500/20 rounded-lg flex items-center justify-center">
                                                 <FaPlus size={12} className="text-purple-500" />
@@ -529,8 +529,8 @@ const AdminClient = () => {
                                             {stat.icon}
                                         </div>
                                         <div>
-                                            <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{stat.label}</p>
-                                            <h4 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
+                                            <p className="text-[9px] font-medium tracking-wide text-slate-500">{stat.label}</p>
+                                            <h4 className={`text-lg font-semibold tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
                                         </div>
                                     </div>
                                 </div>
@@ -543,7 +543,7 @@ const AdminClient = () => {
                                 <div
                                     key={client._id}
                                     onClick={() => fetchClientDetails(client._id)}
-                                    className={`group relative rounded-2xl border p-4 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer ${isDarkMode
+                                    className={`group relative rounded-xl border p-4 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl cursor-pointer ${isDarkMode
                                         ? 'bg-slate-900 border-slate-800 hover:border-blue-900/50 shadow-blue-950/20'
                                         : 'bg-white border-gray-100 hover:border-blue-100 shadow-blue-900/5'
                                         }`}
@@ -566,8 +566,8 @@ const AdminClient = () => {
 
                                     <div className="space-y-4">
                                         <div>
-                                            <h3 className={`text-base font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{client.companyName}</h3>
-                                            <p className="text-[10px] font-black uppercase text-blue-500 tracking-widest">{client.name}</p>
+                                            <h3 className={`text-sm font-medium tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{client.companyName}</h3>
+                                            <p className="text-[10px] font-normal text-blue-500 tracking-widest">{client.name}</p>
                                         </div>
 
                                         <div className="space-y-1.5 pt-3 border-t border-dashed border-slate-700/50">
@@ -579,13 +579,13 @@ const AdminClient = () => {
                                                 <FaPhone size={12} className="text-blue-500" />
                                                 <span>{client.contactNumber || 'NO_IDENT_COMM'}</span>
                                             </div>
-                                            <div className="flex items-center gap-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest pt-1">
+                                            <div className="flex items-center gap-3 text-[10px] font-semibold text-gray-400 pt-1">
                                                 <span>Added By: {client.createdBy?.fullName || "System"}</span>
                                             </div>
                                         </div>
 
                                         <div className="flex items-center justify-between pt-3">
-                                            <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest ${client.status === 'active' ? 'bg-emerald-900/20 text-emerald-500 border border-emerald-900/50' : 'bg-rose-900/20 text-rose-600 border border-rose-900/50'}`}>
+                                            <span className={`px-4 py-1.5 rounded-full text-[9px] font-medium tracking-wide ${client.status === 'active' ? 'bg-emerald-900/20 text-emerald-500 border border-emerald-900/50' : 'bg-rose-900/20 text-rose-600 border border-rose-900/50'}`}>
                                                 {client.status}
                                             </span>
                                             <div className="flex items-center gap-2">
@@ -600,12 +600,12 @@ const AdminClient = () => {
                                                         className="px-3 py-1 rounded-lg flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white transition-all active:scale-95 shadow-lg shadow-emerald-900/20 border-none cursor-pointer"
                                                     >
                                                         <FaPlus size={10} />
-                                                        <span className="text-[10px] font-black uppercase tracking-wider">Deploy</span>
+                                                        <span className="text-[10px] font-normal tracking-wider">Deploy</span>
                                                     </button>
                                                 </PermissionGate>
                                                 <div className={`px-3 py-1 rounded-lg flex items-center gap-2 ${isDarkMode ? 'bg-blue-900/20 border border-blue-900/30' : 'bg-blue-50 border border-blue-100'}`}>
                                                     <FaRocket className="text-blue-500" size={10} />
-                                                    <span className={`text-[10px] font-black ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>{client.activeProjectCount || 0} ACTIVE</span>
+                                                    <span className={`text-[10px] font-medium ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>{client.activeProjectCount || 0} ACTIVE</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -621,22 +621,22 @@ const AdminClient = () => {
                             <div className="flex-1">
                                 <button
                                     onClick={() => setViewMode("list")}
-                                    className={`flex items-center gap-2 mb-3 font-black uppercase text-[9px] tracking-widest ${isDarkMode ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-all cursor-pointer`}
+                                    className={`flex items-center gap-2 mb-3 font-normal text-[9px] tracking-widest ${isDarkMode ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'} transition-all cursor-pointer`}
                                 >
                                     <FaTimes /> Back to Directory
                                 </button>
-                                <p className="text-blue-500 font-black text-[9px] tracking-[0.3em] uppercase mb-1">Client Profile Analysis</p>
-                                <h2 className="text-5xl font-black tracking-tighter">{selectedClientDetails.client.companyName}</h2>
+                                <p className="text-blue-500 font-medium text-[10px] tracking-wider mb-1">Client Profile Analysis</p>
+                                <h2 className="text-2xl font-semibold tracking-tight">{selectedClientDetails.client.companyName}</h2>
                                 <div className="flex items-center gap-3 mt-3 flex-wrap">
-                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <span className="text-xs font-semibold text-slate-500 flex items-center gap-2">
                                         Account Manager: <span className="text-blue-500">{selectedClientDetails.client.name}</span>
                                     </span>
                                     <span className="w-1 h-1 bg-slate-700 rounded-full"></span>
-                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                                        Status: <span className={selectedClientDetails.client.status === 'active' ? 'text-emerald-500' : 'text-rose-500'}>{selectedClientDetails.client.status.toUpperCase()}</span>
+                                    <span className="text-xs font-semibold text-slate-500">
+                                        Status: <span className={selectedClientDetails.client.status === 'active' ? 'text-emerald-500' : 'text-rose-500'}>{selectedClientDetails.client.status}</span>
                                     </span>
                                     <span className="w-1 h-1 bg-slate-700 rounded-full"></span>
-                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                    <span className="text-xs font-semibold text-slate-500">
                                         Added By: <span className="text-blue-500">{selectedClientDetails.client.createdBy?.fullName || "System"}</span>
                                     </span>
                                 </div>
@@ -645,13 +645,13 @@ const AdminClient = () => {
                             <div className={`p-4 rounded-xl border flex flex-col gap-2 min-w-[220px] ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                 <button
                                     onClick={() => navigate(`/adminClient/${selectedClientDetails.client._id}/report`)}
-                                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase text-[9px] tracking-[0.2em] rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
+                                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-normal text-[9px] tracking-[0.2em] rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
                                 >
                                     <FaRocket /> VIEW STRATEGIC REPORT
                                 </button>
                                 <button
                                     onClick={() => navigate(`/client/${selectedClientDetails.client._id}/kanban`)}
-                                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[9px] tracking-[0.2em] rounded-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
+                                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-normal text-[9px] tracking-[0.2em] rounded-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 border-none cursor-pointer mb-2"
                                 >
                                     <FaTasks /> VIEW WORK FLOW (KANBAN)
                                 </button>
@@ -677,9 +677,9 @@ const AdminClient = () => {
                                 <div key={i} className={`p-3 rounded-xl border transition-all duration-300 hover:shadow-lg ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                     <div className="flex items-start justify-between">
                                         <div>
-                                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">{stat.label}</p>
-                                            <h4 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
-                                            <p className="text-[10px] font-bold text-slate-500 mt-1">{stat.sub}</p>
+                                            <p className="text-[9px] font-normal tracking-[0.2em] text-slate-500 mb-1">{stat.label}</p>
+                                            <h4 className={`text-lg font-semibold tracking-tighter ${isDarkMode ? 'text-white' : 'text-slate-950'}`}>{stat.val}</h4>
+                                            <p className="text-[10px] font-semibold text-slate-500 mt-1">{stat.sub}</p>
                                         </div>
                                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${stat.bg} ${stat.color}`}>
                                             {stat.icon}
@@ -691,13 +691,13 @@ const AdminClient = () => {
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             {/* Associated Projects Section */}
-                            <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                            <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                 <div className="flex justify-between items-center mb-10">
-                                    <h4 className="text-xs font-black uppercase tracking-[0.3em] flex items-center gap-3">
+                                    <h4 className="text-xs font-normal tracking-[0.3em] flex items-center gap-3">
                                         <div className="w-2 h-6 bg-blue-600 rounded-full"></div>
                                         Active Projects
                                     </h4>
-                                    <span className={`text-[10px] font-black px-4 py-1.5 rounded-xl ${isDarkMode ? 'bg-blue-900/30 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+                                    <span className={`text-[10px] font-medium px-4 py-1.5 rounded-xl ${isDarkMode ? 'bg-blue-900/30 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
                                         {selectedClientDetails.projects.length} ONGOING
                                     </span>
                                 </div>
@@ -711,10 +711,10 @@ const AdminClient = () => {
                                                 className={`p-3 rounded-xl border transition-all hover:scale-[1.01] cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-blue-900' : 'bg-gray-50 border-gray-50 hover:bg-white hover:shadow-xl'}`}
                                             >
                                                 <div className="flex justify-between items-center mb-4">
-                                                    <p className="text-base font-black tracking-tight">{proj.name}</p>
+                                                    <p className="text-base font-semibold tracking-tight">{proj.name}</p>
                                                     <div className="flex items-center gap-3">
-                                                        <span className={`text-[10px] font-black ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>{progress}%</span>
-                                                        <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>{proj.status.toUpperCase()}</span>
+                                                        <span className={`text-[10px] font-medium ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>{progress}%</span>
+                                                        <span className={`text-[9px] font-mono font-semibold px-2 py-0.5 rounded ${isDarkMode ? 'bg-blue-900/20 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>{proj.status}</span>
                                                     </div>
                                                 </div>
                                                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
@@ -728,16 +728,16 @@ const AdminClient = () => {
                                     }) : (
                                         <div className="py-12 text-center text-slate-500 opacity-40">
                                             <FaInfoCircle className="mx-auto mb-4" size={32} />
-                                            <p className="text-[10px] font-black uppercase tracking-widest">No active projects found.</p>
+                                            <p className="text-[10px] font-medium tracking-wide">No active projects found.</p>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
                             {/* Client Tasks Section */}
-                            <div className={`p-4 rounded-2xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                            <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                 <div className="flex justify-between items-center mb-10">
-                                    <h4 className="text-xs font-black uppercase tracking-[0.3em] flex items-center gap-3">
+                                    <h4 className="text-xs font-normal tracking-[0.3em] flex items-center gap-3">
                                         <div className="w-2 h-6 bg-emerald-600 rounded-full"></div>
                                         Client Assignments
                                     </h4>
@@ -745,14 +745,14 @@ const AdminClient = () => {
                                         <PermissionGate permissions={["clients:deploy_directive"]}>
                                             <button
                                                 onClick={() => setAssignModalOpen(true)}
-                                                className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-black uppercase tracking-widest rounded-xl shadow-lg shadow-emerald-900/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                                                className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-medium tracking-wide rounded-xl shadow-lg shadow-emerald-900/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                                             >
                                                 <FaPlus size={10} />
                                                 Deploy Directive
                                             </button>
                                         </PermissionGate>
-                                        <span className={`text-[10px] font-black px-4 py-1.5 rounded-xl ${isDarkMode ? 'bg-emerald-900/30 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
-                                            {selectedClientDetails.allTasks?.length || 0} DEPLOYED
+                                        <span className={`text-[10px] font-medium px-4 py-1.5 rounded-xl ${isDarkMode ? 'bg-emerald-900/30 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
+                                            {selectedClientDetails.allTasks?.length || 0} Deployed
                                         </span>
                                     </div>
                                 </div>
@@ -761,19 +761,19 @@ const AdminClient = () => {
                                         <div key={task._id} className={`p-3 rounded-xl border transition-all hover:scale-[1.01] ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-emerald-900' : 'bg-gray-50 border-gray-50 hover:bg-white hover:shadow-xl'}`}>
                                             <div className="flex justify-between items-center">
                                                 <div>
-                                                    <p className="text-base font-black tracking-tight">{task.title}</p>
-                                                    <p className="text-[9px] font-black text-blue-500 uppercase mt-1">Project: {task.project?.name || 'Special Assignment'}</p>
+                                                    <p className="text-base font-semibold tracking-tight">{task.title}</p>
+                                                    <p className="text-[9px] font-medium text-blue-500 mt-1">Project: {task.project?.name || 'Special Assignment'}</p>
                                                 </div>
-                                                <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase ${task.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500'}`}>{task.status}</span>
+                                                <span className={`px-2 py-0.5 rounded text-[8px] font-normal ${task.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500'}`}>{task.status}</span>
                                             </div>
                                             <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-800/50">
                                                 <div className="flex items-center gap-2">
-                                                    <div className="w-6 h-6 rounded bg-blue-500 flex items-center justify-center text-[10px] font-black text-white">
+                                                    <div className="w-6 h-6 rounded bg-blue-500 flex items-center justify-center text-[10px] font-medium text-white">
                                                         {task.employee?.fullName?.charAt(0)}
                                                     </div>
-                                                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">{task.employee?.fullName || 'N/A'}</p>
+                                                    <p className="text-[10px] text-slate-500 font-semibold tracking-tight">{task.employee?.fullName || 'N/A'}</p>
                                                 </div>
-                                                <div className="flex items-center gap-1 text-[10px] font-black text-slate-500">
+                                                <div className="flex items-center gap-1 text-[10px] font-medium text-slate-500">
                                                     <FaClock size={10} className="text-blue-500" />
                                                     {(task.totalWorkedSeconds / 3600).toFixed(1)}h
                                                 </div>
@@ -810,7 +810,7 @@ const AdminClient = () => {
                                                             setTaskToAudit(task);
                                                             setAuditModalOpen(true);
                                                         }}
-                                                        className={`px-4 py-1.5 rounded-xl font-black uppercase text-[8px] tracking-[0.2em] transition-all active:scale-95 cursor-pointer border flex items-center gap-2 ${(task.status === "Under Review" || task.status === "Late Submission")
+                                                        className={`px-4 py-1.5 rounded-xl font-normal text-[8px] tracking-[0.2em] transition-all active:scale-95 cursor-pointer border flex items-center gap-2 ${(task.status === "Under Review" || task.status === "Late Submission")
                                                             ? (isDarkMode ? 'bg-blue-600 border-blue-500 text-white hover:bg-blue-700 shadow-lg shadow-blue-900/40' : 'bg-blue-600 border-blue-500 text-white hover:bg-blue-700 shadow-lg')
                                                             : (isDarkMode ? 'bg-blue-900/20 border-blue-900/30 text-blue-400 hover:bg-blue-600 hover:text-white' : 'bg-blue-50 border-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white')
                                                             }`}
@@ -824,7 +824,7 @@ const AdminClient = () => {
                                     )) : (
                                         <div className="py-12 text-center text-slate-500 opacity-40">
                                             <FaInfoCircle className="mx-auto mb-4" size={32} />
-                                            <p className="text-[10px] font-black uppercase tracking-widest">No assignments found.</p>
+                                            <p className="text-[10px] font-medium tracking-wide">No assignments found.</p>
                                         </div>
                                     )}
                                 </div>
@@ -833,8 +833,8 @@ const AdminClient = () => {
 
                         {/* Analysis Notes Section */}
                         {selectedClientDetails.client.intelligence && (
-                            <div className={`mt-4 p-5 rounded-2xl border relative overflow-hidden ${isDarkMode ? 'bg-blue-900/5 border-blue-900/20' : 'bg-blue-50/30 border-blue-100'}`}>
-                                <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-blue-500 mb-3">Client Analysis & Strategy Notes</h4>
+                            <div className={`mt-4 p-5 rounded-xl border relative overflow-hidden ${isDarkMode ? 'bg-blue-900/5 border-blue-900/20' : 'bg-blue-50/30 border-blue-100'}`}>
+                                <h4 className="text-[9px] font-normal tracking-[0.3em] text-blue-500 mb-3">Client Analysis & Strategy Notes</h4>
                                 <p className={`text-sm font-medium leading-relaxed italic ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                                     "{selectedClientDetails.client.intelligence}"
                                 </p>
@@ -847,15 +847,15 @@ const AdminClient = () => {
             {/* Client Setup Modal */}
             {showModal && (
                 <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-[150] p-4 animate-fadeIn">
-                    <div className={`w-full max-w-2xl rounded-[48px] shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+                    <div className={`w-full max-w-2xl rounded-xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
                         <div className={`p-10 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white'}`}>
                             <div>
-                                <p className={`text-[10px] font-black uppercase tracking-[0.4em] mb-2 ${isDarkMode ? 'text-blue-500' : 'text-white/70'}`}>Register New Client</p>
-                                <h2 className="text-xl font-black tracking-tighter">{isEdit ? 'Update Profile' : 'Register New Client'}</h2>
+                                <p className={`text-[10px] font-normal tracking-[0.4em] mb-2 ${isDarkMode ? 'text-blue-500' : 'text-white/70'}`}>Register New Client</p>
+                                <h2 className="text-lg font-semibold tracking-tighter">{isEdit ? 'Update Profile' : 'Register New Client'}</h2>
                             </div>
                             <button
                                 onClick={() => setShowModal(false)}
-                                className={`p-4 rounded-2xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                                className={`p-4 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-white/20 text-white hover:bg-white/30'}`}
                             >
                                 <FaTimes size={18} />
                             </button>
@@ -864,12 +864,12 @@ const AdminClient = () => {
                         <form onSubmit={handleSubmit} className="p-10 overflow-y-auto custom-scrollbar max-h-[70vh]">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-4">Name</label>
+                                    <label className="text-[10px] font-normal text-slate-500 tracking-[0.2em] ml-4">Name</label>
                                     <div className="relative group">
                                         <FaUserTie className="absolute left-6 top-5 text-slate-600 group-focus-within:text-blue-500 transition-colors" />
                                         <input
                                             type="text" required
-                                            className={`w-full pl-14 pr-8 py-5 rounded-3xl border font-bold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                                            className={`w-full pl-14 pr-8 py-5 rounded-lg border font-semibold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                                             value={formData.name}
                                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                             placeholder="Enter Full Name"
@@ -878,12 +878,12 @@ const AdminClient = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-4">Company Name</label>
+                                    <label className="text-[10px] font-normal text-slate-500 tracking-[0.2em] ml-4">Company Name</label>
                                     <div className="relative group">
                                         <FaBuilding className="absolute left-6 top-5 text-slate-600 group-focus-within:text-blue-500 transition-colors" />
                                         <input
                                             type="text" required
-                                            className={`w-full pl-14 pr-8 py-5 rounded-3xl border font-bold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                                            className={`w-full pl-14 pr-8 py-5 rounded-lg border font-semibold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                                             value={formData.companyName}
                                             onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                                             placeholder="Official Company Name"
@@ -892,12 +892,12 @@ const AdminClient = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-4">Business Email</label>
+                                    <label className="text-[10px] font-normal text-slate-500 tracking-[0.2em] ml-4">Business Email</label>
                                     <div className="relative group">
                                         <FaEnvelope className="absolute left-6 top-5 text-slate-600 group-focus-within:text-blue-500 transition-colors" />
                                         <input
                                             type="email"
-                                            className={`w-full pl-14 pr-8 py-5 rounded-3xl border font-bold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                                            className={`w-full pl-14 pr-8 py-5 rounded-lg border font-semibold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                                             value={formData.email}
                                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                             placeholder="email@company.com"
@@ -906,12 +906,12 @@ const AdminClient = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-4">Contact Number</label>
+                                    <label className="text-[10px] font-normal text-slate-500 tracking-[0.2em] ml-4">Contact Number</label>
                                     <div className="relative group">
                                         <FaPhone className="absolute left-6 top-5 text-slate-600 group-focus-within:text-blue-500 transition-colors" />
                                         <input
                                             type="text"
-                                            className={`w-full pl-14 pr-8 py-5 rounded-3xl border font-bold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                                            className={`w-full pl-14 pr-8 py-5 rounded-lg border font-semibold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                                             value={formData.contactNumber}
                                             onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
                                             placeholder="+0 000 000 000"
@@ -921,11 +921,11 @@ const AdminClient = () => {
                             </div>
 
                             <div className="mt-8 space-y-2">
-                                <label className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] ml-4">Description</label>
+                                <label className="text-[10px] font-normal text-slate-500 tracking-[0.2em] ml-4">Description</label>
                                 <div className="relative group">
                                     <textarea
                                         rows="3"
-                                        className={`w-full px-8 py-5 rounded-[32px] border font-bold outline-none transition-all shadow-xl resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                                        className={`w-full px-8 py-5 rounded-xl border font-semibold outline-none transition-all shadow-xl resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                                         value={formData.intelligence}
                                         onChange={(e) => setFormData({ ...formData, intelligence: e.target.value })}
                                         placeholder="Enter full description..."
@@ -940,19 +940,19 @@ const AdminClient = () => {
                                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${formData.status === 'active' ? 'border-emerald-500' : 'border-slate-700'}`}>
                                             {formData.status === 'active' && <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>}
                                         </div>
-                                        <span className={`text-[10px] font-black uppercase tracking-widest ${formData.status === 'active' ? 'text-emerald-500' : 'text-slate-500'}`}>Active</span>
+                                        <span className={`text-[10px] font-medium tracking-wide ${formData.status === 'active' ? 'text-emerald-500' : 'text-slate-500'}`}>Active</span>
                                     </label>
                                     <label className="flex items-center gap-3 cursor-pointer group">
                                         <input type="radio" checked={formData.status === 'inactive'} onChange={() => setFormData({ ...formData, status: 'inactive' })} className="hidden" />
                                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${formData.status === 'inactive' ? 'border-rose-500' : 'border-slate-700'}`}>
                                             {formData.status === 'inactive' && <div className="w-2 h-2 bg-rose-500 rounded-full"></div>}
                                         </div>
-                                        <span className={`text-[10px] font-black uppercase tracking-widest ${formData.status === 'inactive' ? 'text-rose-500' : 'text-slate-500'}`}>Inactive</span>
+                                        <span className={`text-[10px] font-medium tracking-wide ${formData.status === 'inactive' ? 'text-rose-500' : 'text-slate-500'}`}>Inactive</span>
                                     </label>
                                 </div>
                                 <button
                                     type="submit"
-                                    className="px-12 py-5 bg-blue-600 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-4 border-none cursor-pointer"
+                                    className="px-12 py-5 bg-blue-600 text-white font-semibold text-[10px] tracking-wider rounded-xl shadow-2xl shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all flex items-center gap-4 border-none cursor-pointer"
                                 >
                                     {isEdit ? 'Save Changes' : 'Register'}
                                 </button>
@@ -964,18 +964,18 @@ const AdminClient = () => {
             {/* Task Audit Modal */}
             {auditModalOpen && taskToAudit && (
                 <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-[250] p-4 animate-fadeIn" onClick={() => { setAuditModalOpen(false); setTaskToAudit(null); }}>
-                    <div className={`w-full max-w-2xl rounded-[40px] shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
+                    <div className={`w-full max-w-2xl rounded-xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
                         <div className={`p-10 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
                             <div>
                                 <div className="flex items-center gap-3 mb-2">
                                     <FaTasks className="text-blue-500 opacity-50" />
-                                    <p className={`text-[10px] font-black uppercase tracking-[0.3em] ${isDarkMode ? 'text-blue-500' : 'text-slate-400'}`}>Task Information</p>
+                                    <p className={`text-[10px] font-normal tracking-[0.3em] ${isDarkMode ? 'text-blue-500' : 'text-slate-400'}`}>Task Information</p>
                                 </div>
-                                <h2 className={`text-2xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{taskToAudit.title}</h2>
+                                <h2 className={`text-xl font-semibold tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{taskToAudit.title}</h2>
                             </div>
                             <button
                                 onClick={() => { setAuditModalOpen(false); setTaskToAudit(null); }}
-                                className={`p-4 rounded-2xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-gray-100 text-gray-400 hover:text-gray-900'}`}
+                                className={`p-4 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-gray-100 text-gray-400 hover:text-gray-900'}`}
                             >
                                 <FaTimes size={18} />
                             </button>
@@ -983,43 +983,43 @@ const AdminClient = () => {
 
                         <div className="p-10 space-y-8 overflow-y-auto max-h-[70vh] custom-scrollbar">
                             <div className="grid grid-cols-2 gap-6">
-                                <div className={`p-6 rounded-[24px] border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Deadline</p>
-                                    <p className={`text-xs font-black font-mono flex items-center gap-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+                                <div className={`p-6 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                                    <p className="text-[9px] font-medium text-slate-500 mb-2">Deadline</p>
+                                    <p className={`text-xs font-medium font-mono flex items-center gap-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
                                         {new Date(taskToAudit.date).toLocaleDateString()}
                                     </p>
                                 </div>
-                                <div className={`p-6 rounded-[24px] border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Personnel</p>
-                                    <p className={`text-xs font-black font-mono ${isDarkMode ? 'text-blue-500' : 'text-blue-600'}`}>{taskToAudit.employee?.fullName || "Unassigned"}</p>
+                                <div className={`p-6 rounded-lg border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                                    <p className="text-[9px] font-medium text-slate-500 mb-2">Personnel</p>
+                                    <p className={`text-xs font-medium font-mono ${isDarkMode ? 'text-blue-500' : 'text-blue-600'}`}>{taskToAudit.employee?.fullName || "Unassigned"}</p>
                                 </div>
                             </div>
 
-                            <div className={`p-6 rounded-[24px] border transition-all ${isDarkMode ? 'bg-blue-900/10 border-blue-900/20' : 'bg-blue-50/50 border-blue-100'}`}>
-                                <p className="text-[9px] font-black text-blue-500 uppercase tracking-widest mb-3">Task Briefing</p>
+                            <div className={`p-6 rounded-lg border transition-all ${isDarkMode ? 'bg-blue-900/10 border-blue-900/20' : 'bg-blue-50/50 border-blue-100'}`}>
+                                <p className="text-[9px] font-medium text-blue-500 mb-3">Task Briefing</p>
                                 <p className={`text-sm leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>"{taskToAudit.description}"</p>
                             </div>
 
                             {(taskToAudit.submissionLink || taskToAudit.submissionComment || taskToAudit.status === "Under Review" || taskToAudit.status === "Late Submission") && (
-                                <div className={`p-6 border rounded-[24px] ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
-                                    <p className={`text-[9px] font-black uppercase tracking-widest mb-3 ${isDarkMode ? 'text-emerald-500' : 'text-emerald-600'}`}>Submitted Deliverable</p>
+                                <div className={`p-6 border rounded-lg ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
+                                    <p className={`text-[9px] font-medium tracking-wide mb-3 ${isDarkMode ? 'text-emerald-500' : 'text-emerald-600'}`}>Submitted Deliverable</p>
 
                                     {taskToAudit.submissionLink ? (
                                         <a
                                             href={taskToAudit.submissionLink} target="_blank" rel="noreferrer"
-                                            className={`text-xs font-black break-all flex items-center gap-3 transition-colors mb-4 ${isDarkMode ? 'text-emerald-400 hover:text-emerald-300' : 'text-emerald-700 hover:text-emerald-800'}`}
+                                            className={`text-xs font-medium break-all flex items-center gap-3 transition-colors mb-4 ${isDarkMode ? 'text-emerald-400 hover:text-emerald-300' : 'text-emerald-700 hover:text-emerald-800'}`}
                                         >
                                             <FaLink size={14} /> View Work Asset
                                         </a>
                                     ) : (
-                                        <div className={`text-xs font-bold italic flex items-center gap-2 mb-4 ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
+                                        <div className={`text-xs font-semibold italic flex items-center gap-2 mb-4 ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
                                             <FaLink size={14} className="opacity-50" /> <span className="opacity-70">No deliverable link provided.</span>
                                         </div>
                                     )}
 
                                     {taskToAudit.submissionComment && (
                                         <div className={`p-4 rounded-xl border ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-emerald-100'}`}>
-                                            <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Submission Notes</p>
+                                            <p className="text-[8px] font-medium text-slate-500 mb-1">Submission Notes</p>
                                             <p className={`text-xs leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-300' : 'text-emerald-900'}`}>{taskToAudit.submissionComment}</p>
                                         </div>
                                     )}
@@ -1029,10 +1029,10 @@ const AdminClient = () => {
                             {(taskToAudit.status === "Under Review" || taskToAudit.status === "Late Submission") && (
                                 <div className={`pt-10 border-t space-y-8 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
                                     <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-2 block">Review Feedback</label>
+                                        <label className="text-[10px] font-medium text-slate-500 ml-2 block">Review Feedback</label>
                                         <textarea
                                             placeholder="Enter briefing notes for revision or approval..."
-                                            className={`w-full px-6 py-4 rounded-2xl border font-bold outline-none transition-all shadow-xl resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                                            className={`w-full px-6 py-4 rounded-xl border font-semibold outline-none transition-all shadow-xl resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
                                             rows="3"
                                             value={reviewFeedback}
                                             onChange={(e) => setReviewFeedback(e.target.value)}
@@ -1041,13 +1041,13 @@ const AdminClient = () => {
                                     <div className="grid grid-cols-2 gap-6">
                                         <button
                                             onClick={() => handleReview("approve")}
-                                            className="py-5 bg-emerald-600 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-emerald-900/40 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer border-none"
+                                            className="py-5 bg-emerald-600 text-white font-semibold text-[10px] tracking-wider rounded-xl shadow-2xl shadow-emerald-900/40 hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer border-none"
                                         >
                                             Approve Protocol
                                         </button>
                                         <button
                                             onClick={() => handleReview("reject")}
-                                            className="py-5 bg-rose-600 text-white font-black uppercase text-[9px] tracking-[0.3em] rounded-xl shadow-2xl shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all cursor-pointer border-none"
+                                            className="py-5 bg-rose-600 text-white font-semibold text-[10px] tracking-wider rounded-xl shadow-2xl shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all cursor-pointer border-none"
                                         >
                                             Request Revision
                                         </button>
@@ -1059,7 +1059,7 @@ const AdminClient = () => {
                         <div className={`p-8 border-t flex justify-center transition-colors ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50/50'}`}>
                             <button
                                 onClick={() => { setAuditModalOpen(false); setTaskToAudit(null); }}
-                                className={`text-[9px] font-black uppercase tracking-[0.4em] transition-colors py-4 px-10 rounded-2xl ${isDarkMode ? 'text-slate-500 hover:text-white hover:bg-slate-800' : 'text-slate-400 hover:text-slate-900 hover:bg-gray-200'}`}
+                                className={`text-[9px] font-normal tracking-[0.4em] transition-colors py-4 px-10 rounded-xl ${isDarkMode ? 'text-slate-500 hover:text-white hover:bg-slate-800' : 'text-slate-400 hover:text-slate-900 hover:bg-gray-200'}`}
                             >
                                 Close Audit View
                             </button>
@@ -1071,13 +1071,13 @@ const AdminClient = () => {
             {/* Task Assignment Modal */}
             {assignModalOpen && (
                 <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center z-[200] p-4 animate-fadeIn">
-                    <div className={`w-full max-w-5xl h-[80vh] rounded-[32px] shadow-2xl border overflow-hidden flex flex-col md:flex-row animate-zoomIn transition-all duration-700 ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-gray-100'}`}>
+                    <div className={`w-full max-w-5xl h-[80vh] rounded-xl shadow-2xl border overflow-hidden flex flex-col md:flex-row animate-zoomIn transition-all duration-700 ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-gray-100'}`}>
 
                         {/* Left Sidebar: Team Selection */}
                         <div className={`w-full md:w-72 border-r p-6 flex flex-col gap-5 ${isDarkMode ? 'bg-slate-950/40 border-slate-800' : 'bg-slate-50/50 border-gray-100'}`}>
                             <div>
-                                <p className="text-[9px] font-black text-blue-500 uppercase tracking-[0.3em] mb-1">Operational Asset</p>
-                                <h3 className="text-lg font-black tracking-tighter">Assign Team</h3>
+                                <p className="text-[9px] font-medium text-blue-500 tracking-wider mb-1">Operational Asset</p>
+                                <h3 className="text-lg font-semibold tracking-tighter">Assign Team</h3>
                             </div>
 
                             <div className="relative group">
@@ -1085,7 +1085,7 @@ const AdminClient = () => {
                                 <input
                                     type="text"
                                     placeholder="Search agents..."
-                                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl border text-[10px] font-bold outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white focus:border-blue-700' : 'bg-white border-gray-200 text-slate-900 focus:border-blue-400'}`}
+                                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl border text-[10px] font-semibold outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white focus:border-blue-700' : 'bg-white border-gray-200 text-slate-900 focus:border-blue-400'}`}
                                     value={searchEmployee}
                                     onChange={(e) => setSearchEmployee(e.target.value)}
                                 />
@@ -1098,7 +1098,7 @@ const AdminClient = () => {
                                         <div
                                             key={emp.id}
                                             onClick={() => toggleEmployee(emp.id)}
-                                            className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all border group ${isSelected
+                                            className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all border group ${isSelected
                                                 ? (isDarkMode ? 'bg-blue-600 border-blue-500 text-white shadow-md shadow-blue-900/40' : 'bg-blue-600 border-blue-500 text-white shadow-md shadow-blue-200')
                                                 : (isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:bg-slate-800/50' : 'bg-white border-gray-100 text-slate-600 hover:border-blue-200 hover:bg-blue-50/50')
                                                 }`}
@@ -1107,8 +1107,8 @@ const AdminClient = () => {
                                                 <FaUserAstronaut size={12} />
                                             </div>
                                             <div className="flex flex-col min-w-0">
-                                                <span className={`text-[9px] font-black uppercase tracking-tight truncate ${isSelected ? 'text-white' : (isDarkMode ? 'text-slate-200' : 'text-slate-900')}`}>{emp.name}</span>
-                                                <span className={`text-[8px] font-bold uppercase tracking-widest ${isSelected ? 'text-blue-100' : 'text-slate-500'}`}>{emp.designation}</span>
+                                                <span className={`text-[9px] font-normal tracking-tight truncate ${isSelected ? 'text-white' : (isDarkMode ? 'text-slate-200' : 'text-slate-900')}`}>{emp.name}</span>
+                                                <span className={`text-[8px] font-normal tracking-wide ${isSelected ? 'text-blue-100' : 'text-slate-500'}`}>{emp.designation}</span>
                                             </div>
                                             {isSelected && <FaCheckCircle className="ml-auto text-white scale-110" size={12} />}
                                         </div>
@@ -1117,15 +1117,15 @@ const AdminClient = () => {
                             </div>
 
                             <div className="pt-3 border-t border-slate-800">
-                                <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-2">Selected Assets</p>
+                                <p className="text-[8px] font-medium text-slate-500 mb-2">Selected Assets</p>
                                 <div className="flex -space-x-2">
                                     {newTask.employeeIds.length > 0 ? newTask.employeeIds.slice(0, 5).map(id => (
-                                        <div key={id} className="w-7 h-7 rounded-full bg-blue-600 border-2 border-slate-900 flex items-center justify-center text-[9px] font-bold text-white uppercase">
+                                        <div key={id} className="w-7 h-7 rounded-full bg-blue-600 border-2 border-slate-900 flex items-center justify-center text-[9px] font-semibold text-white">
                                             {employees.find(e => e.id === id)?.name.charAt(0)}
                                         </div>
                                     )) : <span className="text-[9px] italic text-slate-600">No personnel selected</span>}
                                     {newTask.employeeIds.length > 5 && (
-                                        <div className="w-7 h-7 rounded-full bg-slate-800 border-2 border-slate-900 flex items-center justify-center text-[9px] font-bold text-slate-400 uppercase">
+                                        <div className="w-7 h-7 rounded-full bg-slate-800 border-2 border-slate-900 flex items-center justify-center text-[9px] font-semibold text-slate-400">
                                             +{newTask.employeeIds.length - 5}
                                         </div>
                                     )}
@@ -1137,8 +1137,8 @@ const AdminClient = () => {
                         <div className="flex-1 p-8 flex flex-col gap-6 overflow-y-auto custom-scrollbar">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <p className="text-[9px] font-black text-emerald-500 uppercase tracking-[0.4em] mb-1">{isTaskEdit ? 'Update Mission' : 'Mission Parameters'}</p>
-                                    <h2 className="text-2xl font-black tracking-tighter">{isTaskEdit ? 'Update Directive' : <>Construct New <span className="text-blue-600">Directive</span></>}</h2>
+                                    <p className="text-[9px] font-medium text-emerald-500 tracking-wider mb-1">{isTaskEdit ? 'Update Mission' : 'Mission Parameters'}</p>
+                                    <h2 className="text-xl font-semibold tracking-tighter">{isTaskEdit ? 'Update Directive' : <>Construct New <span className="text-blue-600">Directive</span></>}</h2>
                                 </div>
                                 <button
                                     onClick={() => {
@@ -1157,7 +1157,7 @@ const AdminClient = () => {
                                         });
                                         setChecklistInput("");
                                     }}
-                                    className={`p-3 rounded-2xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-gray-100 text-gray-500 hover:text-gray-900'}`}
+                                    className={`p-3 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-gray-100 text-gray-500 hover:text-gray-900'}`}
                                 >
                                     <FaTimes size={14} />
                                 </button>
@@ -1165,10 +1165,10 @@ const AdminClient = () => {
 
                             <div className="grid grid-cols-2 gap-5">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Linked Strategic Project</label>
+                                    <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Linked Strategic Project</label>
                                     <div className="relative group">
                                         <select
-                                            className={`w-full px-4 py-3 rounded-xl border text-xs font-bold outline-none transition-all shadow-md appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                            className={`w-full px-4 py-3 rounded-xl border text-xs font-semibold outline-none transition-all shadow-md appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                             value={newTask.projectId}
                                             onChange={(e) => setNewTask({ ...newTask, projectId: e.target.value, milestoneId: "" })}
                                         >
@@ -1182,9 +1182,9 @@ const AdminClient = () => {
 
                                 {newTask.projectId && (
                                     <div className="space-y-2 animate-fadeIn">
-                                        <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Milestone Alignment</label>
+                                        <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Milestone Alignment</label>
                                         <select
-                                            className={`w-full px-4 py-3 rounded-xl border text-xs font-bold outline-none transition-all shadow-md appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                            className={`w-full px-4 py-3 rounded-xl border text-xs font-semibold outline-none transition-all shadow-md appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                             value={newTask.milestoneId}
                                             required
                                             onChange={(e) => setNewTask({ ...newTask, milestoneId: e.target.value })}
@@ -1198,10 +1198,10 @@ const AdminClient = () => {
                                 )}
 
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Directive Identifier</label>
+                                    <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Directive Identifier</label>
                                     <input
                                         type="text"
-                                        className={`w-full px-4 py-3 rounded-xl border text-xs font-bold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                        className={`w-full px-4 py-3 rounded-xl border text-xs font-semibold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                         value={newTask.title}
                                         onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                                         placeholder="E.g., System Integration Layer..."
@@ -1209,22 +1209,22 @@ const AdminClient = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Execution Weight (%)</label>
+                                    <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Execution Weight (%)</label>
                                     <input
                                         type="number"
-                                        className={`w-full px-4 py-3 rounded-xl border text-xs font-black outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-blue-500 focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                        className={`w-full px-4 py-3 rounded-xl border text-xs font-medium outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-blue-500 focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-blue-600 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                         value={newTask.weightage}
                                         onChange={(e) => setNewTask({ ...newTask, weightage: e.target.value })}
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Temporal Deadline</label>
+                                    <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Temporal Deadline</label>
                                     <div className="relative group">
                                         <FaCalendarAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-blue-500 transition-colors" size={12} />
                                         <input
                                             type="datetime-local"
-                                            className={`w-full pl-10 pr-4 py-3 rounded-xl border text-xs font-bold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                            className={`w-full pl-10 pr-4 py-3 rounded-xl border text-xs font-semibold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                             value={newTask.dueDate}
                                             onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
                                         />
@@ -1233,9 +1233,9 @@ const AdminClient = () => {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Intelligence Briefing</label>
+                                <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Intelligence Briefing</label>
                                 <textarea
-                                    className={`w-full px-5 py-4 rounded-2xl border text-xs font-bold outline-none transition-all shadow-md resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                    className={`w-full px-5 py-4 rounded-xl border text-xs font-semibold outline-none transition-all shadow-md resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                     rows="3"
                                     value={newTask.description}
                                     onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
@@ -1244,11 +1244,11 @@ const AdminClient = () => {
                             </div>
 
                             <div className="space-y-2 pt-2">
-                                <label className="text-[9px] font-black uppercase text-slate-500 tracking-[0.2em] ml-2 block">Protocol Checklist</label>
+                                <label className="text-[9px] font-normal text-slate-500 tracking-[0.2em] ml-2 block">Protocol Checklist</label>
                                 <div className="flex gap-2">
                                     <input
                                         type="text"
-                                        className={`flex-1 px-4 py-3 rounded-xl border text-xs font-bold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
+                                        className={`flex-1 px-4 py-3 rounded-xl border text-xs font-semibold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-50'}`}
                                         value={checklistInput}
                                         onChange={(e) => setChecklistInput(e.target.value)}
                                         onKeyPress={(e) => e.key === 'Enter' && addChecklistItem('new')}
@@ -1256,7 +1256,7 @@ const AdminClient = () => {
                                     />
                                     <button
                                         onClick={() => addChecklistItem('new')}
-                                        className={`px-4 rounded-xl font-black transition-all ${isDarkMode ? 'bg-blue-900/40 text-blue-400 hover:bg-blue-900/60' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'}`}
+                                        className={`px-4 rounded-xl font-medium transition-all ${isDarkMode ? 'bg-blue-900/40 text-blue-400 hover:bg-blue-900/60' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'}`}
                                     >
                                         ADD
                                     </button>
@@ -1266,13 +1266,13 @@ const AdminClient = () => {
                                     {newTask.checklist.map((item, index) => (
                                         <div
                                             key={index}
-                                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[10px] font-bold ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-white border-gray-200 text-gray-700 shadow-sm'}`}
+                                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[10px] font-semibold ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-white border-gray-200 text-gray-700 shadow-sm'}`}
                                         >
                                             {editingChecklistIndex === index ? (
                                                 <div className="flex items-center gap-2">
                                                     <input
                                                         type="text"
-                                                        className={`w-32 px-2 py-1 rounded text-[10px] font-bold outline-none ${isDarkMode ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-800 border'}`}
+                                                        className={`w-32 px-2 py-1 rounded text-[10px] font-semibold outline-none ${isDarkMode ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-800 border'}`}
                                                         value={editingChecklistText}
                                                         onChange={(e) => setEditingChecklistText(e.target.value)}
                                                         onKeyPress={(e) => e.key === 'Enter' && saveEditingChecklistItem()}
@@ -1317,7 +1317,7 @@ const AdminClient = () => {
 
                             <button
                                 onClick={handleAssignTask}
-                                className="w-full py-4 bg-blue-600 text-white font-black uppercase text-[10px] tracking-[0.5em] rounded-2xl shadow-xl shadow-blue-900/60 hover:bg-blue-700 hover:shadow-blue-900/80 active:scale-[0.98] transition-all cursor-pointer border-none flex items-center justify-center gap-3 group"
+                                className="w-full py-4 bg-blue-600 text-white font-normal text-[10px] tracking-[0.5em] rounded-xl shadow-xl shadow-blue-900/60 hover:bg-blue-700 hover:shadow-blue-900/80 active:scale-[0.98] transition-all cursor-pointer border-none flex items-center justify-center gap-3 group"
                             >
                                 <FaRocket className="group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform" />
                                 {isTaskEdit ? 'Update Directive' : 'Deploy Directive Alpha'}
@@ -1330,15 +1330,15 @@ const AdminClient = () => {
             {/* Bulk Task Deployment Modal */}
             {bulkModalOpen && (
                 <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[200] p-4">
-                    <div className={`w-[90%] max-w-5xl rounded-[40px] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border animate-zoomIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+                    <div className={`w-[90%] max-w-5xl rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border animate-zoomIn ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
                         <div className={`p-8 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-purple-600 text-white'}`}>
                             <div>
-                                <p className={`text-[10px] font-black uppercase tracking-[0.3em] mb-1 ${isDarkMode ? 'text-purple-500' : 'text-white/70'}`}>Bulk Operations</p>
-                                <h2 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-white'}`}>Strategic Deployment</h2>
+                                <p className={`text-[10px] font-normal tracking-[0.3em] mb-1 ${isDarkMode ? 'text-purple-500' : 'text-white/70'}`}>Bulk Operations</p>
+                                <h2 className={`text-lg font-semibold tracking-tighter ${isDarkMode ? 'text-white' : 'text-white'}`}>Strategic Deployment</h2>
                             </div>
                             <button
                                 onClick={() => setBulkModalOpen(false)}
-                                className={`p-4 rounded-2xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                                className={`p-4 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-white/20 text-white hover:bg-white/30'}`}
                             >
                                 <FaTimes size={20} />
                             </button>
@@ -1348,8 +1348,8 @@ const AdminClient = () => {
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 {/* Left Side: Assignees */}
                                 <div className="space-y-4">
-                                    <label className="text-[10px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">SELECT PERSONNEL</label>
-                                    <div className={`p-4 rounded-3xl border max-h-[400px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                                    <label className="text-[10px] font-normal text-gray-500 tracking-[0.2em] ml-2 block">SELECT PERSONNEL</label>
+                                    <div className={`p-4 rounded-lg border max-h-[400px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
                                         <div className="grid grid-cols-1 gap-2">
                                             {employees.map(emp => {
                                                 const isSelected = bulkData.employeeIds.includes(emp.id);
@@ -1357,7 +1357,7 @@ const AdminClient = () => {
                                                     <div
                                                         key={emp.id}
                                                         onClick={() => toggleBulkEmployee(emp.id)}
-                                                        className={`flex items-center gap-4 p-4 rounded-2xl cursor-pointer transition-all border ${isSelected
+                                                        className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-all border ${isSelected
                                                             ? (isDarkMode ? 'bg-purple-900/20 border-purple-600/50 shadow-lg' : 'bg-purple-50 border-purple-200 shadow-sm')
                                                             : (isDarkMode ? 'hover:bg-slate-900 border-transparent text-slate-400' : 'hover:bg-white border-transparent text-gray-600')}`}
                                                     >
@@ -1365,8 +1365,8 @@ const AdminClient = () => {
                                                             {isSelected && <FaCheckCircle size={10} className="text-white" />}
                                                         </div>
                                                         <div className="flex flex-col">
-                                                            <span className="font-bold text-sm">{emp.name}</span>
-                                                            <span className="text-[10px] uppercase opacity-60 font-black tracking-widest">{emp.designation || 'Specialist'}</span>
+                                                            <span className="font-semibold text-sm">{emp.name}</span>
+                                                            <span className="text-[10px] font-medium opacity-60 tracking-wide">{emp.designation || 'Specialist'}</span>
                                                         </div>
                                                     </div>
                                                 );
@@ -1378,17 +1378,17 @@ const AdminClient = () => {
                                 {/* Right Side: Client Assignments */}
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center pr-2">
-                                        <label className="text-[10px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">CLIENT ASSIGNMENTS</label>
+                                        <label className="text-[10px] font-normal text-gray-500 tracking-[0.2em] ml-2 block">CLIENT ASSIGNMENTS</label>
                                         <button
                                             onClick={addBulkRow}
-                                            className="text-[10px] font-black text-purple-600 flex items-center gap-2 hover:underline border-none bg-transparent cursor-pointer"
+                                            className="text-[10px] font-medium text-purple-600 flex items-center gap-2 hover:underline border-none bg-transparent cursor-pointer"
                                         >
                                             <FaPlus size={10} /> ADD ROW
                                         </button>
                                     </div>
                                     <div className="space-y-4">
                                         {bulkData.clientAssignments.map((row, index) => (
-                                            <div key={index} className={`p-5 rounded-3xl border flex flex-col gap-4 relative animate-fadeIn ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
+                                            <div key={index} className={`p-5 rounded-lg border flex flex-col gap-4 relative animate-fadeIn ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-gray-100 shadow-sm'}`}>
                                                 {index > 0 && (
                                                     <button
                                                         onClick={() => removeBulkRow(index)}
@@ -1398,7 +1398,7 @@ const AdminClient = () => {
                                                     </button>
                                                 )}
                                                 <select
-                                                    className={`w-full px-4 py-3 rounded-xl border font-bold text-sm outline-none transition-all appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white focus:border-purple-600' : 'bg-gray-50 border-gray-200 text-gray-800'}`}
+                                                    className={`w-full px-4 py-3 rounded-xl border font-semibold text-sm outline-none transition-all appearance-none cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white focus:border-purple-600' : 'bg-gray-50 border-gray-200 text-gray-800'}`}
                                                     value={row.client}
                                                     onChange={(e) => updateBulkRow(index, 'client', e.target.value)}
                                                 >
@@ -1407,7 +1407,7 @@ const AdminClient = () => {
                                                 </select>
                                                 <input
                                                     placeholder="Unique Directive Title..."
-                                                    className={`w-full px-4 py-3 rounded-xl border font-bold text-sm outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white focus:border-purple-600' : 'bg-gray-50 border-gray-200 text-gray-800'}`}
+                                                    className={`w-full px-4 py-3 rounded-xl border font-semibold text-sm outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white focus:border-purple-600' : 'bg-gray-50 border-gray-200 text-gray-800'}`}
                                                     value={row.title}
                                                     onChange={(e) => updateBulkRow(index, 'title', e.target.value)}
                                                 />
@@ -1420,29 +1420,29 @@ const AdminClient = () => {
                             {/* Shared Metadata */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-slate-800">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">TEMPORAL DEADLINE</label>
+                                    <label className="text-[10px] font-normal text-gray-500 tracking-[0.2em] ml-2 block">TEMPORAL DEADLINE</label>
                                     <input
                                         type="datetime-local"
-                                        className={`w-full px-6 py-4 rounded-2xl border font-bold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
+                                        className={`w-full px-6 py-4 rounded-xl border font-semibold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
                                         value={bulkData.dueDate}
                                         onChange={(e) => setBulkData({ ...bulkData, dueDate: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">STRATEGIC WEIGHTAGE</label>
+                                    <label className="text-[10px] font-normal text-gray-500 tracking-[0.2em] ml-2 block">STRATEGIC WEIGHTAGE</label>
                                     <input
                                         type="number"
-                                        className={`w-full px-6 py-4 rounded-2xl border font-bold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
+                                        className={`w-full px-6 py-4 rounded-xl border font-semibold outline-none transition-all shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
                                         value={bulkData.weightage}
                                         onChange={(e) => setBulkData({ ...bulkData, weightage: e.target.value })}
                                         placeholder="0"
                                     />
                                 </div>
                                 <div className="space-y-2 col-span-full">
-                                    <label className="text-[10px] font-black uppercase text-gray-500 tracking-[0.2em] ml-2 block">OPERATIONAL DESCRIPTION (Common)</label>
+                                    <label className="text-[10px] font-normal text-gray-500 tracking-[0.2em] ml-2 block">OPERATIONAL DESCRIPTION (Common)</label>
                                     <textarea
                                         rows="3"
-                                        className={`w-full px-6 py-4 rounded-2xl border font-bold outline-none transition-all shadow-xl resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
+                                        className={`w-full px-6 py-4 rounded-xl border font-semibold outline-none transition-all shadow-xl resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
                                         value={bulkData.description}
                                         onChange={(e) => setBulkData({ ...bulkData, description: e.target.value })}
                                         placeholder="Provide overarching task context..."
@@ -1453,7 +1453,7 @@ const AdminClient = () => {
                             <div className="pt-8">
                                 <button
                                     onClick={handleBulkSubmit}
-                                    className="w-full py-6 bg-purple-600 text-white font-black uppercase text-xs tracking-[0.5em] rounded-[30px] shadow-2xl shadow-purple-500/30 hover:bg-purple-700 active:scale-95 transition-all cursor-pointer border-none"
+                                    className="w-full py-6 bg-purple-600 text-white font-normal text-xs tracking-[0.5em] rounded-xl shadow-2xl shadow-purple-500/30 hover:bg-purple-700 active:scale-95 transition-all cursor-pointer border-none"
                                 >
                                     DEPLOY BATCH DIRECTIVE
                                 </button>

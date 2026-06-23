@@ -908,103 +908,103 @@ const Dashboard = ({ employeeId }) => {
                 className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-blue-900/30 border-blue-800/50 shadow-blue-950/20" : "bg-blue-50 border-blue-200 shadow-blue-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-blue-500 mb-0.5">
+                  <p className="text-[11px] font-normal capitalize tracking-widest text-blue-500 mb-0.5">
                     Reviews
                   </p>
-                  <div className="mt-0.5 text-[11px] font-bold text-white">
+                  <div className="mt-0.5 text-[10px] font-normal text-white">
                     Team Total
                   </div>
                 </div>
-                <h2
-                  className={`text-lg font-bold tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
-                >
-                  {adminStats.tasksUnderReview}
-                </h2>
+                  <h2
+                    className={`text-base font-medium tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                  >
+                    {adminStats.tasksUnderReview}
+                  </h2>
               </div>
               <div
                 className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-purple-900/30 border-purple-800/50 shadow-purple-950/20" : "bg-purple-50 border-purple-200 shadow-purple-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-purple-500 mb-0.5">
+                  <p className="text-[11px] font-normal capitalize tracking-widest text-purple-500 mb-0.5">
                     Active
                   </p>
-                  <div className="mt-0.5 text-[11px] font-bold text-white">
+                  <div className="mt-0.5 text-[10px] font-normal text-white">
                     Team Active
                   </div>
                 </div>
-                <h2
-                  className={`text-lg font-bold tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
-                >
-                  {adminStats.active}
-                </h2>
+                  <h2
+                    className={`text-base font-medium tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                  >
+                    {adminStats.active}
+                  </h2>
               </div>
               <div
                 className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-amber-900/30 border-amber-800/50 shadow-amber-950/20" : "bg-amber-50 border-amber-200 shadow-amber-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-amber-500 mb-0.5">
+                  <p className="text-[11px] font-normal capitalize tracking-widest text-amber-500 mb-0.5">
                     Idle
                   </p>
-                  <div className="mt-0.5 text-[11px] font-bold text-white">
+                  <div className="mt-0.5 text-[10px] font-normal text-white">
                     Team Idle
                   </div>
                 </div>
-                <h2
-                  className={`text-lg font-bold tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
-                >
-                  {adminStats.idle}
-                </h2>
+                  <h2
+                    className={`text-base font-medium tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                  >
+                    {adminStats.idle}
+                  </h2>
               </div>
               <div
                 className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-rose-900/30 border-rose-800/50 shadow-rose-950/20" : "bg-rose-50 border-rose-200 shadow-rose-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-rose-500 mb-0.5">
+                  <p className="text-[11px] font-normal capitalize tracking-widest text-rose-500 mb-0.5">
                     Offline
                   </p>
-                  <div className="mt-0.5 text-[11px] font-bold text-white">
+                  <div className="mt-0.5 text-[10px] font-normal text-white">
                     Of {adminStats.totalEnrollments} Team
                   </div>
                 </div>
-                <h2
-                  className={`text-lg font-bold tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
-                >
-                  {adminStats.offline}
-                </h2>
+                  <h2
+                    className={`text-base font-medium tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                  >
+                    {adminStats.offline}
+                  </h2>
               </div>
               <div
                 className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-emerald-900/30 border-emerald-800/50 shadow-emerald-950/20" : "bg-emerald-50 border-emerald-200 shadow-emerald-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-emerald-500 mb-0.5">
+                  <p className="text-[11px] font-normal capitalize tracking-widest text-emerald-500 mb-0.5">
                     Clear Time
                   </p>
-                  <div className="mt-0.5 text-[11px] font-bold text-white">
+                  <div className="mt-0.5 text-[10px] font-normal text-white">
                     Team Total
                   </div>
                 </div>
-                <h2
-                  className="text-lg font-bold tracking-tighter text-white"
-                >
-                  {adminStats.totalClearedIdleHours || 0}h
-                </h2>
+                  <h2
+                    className="text-base font-medium tracking-tighter text-white"
+                  >
+                    {adminStats.totalClearedIdleHours || 0}h
+                  </h2>
               </div>
               <div
                 className={`flex justify-between items-center rounded-lg py-2.5 px-3 border transition-all duration-500 transform hover:-translate-y-1 ${isDarkMode ? "bg-orange-900/30 border-orange-800/50 shadow-orange-950/20" : "bg-orange-50 border-orange-200 shadow-orange-900/10"}`}
               >
                 <div>
-                  <p className="text-[12px] font-bold capitalize tracking-widest text-orange-500 mb-0.5">
+                  <p className="text-[11px] font-normal capitalize tracking-widest text-orange-500 mb-0.5">
                     Dose Off
                   </p>
-                  <div className="mt-0.5 text-[11px] font-bold text-white">
+                  <div className="mt-0.5 text-[10px] font-normal text-white">
                     Team Total
                   </div>
                 </div>
-                <h2
-                  className="text-lg font-bold tracking-tighter text-white"
-                >
-                  {adminStats.totalDoseOffIdleHours || 0}h
-                </h2>
+                  <h2
+                    className="text-base font-medium tracking-tighter text-white"
+                  >
+                    {adminStats.totalDoseOffIdleHours || 0}h
+                  </h2>
               </div>
             </div>
           </div>

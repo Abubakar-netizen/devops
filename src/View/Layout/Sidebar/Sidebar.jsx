@@ -232,28 +232,13 @@ const Sidebar = ({
         userPermissions.includes("manage_employees"),
     },
     {
-      text: "Client Management",
+      text: "Manage Client",
       icon: <IoBriefcaseOutline size={18} />,
       path: "/adminClient",
       show:
         hasPermission("clients:view") ||
         hasPermission("manage_clients") ||
         hasPermission("view_clients"),
-    },
-    {
-      text: "Project Analytics",
-      icon: <IoPieChartOutline size={18} />,
-      path: "/project-reports",
-      show: hasPermission("reports:view") || hasPermission("manage_reports"),
-    },
-    {
-      text: "Client Analytics",
-      icon: <IoPieChartOutline size={18} />,
-      path: "/client-reports",
-      show:
-        hasPermission("reports:view") ||
-        hasPermission("manage_reports") ||
-        hasPermission("manage_clients"),
     },
     {
       text: "KPI Hub",
@@ -596,7 +581,7 @@ const Sidebar = ({
                           navigate(item.path);
                           if (window.innerWidth < 1024) setIsMobileMenuOpen(false);
                         }}
-                        className={`py-2 px-2.5 rounded-md cursor-pointer flex items-center gap-1.5 transition-all duration-300 group
+                        className={`py-2 px-2.5 ${item.text === "Manage Pool" ? "rounded-sm" : "rounded-md"} cursor-pointer flex items-center gap-1.5 transition-all duration-300 group
                           ${
                             isActive
                               ? isDarkMode
@@ -611,9 +596,9 @@ const Sidebar = ({
                         <span className={`transition-colors duration-300 flex-shrink-0 ${isActive ? "text-white" : isDarkMode ? "text-white group-hover:text-white" : "text-white group-hover:text-white"}`}>
                           {React.cloneElement(item.icon, { size: 14 })}
                         </span>
-                        <span className="text-[11px] font-medium tracking-wide whitespace-nowrap">
-                          {item.text}
-                        </span>
+      <span className={`tracking-wide whitespace-nowrap ${item.text === "Manage Pool" ? "text-[9px] font-normal" : "text-[11px] font-medium"}`}>
+                        {item.text}
+                      </span>
                       </div>
                     );
                   })}

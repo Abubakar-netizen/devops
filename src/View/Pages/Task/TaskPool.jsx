@@ -369,7 +369,7 @@ const TaskPool = ({ viewMode }) => {
             <div className="mb-10 space-y-8">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
-                        <h1 className="text-2xl font-black tracking-tighter leading-none">{isManager ? 'Manage' : 'Task'} Pool <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">{isManager ? 'Dashboard' : 'Analytics'}</span></h1>
+                        <h1 className="text-2xl font-bold tracking-tight leading-none">{isManager ? 'Manage' : 'Task'} Pool <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">{isManager ? 'Dashboard' : 'Analytics'}</span></h1>
                     </div>
 
                     <div className="flex gap-2">
@@ -407,17 +407,18 @@ const TaskPool = ({ viewMode }) => {
                             { label: "Claim Rate", value: `${poolStats.claimRate}%`, icon: FaLink, color: "text-amber-500" },
                             { label: "Global Velocity", value: `${poolStats.completionRate}%`, icon: FaCheck, color: "text-emerald-500" },
                         ].map((s, idx) => (
-                            <div key={idx} className={`p-5 rounded-[32px] border transition-all duration-500 ${isDarkMode ? 'bg-slate-900/40 border-slate-800/50 hover:bg-slate-900' : 'bg-white border-gray-100 shadow-sm hover:shadow-xl'}`}>
-                                <div className="flex justify-between items-start mb-4">
-                                    <div className={`p-3 rounded-2xl ${isDarkMode ? 'bg-slate-800' : 'bg-slate-50'}`}>
-                                        <s.icon className={s.color} size={16} />
+                            <div key={idx} className={`p-3 rounded-xl border transition-all duration-500 ${isDarkMode ? 'bg-slate-900/40 border-slate-800/50 hover:bg-slate-900' : 'bg-white border-gray-100 shadow-sm hover:shadow-xl'}`}>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <div className={`p-2 rounded-lg ${isDarkMode ? 'bg-slate-800' : 'bg-slate-50'}`}>
+                                            <s.icon className={s.color} size={14} />
+                                        </div>
+                                        <span className="text-[10px] font-medium text-slate-500 tracking-wide">{s.label}</span>
                                     </div>
-                                    <div className={`w-1 h-1 rounded-full ${s.color.replace('text-', 'bg-')} shadow-[0_0_10px_rgba(0,0,0,0.5)]`}></div>
-                                </div>
-                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">{s.label}</p>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-xl font-black tracking-tighter">{s.value}</span>
-                                    {s.sub && <span className="text-[7px] font-bold text-slate-400 uppercase">{s.sub}</span>}
+                                    <div className="text-right">
+                                        <span className="text-lg font-bold tracking-tight">{s.value}</span>
+                                        {s.sub && <span className="text-[7px] font-medium text-slate-400 ml-1">{s.sub}</span>}
+                                    </div>
                                 </div>
                             </div>
                         ))}
@@ -444,7 +445,7 @@ const TaskPool = ({ viewMode }) => {
                                 }`}
                         >
                             <div className="flex justify-between items-start mb-6">
-                                <div className="flex flex-col gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <div className={`px-4 py-1.5 rounded-sm text-[9px] font-black uppercase tracking-[0.2em] border w-fit shadow-sm whitespace-nowrap ${task.poolType === 'collaborative' ? 'bg-indigo-600 text-white border-indigo-700' : task.poolType === 'subscription' ? 'bg-amber-500 text-white border-amber-600' : 'bg-blue-600 text-white border-blue-700'
                                         }`}>
                                         {task.poolType === 'collaborative' ? 'Collaborative' : task.poolType === 'subscription' ? 'Subscription' : 'Individual'}
@@ -488,7 +489,7 @@ const TaskPool = ({ viewMode }) => {
                             </div>
 
                             <div className="mb-4">
-                                <h3 className="text-lg font-black tracking-tighter mb-1 leading-tight">{task.title}</h3>
+                                <h3 className="text-lg font-medium tracking-tight mb-1 leading-tight">{task.title}</h3>
                                 <p className={`text-[10px] font-medium italic leading-relaxed line-clamp-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>"{task.description}"</p>
                             </div>
 

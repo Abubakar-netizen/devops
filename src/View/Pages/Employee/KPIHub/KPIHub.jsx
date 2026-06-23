@@ -62,40 +62,40 @@ const KPIHub = () => {
     }
 
     return (
-        <div className={`p-6 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
+        <div className={`p-4 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
             {/* Header */}
-            <div className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
                 <div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 text-[10px] font-black uppercase tracking-widest">
+                    <div className="flex items-center gap-2 mb-1">
+                        <div className="px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 text-[9px] font-bold uppercase tracking-wider">
                             Strategic Intelligence
                         </div>
-                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
                     </div>
-                    <h1 className={`text-4xl font-black tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                    <h1 className={`text-2xl font-bold tracking-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                         KPI <span className="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">HUB</span>
                     </h1>
-                    <p className={`mt-2 font-medium max-w-md ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                    <p className={`mt-1 text-xs ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                         Performance Intelligence & Organizational Analytics platform for real-time talent optimization.
                     </p>
                 </div>
                 <button 
                     onClick={fetchKPIData}
-                    className={`px-4 py-2 rounded-xl font-bold text-sm transition-all active:scale-95 ${
+                    className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-all active:scale-95 ${
                         isDarkMode ? "bg-indigo-600 text-white" : "bg-indigo-500 text-white"
-                    } hover:shadow-lg hover:shadow-indigo-500/30`}
+                    } hover:shadow-md hover:shadow-indigo-500/20`}
                 >
                     Refresh Dashboard
                 </button>
             </div>
 
             {loading ? (
-                <div className="flex flex-col items-center justify-center h-[60vh]">
-                    <div className="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"></div>
-                    <p className="mt-4 font-bold text-slate-500 animate-pulse">Aggregating real-time data...</p>
+                <div className="flex flex-col items-center justify-center h-[50vh]">
+                    <div className="w-10 h-10 border-3 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"></div>
+                    <p className="mt-3 font-semibold text-slate-500">Aggregating real-time data...</p>
                 </div>
             ) : (
-                <div className="space-y-8 animate-in fade-in duration-700">
+                <div className="space-y-6 animate-in fade-in duration-700">
                     {/* Top Stats */}
                     <KPIOverviewCards summary={data.summary} isDarkMode={isDarkMode} />
 
@@ -103,29 +103,29 @@ const KPIHub = () => {
                     <KPISpotlight employees={data.employees} isDarkMode={isDarkMode} />
 
                     {/* Middle Section: Department & Tiers */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <DepartmentBreakdown 
                             departments={data.departmentBreakdown} 
                             tiers={data.tierBreakdown}
                             isDarkMode={isDarkMode} 
                         />
-                        <div className={`rounded-3xl border p-6 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
-                            <h3 className={`text-lg font-bold mb-6 flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                        <div className={`rounded-2xl border p-4 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
+                            <h3 className={`text-base font-bold mb-4 flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                                 <IoMdStar className="text-yellow-500" />
                                 Talent Skill Matrix
                             </h3>
-                            <div className="space-y-5">
+                            <div className="space-y-3">
                                 {data.skillDistribution.map((skill, index) => (
-                                    <div key={index} className="space-y-2">
+                                    <div key={index} className="space-y-1">
                                         <div className="flex justify-between items-end">
-                                            <span className={`text-xs font-black uppercase tracking-wider ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                                            <span className={`text-[9px] font-semibold uppercase ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                                                 {skill.domain}
                                             </span>
-                                            <span className={`text-[10px] font-bold ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}>
+                                            <span className={`text-[9px] font-medium ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}>
                                                 {skill.practitioners} Practitioners ({skill.coverage}%)
                                             </span>
                                         </div>
-                                        <div className={`h-2 rounded-full overflow-hidden ${isDarkMode ? "bg-slate-800" : "bg-slate-100"}`}>
+                                        <div className={`h-1.5 rounded-full overflow-hidden ${isDarkMode ? "bg-slate-800" : "bg-slate-100"}`}>
                                             <div 
                                                 className="h-full bg-indigo-500 rounded-full transition-all duration-1000"
                                                 style={{ width: `${skill.coverage}%` }}

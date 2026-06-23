@@ -7,6 +7,7 @@ import {
   addDeliverable,
   updateDeliverable,
   deleteDeliverable,
+  assignEmployeesToDeliverableDept,
   addMilestone,
   updateMilestone,
   deleteMilestone,
@@ -35,6 +36,7 @@ router.delete("/projects/:projectId", deleteProject);
 router.post("/projects/:projectId/deliverables", addDeliverable);
 router.patch("/projects/:projectId/deliverables/:deliverableId", updateDeliverable);
 router.delete("/projects/:projectId/deliverables/:deliverableId", deleteDeliverable);
+router.put("/projects/:projectId/deliverables/:deliverableId/departments/:deptId/assign", assignEmployeesToDeliverableDept);
 
 router.post("/projects/:projectId/deliverables/:deliverableId/milestones", addMilestone);
 router.patch("/projects/:projectId/deliverables/:deliverableId/milestones/:milestoneId", updateMilestone);

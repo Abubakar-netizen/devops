@@ -61,24 +61,24 @@ const KPIOverviewCards = ({ summary, isDarkMode }) => {
     };
 
     return (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {cards.map((card, index) => (
                 <div 
                     key={index} 
-                    className={`rounded-3xl p-5 border transition-all duration-300 hover:-translate-y-1 ${
+                    className={`rounded-2xl p-4 border transition-all duration-300 hover:-translate-y-0.5 ${
                         isDarkMode 
-                        ? "bg-slate-900 border-slate-800 shadow-xl shadow-black/20" 
+                        ? "bg-slate-900 border-slate-800 shadow-md shadow-black/20" 
                         : "bg-white border-slate-200 shadow-sm"
                     }`}
                 >
                     <div className="flex flex-col items-center text-center">
-                        <div className={`w-10 h-10 rounded-2xl mb-3 flex items-center justify-center text-white text-xl shadow-lg ${getColorClass(card.color)}`}>
+                        <div className={`w-8 h-8 rounded-xl mb-2 flex items-center justify-center text-white text-lg shadow ${getColorClass(card.color)}`}>
                             {card.icon}
                         </div>
-                        <h4 className={`text-[10px] font-black uppercase tracking-widest ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
+                        <h4 className={`text-[9px] font-semibold uppercase ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                             {card.label}
                         </h4>
-                        <p className={`text-2xl font-black mt-1 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                        <p className={`text-xl font-bold mt-1 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                             {card.value}
                         </p>
                     </div>

@@ -60,9 +60,9 @@ const ClientAnalytics = () => {
                 {/* Header */}
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                     <div>
-                        <p className="text-emerald-500 font-black text-[10px] tracking-[0.4em] uppercase mb-1">Enterprise Hub</p>
-                        <h1 className="text-3xl font-black tracking-tighter">Client <span className="text-emerald-500">Analytics</span></h1>
-                        <p className={`mt-1 text-xs font-medium italic ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>Strategic performance diagnostics for partner entities</p>
+                        <p className="text-emerald-500 font-medium text-[10px] tracking-[0.4em] uppercase mb-1">Enterprise Hub</p>
+                        <h1 className="text-2xl font-bold tracking-tighter">Client <span className="text-emerald-500">Analytics</span></h1>
+                        <p className={`mt-1 text-xs font-normal italic ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>Strategic performance diagnostics for partner entities</p>
                     </div>
 
                     <div className="relative w-full md:w-80 group">
@@ -70,7 +70,7 @@ const ClientAnalytics = () => {
                         <input
                             type="text"
                             placeholder="Search partner database..."
-                            className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm font-bold outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white focus:border-emerald-900' : 'bg-white border-gray-100 text-gray-800 focus:ring-2 focus:ring-emerald-50'}`}
+                            className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm font-medium outline-none transition-all shadow-md ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white focus:border-emerald-900' : 'bg-white border-gray-100 text-gray-800 focus:ring-2 focus:ring-emerald-50'}`}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -94,15 +94,15 @@ const ClientAnalytics = () => {
                                 </div>
                             </div>
 
-                            <h3 className="text-lg font-black tracking-tight mb-1 group-hover:text-emerald-500 transition-colors line-clamp-1">{client.companyName}</h3>
-                            <p className="text-[9px] font-black uppercase tracking-[0.15em] text-slate-500 mb-4 line-clamp-1">{client.name}</p>
+                            <h3 className="text-base font-semibold tracking-tight mb-1 group-hover:text-emerald-500 transition-colors line-clamp-1">{client.companyName}</h3>
+                            <p className="text-[9px] font-medium uppercase tracking-[0.15em] text-slate-500 mb-4 line-clamp-1">{client.name}</p>
 
                             <div className="pt-4 border-t border-slate-800/20 flex justify-between items-center">
                                 <div className="flex items-center gap-2">
                                     <FaChartPie className="text-emerald-500 opacity-50" size={12} />
-                                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">Analytics Active</span>
+                                    <span className="text-[9px] font-normal uppercase tracking-wider text-slate-500">Analytics Active</span>
                                 </div>
-                                <span className={`px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest ${client.status === 'active' ? 'bg-emerald-900/20 text-emerald-500' : 'bg-rose-900/20 text-rose-500'}`}>
+                                <span className={`px-3 py-1 rounded-lg text-[8px] font-medium uppercase tracking-widest ${client.status === 'active' ? 'bg-emerald-900/20 text-emerald-500' : 'bg-rose-900/20 text-rose-500'}`}>
                                     {client.status}
                                 </span>
                             </div>

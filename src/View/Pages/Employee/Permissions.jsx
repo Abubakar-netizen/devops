@@ -278,10 +278,10 @@ const Permissions = () => {
       className={`p-4 md:p-6 min-h-screen transition-all duration-500 ${isDarkMode ? "bg-[#0B1120] text-slate-200" : "bg-slate-50 text-slate-800"}`}
     >
       <div className="w-full h-full max-w-screen-2xl mx-auto">
-        <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex flex-col lg:flex-row gap-4">
           {/* Employee Sidebar - Fixed/Sticky on scroll */}
           <div
-            className={`lg:w-64 flex-shrink-0 lg:sticky lg:top-6 lg:self-start rounded-2xl overflow-hidden border backdrop-blur-2xl transition-all duration-500 ${isDarkMode ? "bg-slate-900/50 border-slate-800 shadow-xl" : "bg-white/80 border-slate-100 shadow-lg shadow-indigo-100/30"}`}
+            className={`lg:w-64 flex-shrink-0 lg:sticky lg:top-6 lg:self-start rounded-xl overflow-hidden border backdrop-blur-2xl transition-all duration-500 ${isDarkMode ? "bg-slate-900/50 border-slate-800 shadow-xl" : "bg-white/80 border-slate-100 shadow-lg shadow-indigo-100/30"}`}
           >
             <div className="max-h-[calc(100vh-4rem)] overflow-y-auto custom-scrollbar p-2">
               {fetchError ? (
@@ -296,7 +296,7 @@ const Permissions = () => {
                   <div
                     key={emp._id}
                     onClick={() => handleEmployeeSelect(emp)}
-                    className={`p-3 my-1 rounded-xl flex items-center gap-3 cursor-pointer transition-all duration-300 ${
+                    className={`p-2.5 my-0.5 rounded-lg flex items-center gap-3 cursor-pointer transition-all duration-300 ${
                       selectedEmployee?._id === emp._id
                         ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/20 translate-x-1"
                         : isDarkMode
@@ -305,12 +305,12 @@ const Permissions = () => {
                     }`}
                   >
                     <div
-                      className={`w-10 h-10 rounded-lg flex items-center justify-center font-semibold text-sm transition-all duration-300 ${selectedEmployee?._id === emp._id ? "bg-white/20 text-white border border-white/20" : isDarkMode ? "bg-slate-800 text-indigo-400 border border-slate-700" : "bg-indigo-50 text-indigo-600 border border-indigo-100"}`}
+                      className={`w-10 h-10 rounded-md flex items-center justify-center font-semibold text-sm transition-all duration-300 ${selectedEmployee?._id === emp._id ? "bg-white/20 text-white border border-white/20" : isDarkMode ? "bg-slate-800 text-indigo-400 border border-slate-700" : "bg-indigo-50 text-indigo-600 border border-indigo-100"}`}
                     >
                       {emp.profilePicture && !imageErrors[emp._id] ? (
                         <img
                           src={`${API_BASE_URL}${emp.profilePicture}`}
-                          className="w-full h-full rounded-lg object-cover"
+                          className="w-full h-full rounded-md object-cover"
                           alt=""
                           onError={() => setImageErrors(prev => ({ ...prev, [emp._id]: true }))}
                         />
@@ -333,7 +333,7 @@ const Permissions = () => {
                         {(emp.role === "admin" ||
                           emp.role === "superadmin") && (
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded-md border font-medium ${selectedEmployee?._id === emp._id ? "bg-white/10 border-white/20 text-white" : "bg-amber-100 border-amber-200 text-amber-700"}`}
+                            className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${selectedEmployee?._id === emp._id ? "bg-white/10 border-white/20 text-white" : "bg-amber-100 border-amber-200 text-amber-700"}`}
                           >
                             {emp.role}
                           </span>
@@ -351,19 +351,19 @@ const Permissions = () => {
           </div>
 
           {/* Main Area */}
-          <div className="flex-1 space-y-6">
+          <div className="flex-1 space-y-4">
             {selectedEmployee ? (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                 {/* Modern Header Profile - Less rounded */}
                 <div
-                  className={`p-6 rounded-2xl border transition-all duration-500 flex flex-col xl:flex-row justify-between items-center gap-6 relative overflow-hidden ${isDarkMode ? "bg-slate-900/60 border-slate-800 shadow-xl backdrop-blur-xl" : "bg-white/80 border-slate-100 shadow-lg shadow-indigo-100/30 backdrop-blur-xl"}`}
+                  className={`p-5 rounded-xl border transition-all duration-500 flex flex-col xl:flex-row justify-between items-center gap-6 relative overflow-hidden ${isDarkMode ? "bg-slate-900/60 border-slate-800 shadow-xl backdrop-blur-xl" : "bg-white/80 border-slate-100 shadow-lg shadow-indigo-100/30 backdrop-blur-xl"}`}
                 >
                   {/* Decorative Background Blob */}
                   <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
 
                   <div className="flex items-center gap-5 relative z-10">
                     <div
-                      className={`w-14 h-14 rounded-xl flex items-center justify-center font-medium text-lg shadow-md border overflow-hidden ${isDarkMode ? "bg-slate-950 text-indigo-400 border-slate-800" : "bg-gradient-to-br from-slate-800 to-slate-900 text-white border-slate-700"}`}
+                      className={`w-14 h-14 rounded-lg flex items-center justify-center font-medium text-lg shadow-md border overflow-hidden ${isDarkMode ? "bg-slate-950 text-indigo-400 border-slate-800" : "bg-gradient-to-br from-slate-800 to-slate-900 text-white border-slate-700"}`}
                     >
                       {selectedEmployee.profilePicture && !imageErrors[selectedEmployee._id] ? (
                         <img
@@ -386,7 +386,7 @@ const Permissions = () => {
                         {selectedEmployee.fullName}
                       </h2>
                       <div className="flex flex-wrap items-center gap-3 mt-1">
-                        <span className="text-xs text-slate-500 bg-slate-500/10 px-2 py-0.5 rounded-md">
+                        <span className="text-xs text-slate-500 bg-slate-500/10 px-2 py-0.5 rounded-sm">
                           ID: {selectedEmployee._id.slice(-6).toUpperCase()}
                         </span>
                         <span className="text-xs text-slate-500">
@@ -402,25 +402,25 @@ const Permissions = () => {
                         System Role
                       </span>
                       <div
-                        className={`flex items-center p-1 rounded-xl border ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-slate-100 border-slate-200"}`}
+                        className={`flex items-center p-1 rounded-lg border ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-slate-100 border-slate-200"}`}
                       >
                         <button
                           onClick={() => handleRoleChange("employee")}
-                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${currentRole === "employee" ? (isDarkMode ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-800 shadow-sm") : "text-slate-500 hover:text-slate-700"}`}
+                          className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${currentRole === "employee" ? (isDarkMode ? "bg-slate-800 text-white shadow-sm" : "bg-white text-slate-800 shadow-sm") : "text-slate-500 hover:text-slate-700"}`}
                         >
                           Employee
                         </button>
                         {isSuperAdminOrAdmin ? (
                           <button
                             onClick={() => handleRoleChange("admin")}
-                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${currentRole === "admin" ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${currentRole === "admin" ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                           >
                             Admin
                           </button>
                         ) : (
                           <button
                             disabled
-                            className="flex-1 px-3 py-1.5 text-xs font-medium rounded-lg text-slate-400 opacity-40 cursor-not-allowed"
+                            className="flex-1 px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 opacity-40 cursor-not-allowed"
                             title="Only Admin/Super Admin can assign Admin role"
                           >
                             Admin 🔒
@@ -434,7 +434,7 @@ const Permissions = () => {
                     <button
                       onClick={handleSave}
                       disabled={saving}
-                      className={`flex items-center gap-2 px-5 py-3 rounded-xl font-medium text-xs shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 border border-transparent
+                      className={`flex items-center gap-2 px-5 py-3 rounded-lg font-medium text-xs shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 border border-transparent
                         ${saving ? "bg-slate-400 cursor-not-allowed text-white" : "bg-slate-900 text-white hover:bg-black hover:shadow-lg shadow-slate-900/20 dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:shadow-indigo-900/30 dark:border-indigo-500/50"}
                       `}
                     >
@@ -447,8 +447,8 @@ const Permissions = () => {
                   </div>
                 </div>
 
-                {/* Section Title */}
-                <div className="flex items-center gap-4 px-2 mt-8 mb-6 opacity-70">
+                 {/* Section Title */}
+                 <div className="flex items-center gap-3 px-2 mt-6 mb-4 opacity-70">
                   <span className="text-xs font-medium text-slate-500 uppercase">
                     Permission Suites & Scopes
                   </span>
@@ -456,7 +456,7 @@ const Permissions = () => {
                 </div>
 
                 {/* Modules Grid - Softer rounding, lighter text */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 pb-24">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 pb-24">
                   {PERMISSION_MODULES.filter((module) => isSuperAdminOrAdmin || grantorHasModule(module.id)).map((module) => {
                     const grantableActions = module.actions.filter(a => grantorHasAction(module.id, a));
                     const totalPerms = grantableActions.length;
@@ -470,32 +470,32 @@ const Permissions = () => {
                     return (
                       <div
                         key={module.id}
-                        className={`p-5 rounded-2xl border transition-all duration-300 relative group overflow-hidden ${isDarkMode ? "bg-slate-900/40 border-slate-800 hover:border-indigo-500/40 hover:shadow-md hover:shadow-indigo-500/5" : "bg-white border-slate-200 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-100/20"}`}
+                         className={`p-4 rounded-xl border transition-all duration-300 relative group overflow-hidden ${isDarkMode ? "bg-slate-900/40 border-slate-800 hover:border-indigo-500/40 hover:shadow-md hover:shadow-indigo-500/5" : "bg-white border-slate-200 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-100/20"}`}
                       >
                         {/* Scope Toggle Header */}
-                        <div className="flex items-center justify-between mb-5">
+                        <div className="flex items-center justify-between mb-3">
                           <div
-                            className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg border shadow-sm ${isDarkMode ? "bg-slate-950 border-slate-800 text-indigo-400" : "bg-gradient-to-br from-indigo-50 to-white border-indigo-100 text-indigo-600"}`}
+                            className={`w-9 h-9 rounded-md flex items-center justify-center text-lg border shadow-sm ${isDarkMode ? "bg-slate-950 border-slate-800 text-indigo-400" : "bg-gradient-to-br from-indigo-50 to-white border-indigo-100 text-indigo-600"}`}
                           >
                             {module.icon}
                           </div>
 
                           {/* Beautiful Scope Pill */}
                           <div
-                            className={`flex items-center p-0.5 rounded-xl border text-xs font-medium ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-slate-100 border-slate-200"}`}
+                            className={`flex items-center p-0.5 rounded-lg border text-xs font-medium ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-slate-100 border-slate-200"}`}
                           >
                             <button
                               onClick={() =>
                                 setScopeForModule(module.id, "own_dept")
                               }
-                              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${!isAllDept ? (isDarkMode ? "bg-slate-800 text-white" : "bg-white text-slate-800 shadow-sm") : "text-slate-500 hover:text-slate-700"}`}
+                              className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-md transition-all ${!isAllDept ? (isDarkMode ? "bg-slate-800 text-white" : "bg-white text-slate-800 shadow-sm") : "text-slate-500 hover:text-slate-700"}`}
                             >
                               <FaSitemap size={10} /> Own
                             </button>
                             {canGrantAllDept && (
                               <button
                                 onClick={() => setScopeForModule(module.id, "all_dept")}
-                                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${isAllDept ? "bg-rose-500 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                                className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-md transition-all ${isAllDept ? "bg-rose-500 text-white shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                               >
                                 <FaGlobe size={10} /> All
                               </button>
@@ -503,7 +503,7 @@ const Permissions = () => {
                           </div>
                         </div>
 
-                        <div className="mb-4">
+                        <div className="mb-3">
                           <h4
                             className={`text-sm font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}
                           >
@@ -523,7 +523,7 @@ const Permissions = () => {
                         </div>
 
                         {/* Action Checkboxes - only show actions the grantor has */}
-                        <div className="grid grid-cols-1 gap-2">
+                        <div className="grid grid-cols-1 gap-1.5">
                           {module.actions.filter(action => grantorHasAction(module.id, action)).map((action) => {
                             const isSelected = hasPermissionAnyScope(
                               module.id,
@@ -533,7 +533,7 @@ const Permissions = () => {
                               <div
                                 key={action}
                                 onClick={() => togglePermission(module.id, action)}
-                                className={`flex items-center justify-between p-2.5 rounded-xl border transition-all duration-200 cursor-pointer ${
+                                className={`flex items-center justify-between p-2 rounded-lg border transition-all duration-200 cursor-pointer ${
                                   isSelected
                                     ? isDarkMode
                                       ? "bg-indigo-500/10 border-indigo-500/30"
@@ -549,7 +549,7 @@ const Permissions = () => {
                                   {action.replace("_", " ")}
                                 </span>
                                 <div
-                                  className={`w-4 h-4 rounded-[4px] flex items-center justify-center transition-all duration-300 border ${isSelected ? "bg-indigo-500 border-indigo-500 text-white shadow-sm" : isDarkMode ? "border-slate-700 bg-slate-900" : "border-slate-300 bg-white"}`}
+                                  className={`w-4 h-4 rounded flex items-center justify-center transition-all duration-300 border ${isSelected ? "bg-indigo-500 border-indigo-500 text-white shadow-sm" : isDarkMode ? "border-slate-700 bg-slate-900" : "border-slate-300 bg-white"}`}
                                 >
                                   {isSelected && <FaCheckSquare size={10} />}
                                 </div>
@@ -564,10 +564,10 @@ const Permissions = () => {
               </div>
             ) : (
               <div
-                className={`h-[80vh] flex flex-col items-center justify-center rounded-[2rem] border border-dashed transition-all duration-500 ${isDarkMode ? "bg-slate-900/30 border-slate-800 backdrop-blur-sm" : "bg-slate-50/50 border-slate-200 backdrop-blur-sm"}`}
+                className={`h-[80vh] flex flex-col items-center justify-center rounded-xl border border-dashed transition-all duration-500 ${isDarkMode ? "bg-slate-900/30 border-slate-800 backdrop-blur-sm" : "bg-slate-50/50 border-slate-200 backdrop-blur-sm"}`}
               >
                 <div
-                  className={`w-32 h-32 rounded-2xl flex items-center justify-center mb-6 ${isDarkMode ? "bg-slate-950 border border-slate-800 text-slate-700 shadow-xl" : "bg-white text-slate-200 shadow-xl shadow-indigo-100/30 border border-slate-100"}`}
+                  className={`w-32 h-32 rounded-xl flex items-center justify-center mb-6 ${isDarkMode ? "bg-slate-950 border border-slate-800 text-slate-700 shadow-xl" : "bg-white text-slate-200 shadow-xl shadow-indigo-100/30 border border-slate-100"}`}
                 >
                   <FaShieldAlt size={50} />
                 </div>

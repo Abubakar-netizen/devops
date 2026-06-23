@@ -272,7 +272,7 @@ const EmployeeLeave = () => {
                         </p>
                       </div>
                       <div className="flex-none">
-                        <div className="w-6 h-[1px] bg-gray-300 dark:bg-slate-700 mt-3"></div>
+                        <div className="w-6 h-px bg-gray-300 dark:bg-slate-700 mt-3"></div>
                       </div>
                       <div className="flex-1 text-right">
                         <p className="text-[8px] font-medium text-slate-500 uppercase tracking-widest mb-0.5">
@@ -453,7 +453,7 @@ const EmployeeLeave = () => {
 
       {/* Leave Detail Modal */}
       {selectedLeave && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
           <div
             className={`w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden transform transition-all animate-zoomIn duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
           >

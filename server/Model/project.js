@@ -59,6 +59,12 @@ const projectSchema = new mongoose.Schema(
         departments: [
           { type: mongoose.Schema.Types.ObjectId, ref: "Department" }
         ],
+        departmentAssignments: [
+          {
+            departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Department" },
+            assignedEmployees: [{ type: mongoose.Schema.Types.ObjectId, ref: "Employee" }]
+          }
+        ],
         milestones: [
           {
             title: { type: String, required: true },

@@ -227,6 +227,41 @@ export const deleteDeliverable = async (req, res) => {
   }
 };
 
+export const assignEmployeesToDeliverableDept = async (req, res) => {
+  try {
+    const { projectId, deliverableId, deptId } = req.params;
+    const { assignedEmployees } = req.body;
+
+    const project = await Project.findById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    const deliverable = project.deliverables.id(deliverableId);
+    if (!deliverable) return res.status(404).json({ message: "Deliverable not found" });
+
+    // Check if the department is assigned to this deliverable
+    if (!deliverable.departments.includes(deptId)) {
+      return res.status(400).json({ message: "Department is not assigned to this deliverable" });
+    }
+
+    // Find if assignment already exists
+    let assignment = deliverable.departmentAssignments.find(da => String(da.departmentId) === String(deptId));
+    
+    if (assignment) {
+      assignment.assignedEmployees = assignedEmployees;
+    } else {
+      deliverable.departmentAssignments.push({
+        departmentId: deptId,
+        assignedEmployees: assignedEmployees
+      });
+    }
+
+    await project.save();
+    res.json(project);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
 export const addMilestone = async (req, res) => {
   try {
     const { title, description, weightage, departmentId, assignedEmployees } = req.body;
