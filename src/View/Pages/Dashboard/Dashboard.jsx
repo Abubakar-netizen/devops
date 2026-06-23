@@ -13,6 +13,7 @@ import {
   FaPlus,
   FaTrash,
   FaCheck,
+  FaProjectDiagram,
 } from "react-icons/fa";
 
 import { API_BASE_URL } from "../../../config";
@@ -24,6 +25,7 @@ import TaskComments from "../../Components/TaskComments";
 import UniversalComments from "../../Components/UniversalComments";
 import NamazModal from "../../../component/Dashboard/NamazModal";
 import { socket } from "../../../socket";
+import { formatDateConsistent, getOverdueString } from "../../../utils/dateHelpers";
 
 const formatTimeSpent = (timeStr) => {
   if (!timeStr) return "0h 0m 0s";
@@ -423,6 +425,32 @@ const Dashboard = ({ employeeId }) => {
   const handleOpenSubmitModal = (task) => {
     setSubmissionLink(task.submissionLink || "");
     setSubmitModalOpen(true);
+  };
+
+  const handleSubmitDeliverable = async () => {
+    if (!submissionLink) {
+      showToast("Please provide a deliverable link or summary of work.", "warning");
+      return;
+    }
+    try {
+      await axios.patch(`${API_BASE_URL}/tasks/${selectedTask._id}`, {
+        status: "Under Review",
+        progress: 100,
+        submissionLink,
+        submissionComment,
+        employeeId: user._id,
+      });
+      fetchTasks();
+      fetchStats();
+      setSelectedTask(null);
+      setDetailsModalOpen(false);
+      setSubmissionLink("");
+      setSubmissionComment("");
+      showToast("Deliverable submitted for review.", "success");
+    } catch (err) {
+      console.error(err);
+      showToast("Failed to submit deliverable.", "error");
+    }
   };
 
   const updateTaskStatus = async (
@@ -885,6 +913,21 @@ const Dashboard = ({ employeeId }) => {
       2,
       "0",
     )}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case "Completed":
+        return isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-900/40" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+      case "In Progress":
+        return isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-900/40" : "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+      case "Under Review":
+        return isDarkMode ? "bg-purple-900/20 text-purple-400 border-purple-900/40" : "bg-purple-500/10 text-purple-400 border border-purple-500/20";
+      case "Revision Required":
+        return isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-900/40" : "bg-rose-500/10 text-rose-400 border border-rose-500/20";
+      default:
+        return isDarkMode ? "bg-slate-800 text-slate-500 border-slate-700" : "bg-slate-500/10 text-slate-400 border border-slate-500/20";
+    }
   };
 
   return (
@@ -2626,310 +2669,181 @@ const Dashboard = ({ employeeId }) => {
 
         {/* Task Detail Modal */}
         {detailsModalOpen && selectedTask && (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-fadeIn">
-            <div
-              className={`rounded-2xl shadow-2xl max-w-lg w-full p-0 max-h-[90vh] flex flex-col overflow-hidden border transition-all duration-500 animate-zoomIn ${
-                isDarkMode
-                  ? "bg-slate-900 border-slate-800"
-                  : "bg-white border-gray-100"
-              }`}
-            >
-              <div
-                className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-gray-50/50"}`}
-              >
-                <div>
-                  <p className="text-[11px] font-black text-blue-500 capitalize tracking-[0.3em] mb-1.5">
-                    TASK DETAILS
-                  </p>
-                  <h2
-                    className={`text-base font-black tracking-tighter leading-none ${isDarkMode ? "text-white" : "text-gray-900"}`}
-                  >
-                    {selectedTask.title}
-                  </h2>
-                </div>
-                <button
-                  onClick={() => {
-                    setDetailsModalOpen(false);
-                    setSelectedTask(null);
-                  }}
-                  className={`p-6 rounded-xl shadow-lg border transition-all active:scale-95 cursor-pointer ${
-                    isDarkMode
-                      ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white hover:bg-slate-700"
-                      : "bg-white border-gray-100 text-gray-400 hover:text-gray-900"
-                  }`}
-                >
-                  <FaTimes size={16} />
-                </button>
-              </div>
-
-              <div className="p-4 overflow-y-auto flex-1 space-y-6 custom-scrollbar">
-                <div>
-                  <p className="text-[11px] font-black text-gray-500 capitalize tracking-[0.2em] mb-2">
-                    DESCRIPTION
-                  </p>
-                  <p
-                    className={`font-medium leading-relaxed italic text-xs ${isDarkMode ? "text-slate-300" : "text-gray-600"}`}
-                  >
-                    "
-                    {selectedTask.description ||
-                      "No specific coordinates provided."}
-                    "
-                  </p>
-                </div>
-
-                {selectedTask.checklist &&
-                  selectedTask.checklist.length > 0 && (
-                    <div>
-                      <p className="text-[11px] font-black text-gray-500 capitalize tracking-[0.2em] mb-2">
-                        CHECKLIST / SUB-TASKS
-                      </p>
-                      <div className="space-y-2">
-                        {selectedTask.checklist.map((item, idx) => (
-                          <div
-                            key={idx}
-                            className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${item.completed ? (isDarkMode ? "bg-emerald-900/10 border-emerald-900/30" : "bg-emerald-50 border-emerald-100") : isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-blue-50/50 border-blue-100"}`}
-                          >
-                            <div
-                              className={`mt-0.5 w-4 h-4 rounded shadow-sm border flex items-center justify-center transition-all ${item.completed ? "bg-emerald-500 border-emerald-500 text-white" : isDarkMode ? "border-slate-600" : "border-gray-300"}`}
-                            >
-                              {item.completed && <FaCheck size={8} />}
-                            </div>
-                            <span
-                              className={`text-[11px] font-black leading-relaxed ${item.completed ? (isDarkMode ? "text-emerald-400/70 line-through" : "text-emerald-700/70 line-through") : isDarkMode ? "text-slate-300" : "text-blue-700"}`}
-                            >
-                              {item.text}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-fadeIn" onClick={() => { setDetailsModalOpen(false); setSelectedTask(null); }}>
+            <div className={`w-full max-w-4xl rounded-xl shadow-2xl border overflow-hidden flex flex-col h-[90vh] animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`} onClick={(e) => e.stopPropagation()}>
+                <div className={`p-4 border-b transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white border-blue-500'}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1">
+                      <p className={`text-[10px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-white/70'}`}>Task Details</p>
+                      <h2 className={`text-base font-semibold tracking-tight ${isDarkMode ? 'text-white' : 'text-white'}`}>{selectedTask.title}</h2>
                     </div>
-                  )}
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div
-                    className={`p-4 rounded-2xl border transition-all ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-100"}`}
-                  >
-                    <span className="text-[11px] font-black text-gray-500 capitalize tracking-[0.2em] block mb-2 text-center">
-                      STATUS
-                    </span>
-                    <div className="flex justify-center">
-                      <span
-                        className={`px-4 py-1.5 rounded-full text-[11px] font-black capitalize border tracking-widest shadow-md transition-all duration-300 ${
-                          selectedTask.status === "Completed"
-                            ? isDarkMode
-                              ? "bg-emerald-900/20 text-emerald-400 border-emerald-800/40"
-                              : "bg-emerald-50 text-emerald-600 border-emerald-200"
-                            : selectedTask.status === "Under Review"
-                              ? isDarkMode
-                                ? "bg-purple-900/20 text-purple-400 border-purple-800/40"
-                                : "bg-purple-50 text-purple-600 border-purple-200"
-                              : selectedTask.status === "Revision Required"
-                                ? isDarkMode
-                                  ? "bg-rose-900/20 text-rose-400 border-rose-800/40"
-                                  : "bg-rose-50 text-rose-600 border-rose-100"
-                                : isDarkMode
-                                  ? "bg-blue-600 text-white border-none shadow-blue-900/40"
-                                  : "bg-blue-50 text-blue-600 border-blue-200"
-                        }`}
-                      >
-                        {selectedTask.status}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`p-4 rounded-2xl border transition-all ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-100"}`}
-                  >
-                    <span className="text-[11px] font-black text-gray-500 capitalize tracking-[0.2em] block mb-2 text-center">
-                      DUE DATE
-                    </span>
-                    <p
-                      className={`text-xs font-black text-center tracking-tight ${isDarkMode ? "text-white" : "text-gray-800"}`}
+                    <button
+                      onClick={() => { setDetailsModalOpen(false); setSelectedTask(null); }}
+                      className={`p-1.5 rounded-md transition-all active:scale-95 cursor-pointer shrink-0 ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-white/15 text-white hover:bg-white/25 border border-white/20'}`}
                     >
-                      {new Date(selectedTask.date).toLocaleDateString()}
-                    </p>
+                      <FaTimes size={12} />
+                    </button>
                   </div>
                 </div>
 
-                {selectedTask.feedback && (
-                  <div
-                    className={`p-4 rounded-2xl border transition-all ${isDarkMode ? "bg-rose-950/20 border-rose-900/30" : "bg-rose-50 border-rose-100"}`}
-                  >
-                    <div className="text-rose-500 font-black mb-2 capitalize text-[11px] tracking-[0.2em] flex items-center gap-4">
-                      <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(239,68,68,0.4)] animate-pulse"></span>{" "}
-                      REVIEW FEEDBACK
+                <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-blue-900/30 border-blue-800/50' : 'bg-blue-50 border-blue-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Client</p>
+                      <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.client?.companyName || selectedTask.client?.name || "Not assigned"}</p>
                     </div>
-                    <p
-                      className={`font-bold italic text-xs leading-relaxed ${isDarkMode ? "text-rose-200" : "text-rose-700"}`}
-                    >
-                      "{selectedTask.feedback}"
-                    </p>
-                  </div>
-                )}
-
-                {selectedTask.submissionLink && (
-                  <div
-                    className={`p-4 rounded-2xl border transition-all ${isDarkMode ? "bg-emerald-950/20 border-emerald-900/30" : "bg-emerald-50 border-emerald-100"}`}
-                  >
-                    <div className="text-emerald-500 font-black mb-2 capitalize text-[11px] tracking-[0.2em] flex items-center gap-4">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]"></span>{" "}
-                      DELIVERABLE LINK
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-purple-900/30 border-purple-800/50' : 'bg-purple-50 border-purple-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Project</p>
+                      <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{projects.find((p) => p._id === selectedTask.project)?.name || "Direct Objective"}</p>
                     </div>
-                    <a
-                      href={selectedTask.submissionLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`group flex items-center gap-3 text-xs font-black transition-all ${isDarkMode ? "text-emerald-400 hover:text-emerald-300" : "text-emerald-700 hover:text-emerald-600"}`}
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition-all group-hover:scale-110 ${isDarkMode ? "bg-slate-800 text-emerald-400" : "bg-white text-emerald-600 border border-emerald-100"}`}
-                      >
-                        <FaLink size={12} />
-                      </div>
-                      <span className="border-b-2 border-current pb-0.5">
-                        View Deliverable
-                      </span>
-                    </a>
-                    {selectedTask.submissionComment && (
-                      <div
-                        className={`mt-3 p-6 rounded-xl border ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-emerald-100"}`}
-                      >
-                        <p className="text-[11px] font-black text-slate-500 capitalize tracking-widest mb-1">
-                          SUBMISSION NOTES
-                        </p>
-                        <p
-                          className={`text-[11px] leading-relaxed font-medium italic ${isDarkMode ? "text-slate-300" : "text-emerald-900"}`}
-                        >
-                          {selectedTask.submissionComment}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedTask.status !== "Completed" && (
-                  <div
-                    className={`space-y-4 pt-6 border-t transition-colors ${isDarkMode ? "border-slate-800" : "border-gray-100"}`}
-                  >
-                    <div
-                      className={`flex justify-between items-center p-4 rounded-2xl border transition-all ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-100"}`}
-                    >
-                      <div>
-                        <span className="text-[11px] font-black text-gray-500 capitalize tracking-[0.2em] block mb-0.5">
-                          UPDATE
-                        </span>
-                        <span
-                          className={`text-xs font-black tracking-tighter transition-colors ${isDarkMode ? "text-white" : "text-blue-600"}`}
-                        >
-                          Task Progress
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-amber-900/30 border-amber-800/50' : 'bg-amber-50 border-amber-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Weightage</p>
+                      <p className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.weightage || 0}%</p>
+                    </div>
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-cyan-900/30 border-cyan-800/50' : 'bg-cyan-50 border-cyan-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Progress</p>
+                      <div className="flex items-center gap-2">
                         <input
-                          type="number"
+                          type="range"
                           min="0"
                           max="100"
                           value={selectedTask.progress || 0}
-                          onChange={(e) => {
-                            const val = Math.min(
-                              100,
-                              Math.max(0, parseInt(e.target.value) || 0),
-                            );
-                            updateTaskStatus(selectedTask._id, undefined, val);
-                          }}
-                          className={`w-14 rounded-xl px-3 py-4.5 text-center text-xs font-black cursor-pointer outline-none transition-all shadow-lg ${
-                            isDarkMode
-                              ? "bg-slate-900 border-slate-700 text-white focus:border-blue-900"
-                              : "bg-white border-blue-100 text-blue-600 focus:ring-4 focus:ring-blue-50"
-                          }`}
+                          onChange={(e) => updateTaskStatus(selectedTask._id, undefined, parseInt(e.target.value))}
+                          className="w-full accent-blue-600 h-1 cursor-pointer"
                         />
-                        <span className="font-black text-blue-600 text-xs">
-                          %
-                        </span>
+                        <p className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.progress || 0}%</p>
                       </div>
                     </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={selectedTask.progress || 0}
-                      onChange={(e) =>
-                        updateTaskStatus(
-                          selectedTask._id,
-                          undefined,
-                          parseInt(e.target.value),
-                        )
-                      }
-                      className="w-full h-1 bg-blue-100/40 rounded-full appearance-none cursor-pointer accent-blue-600"
-                    />
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-pink-900/30 border-pink-800/50' : 'bg-pink-50 border-pink-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Productive Time</p>
+                      <p className={`text-base font-bold font-mono ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.time || "0h 0m 0s"}</p>
+                    </div>
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-orange-900/30 border-orange-800/50' : 'bg-orange-50 border-orange-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Deadline</p>
+                      <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.date ? formatDateConsistent(selectedTask.date) : "—"}</p>
+                    </div>
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-rose-900/30 border-rose-800/50' : 'bg-rose-50 border-rose-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Overdue</p>
+                      {(selectedTask.overdueTime || getOverdueString(selectedTask)) ? (
+                        <span className={`inline-block px-2 py-0.5 bg-rose-500/20 text-[9px] font-bold capitalize rounded ${isDarkMode ? 'text-rose-300' : 'text-rose-700'}`}>{selectedTask.overdueTime || getOverdueString(selectedTask)}</span>
+                      ) : (
+                        <span className={`inline-block px-2 py-0.5 bg-emerald-500/20 text-[9px] font-bold capitalize rounded ${isDarkMode ? 'text-emerald-300' : 'text-emerald-700'}`}>On Time</span>
+                      )}
+                    </div>
+                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-emerald-900/30 border-emerald-800/50' : 'bg-emerald-50 border-emerald-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Status</p>
+                      <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold capitalize border ${getStatusStyle(selectedTask.status)}`}>{selectedTask.status}</span>
+                    </div>
                   </div>
-                )}
 
-                {selectedTask.status !== "Completed" &&
-                  selectedTask.status !== "Under Review" && (
-                    <div className="space-y-5">
-                      <label className="text-[11px] font-black text-gray-500 capitalize tracking-[0.3em] ml-2">
-                        DELIVERABLE LINK (URL)
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="https://link-to-work.com/..."
-                        value={selectedTask.submissionLink || ""}
-                        onChange={(e) =>
-                          setSelectedTask({
-                            ...selectedTask,
-                            submissionLink: e.target.value,
-                          })
-                        }
-                        className={`w-full border rounded-xl px-3 py-4.5 text-xs font-black outline-none transition-all shadow-xl ${
-                          isDarkMode
-                            ? "bg-slate-950 border-slate-800 text-white focus:bg-slate-900 focus:border-blue-900 placeholder:text-slate-700"
-                            : "bg-white border-gray-100 text-gray-800 focus:ring-4 focus:ring-blue-50"
-                        }`}
-                      />
+                  {selectedTask.feedback && (
+                    <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-rose-900/20 border-rose-800/40' : 'bg-rose-50 border-rose-200'}`}>
+                      <p className={`text-[9px] font-bold mb-1.5 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Review Feedback</p>
+                      <p className={`text-sm italic font-medium leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>"{selectedTask.feedback}"</p>
                     </div>
                   )}
-              </div>
 
-              <div
-                className={`p-4 flex flex-col gap-3 border-t transition-colors duration-300 ${isDarkMode ? "bg-slate-950/80 border-slate-800" : "bg-gray-50 border-gray-100"}`}
-              >
-                {selectedTask.status === "Under Review" ? (
-                  <div
-                    className={`w-full py-3 rounded-xl text-center text-[11px] font-black capitalize tracking-[0.4em] text-gray-500 border shadow-lg animate-pulse transition-all ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
-                  >
-                    UNDER REVIEW...
+                  <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-indigo-900/20 border-indigo-800/40' : 'bg-indigo-50 border-indigo-200'}`}>
+                    <p className={`text-xs font-bold mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Task Description</p>
+                    <p className={`text-sm leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>"{selectedTask.description}"</p>
                   </div>
-                ) : (
-                  selectedTask.status !== "Completed" && (
-                    <button
-                      onClick={() =>
-                        updateTaskStatus(
-                          selectedTask._id,
-                          "Under Review",
-                          100,
-                          selectedTask.submissionLink,
-                          selectedTask.submissionComment,
-                        )
-                      }
-                      className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 transition-all font-black text-[11px] capitalize tracking-[0.4em] text-white shadow-lg shadow-blue-900/40 active:scale-95 cursor-pointer border-none"
-                    >
-                      SUBMIT FOR REVIEW
-                    </button>
-                  )
-                )}
 
-                {/* Removed START TASK button as per request */}
-                <button
-                  onClick={() => {
-                    setDetailsModalOpen(false);
-                    setSelectedTask(null);
-                  }}
-                  className={`w-full py-3 rounded-xl transition-all font-black text-[11px] capitalize tracking-[0.4em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300 hover:bg-slate-800" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900 hover:bg-gray-100 shadow-sm"}`}
-                >
-                  CLOSE
-                </button>
-              </div>
+                  {selectedTask.checklist && selectedTask.checklist.length > 0 && (() => {
+                    const myChecklist = selectedTask.poolType === 'collaborative'
+                      ? selectedTask.checklist.filter(item => {
+                        const aId = item.assignedTo?._id || item.assignedTo;
+                        return aId && aId.toString() === user._id.toString();
+                      }) : selectedTask.poolType === 'subscription'
+                      ? selectedTask.checklist.filter(item => item.status && item.status !== 'pending')
+                      : selectedTask.checklist;
+
+                    if ((selectedTask.poolType === 'collaborative' || selectedTask.poolType === 'subscription') && myChecklist.length === 0) return null;
+
+                    return (
+                      <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-violet-900/20 border-violet-800/40' : 'bg-violet-50 border-violet-200'}`}>
+                        <p className={`text-[10px] font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Task Checklist</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                          {myChecklist.map((item) => {
+                            const originalIdx = selectedTask.checklist.indexOf(item);
+                            const isOverdue = item.status === 'overdue';
+                            return (
+                              <div
+                                key={originalIdx}
+                                onClick={() => toggleChecklistItem(selectedTask._id, originalIdx)}
+                                className={`flex items-start gap-2 p-2.5 rounded-md border cursor-pointer transition-all hover:scale-[1.01] active:scale-[0.99] group ${item.completed
+                                  ? (isDarkMode ? 'bg-emerald-900/10 border-emerald-900/30' : 'bg-emerald-50 border-emerald-100')
+                                  : isOverdue
+                                  ? (isDarkMode ? 'bg-rose-900/10 border-rose-900/40 hover:border-rose-700' : 'bg-rose-50 border-rose-200 hover:border-rose-300')
+                                  : (isDarkMode ? 'bg-slate-900/50 border-slate-800 hover:border-slate-700' : 'bg-white border-gray-200 hover:border-blue-200')
+                                  }`}
+                              >
+                                <div className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center transition-all ${item.completed
+                                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                                  : isOverdue
+                                  ? 'border-rose-400 group-hover:border-rose-500 bg-rose-50'
+                                  : (isDarkMode ? 'border-slate-600 group-hover:border-blue-500' : 'border-gray-300 group-hover:border-blue-400')
+                                  }`}>
+                                  {item.completed && <FaCheck size={8} />}
+                                </div>
+                                <div className="flex flex-col">
+                                  <span className={`text-[10px] font-bold leading-relaxed transition-all ${item.completed
+                                    ? (isDarkMode ? 'text-emerald-400/70 line-through decoration-emerald-500/30' : 'text-emerald-700/70 line-through decoration-emerald-500/30')
+                                    : isOverdue ? 'text-rose-600 dark:text-rose-400'
+                                    : (isDarkMode ? 'text-slate-300' : 'text-gray-700')
+                                    }`}>
+                                    {item.text}
+                                  </span>
+                                  {isOverdue && !item.completed && <span className="text-[7px] font-black capitalize text-rose-500 mt-0.5">Overdue</span>}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {selectedTask.status !== "Completed" && selectedTask.status !== "Under Review" && (
+                    <div className={`pt-6 border-t space-y-4 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
+                      <div className="space-y-2">
+                        <label className={`text-[10px] font-black mb-2 block ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Deliverable Link (URL)</label>
+                        <div className="relative">
+                          <FaLink className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-500 opacity-50" />
+                          <input
+                            type="text" placeholder="https://deployable-ref.link/..."
+                            className={`w-full pl-10 pr-4 py-3 rounded-lg border font-bold outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-white border-gray-100 text-gray-800 focus:ring-4 focus:ring-blue-50'}`}
+                            value={selectedTask.submissionLink || ""}
+                            onChange={(e) => setSelectedTask({...selectedTask, submissionLink: e.target.value})}
+                          />
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => updateTaskStatus(selectedTask._id, "Under Review", 100, selectedTask.submissionLink, selectedTask.submissionComment)}
+                        className="w-full py-3 bg-blue-600 text-white font-black text-[10px] rounded-lg shadow-lg shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-none"
+                      >
+                        Submit for Review
+                      </button>
+                    </div>
+                  )}
+
+                  {(selectedTask.status === "Under Review" || selectedTask.status === "Completed") && selectedTask.submissionLink && (
+                    <div className={`p-6 rounded-2xl border transition-all ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
+                      <p className={`text-[9px] font-black mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Submitted Deliverable</p>
+                      <a
+                        href={selectedTask.submissionLink} target="_blank" rel="noreferrer"
+                        className={`text-xs font-black break-all flex items-center gap-3 transition-colors ${isDarkMode ? 'text-emerald-400 hover:text-emerald-300' : 'text-emerald-700 hover:text-emerald-800'}`}
+                      >
+                        <FaLink size={14} /> View Deliverable
+                      </a>
+                      {selectedTask.submissionComment && (
+                        <div className={`mt-4 p-4 rounded-xl border ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-emerald-100'}`}>
+                          <p className={`text-[8px] font-black mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Submission Notes</p>
+                          <p className={`text-xs leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-300' : 'text-emerald-900'}`}>{selectedTask.submissionComment}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
             </div>
           </div>
         )}
@@ -2938,25 +2852,25 @@ const Dashboard = ({ employeeId }) => {
         {chatModalOpen && selectedTask && (
           <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-fadeIn">
             <div
-              className={`w-full max-w-lg rounded-2xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`w-full max-w-2xl rounded-xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
             >
               <div
-                className={`p-6 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-gray-50/80"}`}
+                className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-gray-50/80"}`}
               >
                 <div className="flex items-center gap-4">
                   <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-500/20 ${isDarkMode ? "bg-blue-900/40 text-blue-400 border border-blue-900/30" : "bg-blue-600"}`}
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-xl shadow-blue-500/20 ${isDarkMode ? "bg-blue-900/40 text-blue-400 border border-blue-900/30" : "bg-blue-600"}`}
                   >
                     <FaComments size={20} />
                   </div>
                   <div>
                     <h3
-                      className={`text-base font-black tracking-tighter ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className={`text-base font-bold tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                     >
                       Task Chat
                     </h3>
                     <p
-                      className={`text-[11px] capitalize tracking-widest font-black mt-0.5 ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
+                      className={`text-[11px] capitalize tracking-wider font-semibold mt-0.5 ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
                     >
                       {selectedTask.title}
                     </p>
@@ -2967,7 +2881,7 @@ const Dashboard = ({ employeeId }) => {
                     setChatModalOpen(false);
                     setSelectedTask(null);
                   }}
-                  className={`p-6 rounded-2xl shadow-lg border transition-all active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:text-gray-900"}`}
+                  className={`p-4 rounded-lg shadow-lg border transition-all active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:text-gray-900"}`}
                 >
                   <FaTimes size={18} />
                 </button>
