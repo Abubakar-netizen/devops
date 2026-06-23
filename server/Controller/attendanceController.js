@@ -363,7 +363,11 @@ export const resumeFromIdle = async (req, res) => {
     }).sort({ startTime: -1 });
 
     if (!idleRecord) {
-      return res.status(400).json({ message: "No active idle session found" });
+      // If attendance is "idle" but no running session, self-correct the attendance and treat as success
+      attendance.status = "working";
+      attendance.lastStatusChange = new Date();
+      await attendance.save();
+      return res.status(200).json({ message: "Already resumed or no active idle session found", alreadyResumed: true });
     }
 
     // Calculate idle duration

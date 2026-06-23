@@ -5,14 +5,27 @@ import { API_BASE_URL } from "../../../config";
 import { useToast } from "../../../context/ToastContext";
 import { useConfirm } from "../../../context/ConfirmContext";
 import { useAuth } from "../../../context/AuthContext"; // eslint-disable-line no-unused-vars
-import { FaTrash, FaCalendarPlus, FaClock, FaUserEdit, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import {
+  FaTrash,
+  FaCalendarPlus,
+  FaClock,
+  FaUserEdit,
+  FaChevronLeft,
+  FaChevronRight,
+} from "react-icons/fa";
 import PermissionGate from "../../../component/Auth/PermissionGate";
 import { useTheme } from "../../../context/ThemeContext";
 import { getActiveOffDays } from "../../../utils/dateHelpers";
 import RosterModal from "./RosterModal";
 import AttendanceCSVModal from "./AttendanceCSVModal";
 
-const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSuccess }) => {
+const ManualOverrideModal = ({
+  isOpen,
+  onClose,
+  initialData,
+  employees,
+  onSuccess,
+}) => {
   const { isDarkMode } = useTheme();
   const { showToast } = useToast();
   const [formData, setFormData] = useState({
@@ -35,17 +48,61 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
     if (initialData) {
       setFormData({
         employeeId: initialData.employeeId || "",
-        date: initialData.date ? new Date(initialData.date).toLocaleDateString("en-CA") : new Date().toLocaleDateString("en-CA"),
+        date: initialData.date
+          ? new Date(initialData.date).toLocaleDateString("en-CA")
+          : new Date().toLocaleDateString("en-CA"),
         status: initialData.status || "checked-out",
-        firstCheckIn: initialData.firstCheckIn ? new Date(new Date(initialData.firstCheckIn).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "",
-        lastCheckOut: initialData.lastCheckOut ? new Date(new Date(initialData.lastCheckOut).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "",
-        workingHours: (initialData.workDuration !== undefined && initialData.workDuration !== null) ? (initialData.workDuration / 3600).toFixed(1) : "8",
-        productiveHours: (initialData.productiveDuration !== undefined && initialData.productiveDuration !== null) ? (initialData.productiveDuration / 3600).toFixed(1) : "0",
-        breakHours: (initialData.breakDuration !== undefined && initialData.breakDuration !== null) ? (initialData.breakDuration / 3600).toFixed(1) : "0",
-        clearHours: (initialData.approvedIdleDuration !== undefined && initialData.approvedIdleDuration !== null) ? (initialData.approvedIdleDuration / 3600).toFixed(1) : "0",
-        doseOffHours: (initialData.doseOffDuration !== undefined && initialData.doseOffDuration !== null) ? (initialData.doseOffDuration / 3600).toFixed(1) : "0",
-        awaitingHours: (initialData.awaitingTaskDuration !== undefined && initialData.awaitingTaskDuration !== null) ? (initialData.awaitingTaskDuration / 3600).toFixed(1) : "0",
-        goalHours: (initialData.requiredHours !== undefined && initialData.requiredHours !== null) ? initialData.requiredHours.toString() : "8",
+        firstCheckIn: initialData.firstCheckIn
+          ? new Date(
+              new Date(initialData.firstCheckIn).getTime() -
+                new Date().getTimezoneOffset() * 60000,
+            )
+              .toISOString()
+              .slice(0, 16)
+          : "",
+        lastCheckOut: initialData.lastCheckOut
+          ? new Date(
+              new Date(initialData.lastCheckOut).getTime() -
+                new Date().getTimezoneOffset() * 60000,
+            )
+              .toISOString()
+              .slice(0, 16)
+          : "",
+        workingHours:
+          initialData.workDuration !== undefined &&
+          initialData.workDuration !== null
+            ? (initialData.workDuration / 3600).toFixed(1)
+            : "8",
+        productiveHours:
+          initialData.productiveDuration !== undefined &&
+          initialData.productiveDuration !== null
+            ? (initialData.productiveDuration / 3600).toFixed(1)
+            : "0",
+        breakHours:
+          initialData.breakDuration !== undefined &&
+          initialData.breakDuration !== null
+            ? (initialData.breakDuration / 3600).toFixed(1)
+            : "0",
+        clearHours:
+          initialData.approvedIdleDuration !== undefined &&
+          initialData.approvedIdleDuration !== null
+            ? (initialData.approvedIdleDuration / 3600).toFixed(1)
+            : "0",
+        doseOffHours:
+          initialData.doseOffDuration !== undefined &&
+          initialData.doseOffDuration !== null
+            ? (initialData.doseOffDuration / 3600).toFixed(1)
+            : "0",
+        awaitingHours:
+          initialData.awaitingTaskDuration !== undefined &&
+          initialData.awaitingTaskDuration !== null
+            ? (initialData.awaitingTaskDuration / 3600).toFixed(1)
+            : "0",
+        goalHours:
+          initialData.requiredHours !== undefined &&
+          initialData.requiredHours !== null
+            ? initialData.requiredHours.toString()
+            : "8",
       });
     } else {
       // RESET FORM FOR NEW ENTRY
@@ -78,12 +135,24 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
 
       // Dose Off = (Work + Break + Idle) - (Prod + ApprIdle + Await)
       // Idle = Dose Off + Prod + ApprIdle + Await - Work - Break
-      const computedIdleSecs = Math.max(0, targetDoseOffSecs + prodSecs + apprIdleSecs + awaitSecs - workSecs - breakSecs);
+      const computedIdleSecs = Math.max(
+        0,
+        targetDoseOffSecs +
+          prodSecs +
+          apprIdleSecs +
+          awaitSecs -
+          workSecs -
+          breakSecs,
+      );
 
       const payload = {
         ...formData,
-        firstCheckIn: formData.firstCheckIn ? new Date(formData.firstCheckIn).toISOString() : null,
-        lastCheckOut: formData.lastCheckOut ? new Date(formData.lastCheckOut).toISOString() : null,
+        firstCheckIn: formData.firstCheckIn
+          ? new Date(formData.firstCheckIn).toISOString()
+          : null,
+        lastCheckOut: formData.lastCheckOut
+          ? new Date(formData.lastCheckOut).toISOString()
+          : null,
         workDurationSeconds: workSecs,
         productiveDurationSeconds: prodSecs,
         breakDurationSeconds: breakSecs,
@@ -91,7 +160,7 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
         awaitingTaskDurationSeconds: awaitSecs,
         doseOffDurationSeconds: targetDoseOffSecs,
         idleDurationSeconds: computedIdleSecs,
-        requiredHours: Number(formData.goalHours)
+        requiredHours: Number(formData.goalHours),
       };
       await axios.post(`${API_BASE_URL}/attendance/manual-override`, payload);
       showToast("Attendance override finalized", "success");
@@ -109,210 +178,297 @@ const ManualOverrideModal = ({ isOpen, onClose, initialData, employees, onSucces
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4 animate-fadeIn">
-      <div className={`w-full max-w-3xl max-h-[95vh] rounded-md border shadow-2xl overflow-hidden flex flex-col transition-all duration-500 transform ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100 shadow-blue-900/10'}`}>
-        <div className={`p-4 md:p-5 border-b flex-shrink-0 ${isDarkMode ? 'border-slate-800 bg-slate-950/30' : 'border-gray-50 bg-gray-50/30'}`}>
+      <div
+        className={`w-full max-w-3xl max-h-[95vh] rounded-md border shadow-2xl overflow-hidden flex flex-col transition-all duration-500 transform ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100 shadow-blue-900/10"}`}
+      >
+        <div
+          className={`p-4 md:p-5 border-b flex-shrink-0 ${isDarkMode ? "border-slate-800 bg-slate-950/30" : "border-gray-50 bg-gray-50/30"}`}
+        >
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-xl font-semibold tracking-tighter">Manual <span className="text-blue-600">Entry</span></h2>
+              <h2 className="text-xl font-semibold tracking-tighter">
+                Manual <span className="text-blue-600">Entry</span>
+              </h2>
             </div>
-            <button onClick={onClose} className="h-9 w-9 p-1.5 rounded-md bg-slate-800/10 hover:bg-slate-800/20 transition-all text-slate-500 cursor-pointer">✕</button>
+            <button
+              onClick={onClose}
+              className="h-9 w-9 p-1.5 rounded-md bg-slate-800/10 hover:bg-slate-800/20 transition-all text-slate-500 cursor-pointer"
+            >
+              ✕
+            </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col flex-1 overflow-hidden"
+        >
           <div className="p-5 md:p-6 space-y-6 overflow-y-auto custom-scrollbar flex-1">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {!initialData?.employeeId && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {!initialData?.employeeId && (
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                    Employee
+                  </label>
+                  <select
+                    required
+                    value={formData.employeeId}
+                    onChange={(e) =>
+                      setFormData({ ...formData, employeeId: e.target.value })
+                    }
+                    className={`w-full px-4 py-2.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  >
+                    <option value="">Select Employee</option>
+                    {employees.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
-                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Employee</label>
-                <select
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Date
+                </label>
+                <input
+                  type="date"
                   required
-                  value={formData.employeeId}
-                  onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
-                  className={`w-full px-4 py-2.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
+                  value={formData.date}
+                  onChange={(e) =>
+                    setFormData({ ...formData, date: e.target.value })
+                  }
+                  className={`w-full px-4 py-2.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Status
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) => {
+                    const newStatus = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      status: newStatus,
+                      workingHours: [
+                        "absent",
+                        "Weekly Off",
+                        "Holiday",
+                      ].includes(newStatus)
+                        ? "0"
+                        : prev.workingHours === "0"
+                          ? "8"
+                          : prev.workingHours,
+                      firstCheckIn: [
+                        "absent",
+                        "Weekly Off",
+                        "Holiday",
+                      ].includes(newStatus)
+                        ? ""
+                        : prev.firstCheckIn,
+                      lastCheckOut: [
+                        "absent",
+                        "Weekly Off",
+                        "Holiday",
+                      ].includes(newStatus)
+                        ? ""
+                        : prev.lastCheckOut,
+                    }));
+                  }}
+                  className={`w-full px-4 py-2.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
                 >
-                  <option value="">Select Employee</option>
-                  {employees.map(emp => (
-                    <option key={emp.id} value={emp.id}>{emp.name}</option>
-                  ))}
+                  <option value="checked-out">Present</option>
+                  <option value="leave">On Leave</option>
+                  <option value="absent">Absent</option>
+                  <option value="Weekly Off">Weekly Off</option>
+                  <option value="Holiday">Holiday</option>
+                  <option value="WFH">Work from Home</option>
                 </select>
               </div>
-            )}
+            </div>
 
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Date</label>
-              <input
-                type="date"
-                required
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className={`w-full px-4 py-2.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Status</label>
-              <select
-                value={formData.status}
-                onChange={(e) => {
-                  const newStatus = e.target.value;
-                  setFormData(prev => ({
-                    ...prev,
-                    status: newStatus,
-                    workingHours: ["absent", "Weekly Off", "Holiday"].includes(newStatus) ? "0" : (prev.workingHours === "0" ? "8" : prev.workingHours),
-                    firstCheckIn: ["absent", "Weekly Off", "Holiday"].includes(newStatus) ? "" : prev.firstCheckIn,
-                    lastCheckOut: ["absent", "Weekly Off", "Holiday"].includes(newStatus) ? "" : prev.lastCheckOut
-                  }));
-                }}
-                className={`w-full px-4 py-2.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-              >
-                <option value="checked-out">Present</option>
-                <option value="leave">On Leave</option>
-                <option value="absent">Absent</option>
-                <option value="Weekly Off">Weekly Off</option>
-                <option value="Holiday">Holiday</option>
-                <option value="WFH">Work from Home</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Check-In Time</label>
-              <input
-                type="datetime-local"
-                value={formData.firstCheckIn}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setFormData(prev => {
-                    const newForm = { ...prev, firstCheckIn: val };
-                    if (val && newForm.lastCheckOut) {
-                      const start = new Date(val);
-                      const end = new Date(newForm.lastCheckOut);
-                      if (end > start) {
-                        newForm.workingHours = ((end - start) / 3600000).toFixed(2);
-}
-}
-                    return newForm;
-                  });
-                }}
-                className={`w-full px-5 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Checkout TIme</label>
-              <input
-                type="datetime-local"
-                value={formData.lastCheckOut}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setFormData(prev => {
-                    const newForm = { ...prev, lastCheckOut: val };
-                    if (val && newForm.firstCheckIn) {
-                      const start = new Date(newForm.firstCheckIn);
-                      const end = new Date(val);
-                      if (end > start) {
-                        newForm.workingHours = ((end - start) / 3600000).toFixed(2);
-}
-}
-                    return newForm;
-                  });
-                }}
-                className={`w-full px-5 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Work Hours</label>
-              <div className="relative">
-                <FaClock className="absolute left-6 top-4 text-blue-500" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Check-In Time
+                </label>
                 <input
-                  type="number"
-                  step="0.1"
-                  value={formData.workingHours}
-                  onChange={(e) => setFormData({ ...formData, workingHours: e.target.value })}
-                  placeholder="e.g. 8.0"
-                  className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
+                  type="datetime-local"
+                  value={formData.firstCheckIn}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => {
+                      const newForm = { ...prev, firstCheckIn: val };
+                      if (val && newForm.lastCheckOut) {
+                        const start = new Date(val);
+                        const end = new Date(newForm.lastCheckOut);
+                        if (end > start) {
+                          newForm.workingHours = (
+                            (end - start) /
+                            3600000
+                          ).toFixed(2);
+                        }
+                      }
+                      return newForm;
+                    });
+                  }}
+                  className={`w-full px-5 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Checkout TIme
+                </label>
+                <input
+                  type="datetime-local"
+                  value={formData.lastCheckOut}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => {
+                      const newForm = { ...prev, lastCheckOut: val };
+                      if (val && newForm.firstCheckIn) {
+                        const start = new Date(newForm.firstCheckIn);
+                        const end = new Date(val);
+                        if (end > start) {
+                          newForm.workingHours = (
+                            (end - start) /
+                            3600000
+                          ).toFixed(2);
+                        }
+                      }
+                      return newForm;
+                    });
+                  }}
+                  className={`w-full px-5 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
                 />
               </div>
             </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Productive Hours</label>
-              <div className="relative">
-                <FaClock className="absolute left-6 top-4 text-emerald-500" />
-                <input
-                  type="number"
-                  step="0.1"
-                  value={formData.productiveHours}
-                  onChange={(e) => setFormData({ ...formData, productiveHours: e.target.value })}
-                  placeholder="e.g. 7.5"
-                  className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-                />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Work Hours
+                </label>
+                <div className="relative">
+                  <FaClock className="absolute left-6 top-4 text-blue-500" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.workingHours}
+                    onChange={(e) =>
+                      setFormData({ ...formData, workingHours: e.target.value })
+                    }
+                    placeholder="e.g. 8.0"
+                    className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Productive Hours
+                </label>
+                <div className="relative">
+                  <FaClock className="absolute left-6 top-4 text-emerald-500" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.productiveHours}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        productiveHours: e.target.value,
+                      })
+                    }
+                    placeholder="e.g. 7.5"
+                    className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Break Hours
+                </label>
+                <div className="relative">
+                  <FaClock className="absolute left-6 top-4 text-purple-500" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.breakHours}
+                    onChange={(e) =>
+                      setFormData({ ...formData, breakHours: e.target.value })
+                    }
+                    className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Clear Time (Approved Idle)
+                </label>
+                <div className="relative">
+                  <FaClock className="absolute left-6 top-4 text-teal-500" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.clearHours}
+                    onChange={(e) =>
+                      setFormData({ ...formData, clearHours: e.target.value })
+                    }
+                    className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Dose Off (Unapproved Idle)
+                </label>
+                <div className="relative">
+                  <FaClock className="absolute left-6 top-4 text-amber-500" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.doseOffHours}
+                    onChange={(e) =>
+                      setFormData({ ...formData, doseOffHours: e.target.value })
+                    }
+                    className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">
+                  Awaiting Task
+                </label>
+                <div className="relative">
+                  <FaClock className="absolute left-6 top-4 text-orange-500" />
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.awaitingHours}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        awaitingHours: e.target.value,
+                      })
+                    }
+                    className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50"}`}
+                  />
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Break Hours</label>
-              <div className="relative">
-                <FaClock className="absolute left-6 top-4 text-purple-500" />
-                <input
-                  type="number"
-                  step="0.1"
-                  value={formData.breakHours}
-                  onChange={(e) => setFormData({ ...formData, breakHours: e.target.value })}
-                  className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Clear Time (Approved Idle)</label>
-              <div className="relative">
-                <FaClock className="absolute left-6 top-4 text-teal-500" />
-                <input
-                  type="number"
-                  step="0.1"
-                  value={formData.clearHours}
-                  onChange={(e) => setFormData({ ...formData, clearHours: e.target.value })}
-                  className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Dose Off (Unapproved Idle)</label>
-              <div className="relative">
-                <FaClock className="absolute left-6 top-4 text-amber-500" />
-                <input
-                  type="number"
-                  step="0.1"
-                  value={formData.doseOffHours}
-                  onChange={(e) => setFormData({ ...formData, doseOffHours: e.target.value })}
-                  className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-slate-500 tracking-widest mb-2 ml-2">Awaiting Task</label>
-              <div className="relative">
-                <FaClock className="absolute left-6 top-4 text-orange-500" />
-                <input
-                  type="number"
-                  step="0.1"
-                  value={formData.awaitingHours}
-                  onChange={(e) => setFormData({ ...formData, awaitingHours: e.target.value })}
-                  className={`w-full pl-14 pr-6 py-3.5 rounded-md border font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-white border-gray-100 text-slate-900 focus:ring-4 focus:ring-blue-50'}`}
-                />
-              </div>
-            </div>
-          </div>
-
-          </div>
-
-          <div className={`p-4 md:p-5 border-t flex-shrink-0 ${isDarkMode ? 'border-slate-800 bg-slate-950/30' : 'border-gray-50 bg-gray-50/30'}`}>
+          <div
+            className={`p-4 md:p-5 border-t flex-shrink-0 ${isDarkMode ? "border-slate-800 bg-slate-950/30" : "border-gray-50 bg-gray-50/30"}`}
+          >
             <button
               type="submit"
               disabled={loading}
@@ -336,7 +492,11 @@ const AdminAttendance = () => {
   const [loading, setLoading] = useState(true);
 
   // Extract employees from attendance data for the RosterModal
-  const uniqueEmployees = Array.from(new Map((attendance || []).map(item => [item.id || item._id, item])).values());
+  const uniqueEmployees = Array.from(
+    new Map(
+      (attendance || []).map((item) => [item.id || item._id, item]),
+    ).values(),
+  );
 
   // Settings & Holidays
   const [settings, setSettings] = useState({ weeklyOffs: [0] }); // Default Sunday
@@ -366,7 +526,9 @@ const AdminAttendance = () => {
 
   const fetchAttendance = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/attendance/all?userId=${user._id}`);
+      const response = await axios.get(
+        `${API_BASE_URL}/attendance/all?userId=${user._id}`,
+      );
       setAttendance(Array.isArray(response.data) ? response.data : []);
       setLoading(false);
     } catch (err) {
@@ -414,7 +576,10 @@ const AdminAttendance = () => {
 
           // 1. Total Span (Working Hours)
           if (newAtt.firstCheckIn && !newAtt.lastCheckOut) {
-            newAtt.workDuration = Math.max(0, (Date.now() - new Date(att.firstCheckIn).getTime()) / 1000);
+            newAtt.workDuration = Math.max(
+              0,
+              (Date.now() - new Date(att.firstCheckIn).getTime()) / 1000,
+            );
             newAtt.totalInCompanySeconds = newAtt.workDuration;
           }
 
@@ -431,10 +596,12 @@ const AdminAttendance = () => {
               newAtt.namazDuration = (newAtt.namazDuration || 0) + 1;
               newAtt.productiveDuration = (newAtt.productiveDuration || 0) + 1; // Namaz counts as productive
             } else if (status === "idle") {
-              newAtt.runningIdleDuration = (newAtt.runningIdleDuration || 0) + 1;
+              newAtt.runningIdleDuration =
+                (newAtt.runningIdleDuration || 0) + 1;
               newAtt.idleDuration = (newAtt.idleDuration || 0) + 1;
               if (att.isAwaitingAssignment) {
-                newAtt.awaitingAssignmentDuration = (newAtt.awaitingAssignmentDuration || 0) + 1;
+                newAtt.awaitingAssignmentDuration =
+                  (newAtt.awaitingAssignmentDuration || 0) + 1;
               }
             }
           }
@@ -452,14 +619,17 @@ const AdminAttendance = () => {
               const brk = newAtt.breakDuration || 0;
               const approved = newAtt.approvedIdleDuration || 0;
               const awaiting = newAtt.awaitingAssignmentDuration || 0;
-              newAtt.doseOffDuration = Math.max(0, newAtt.workDuration - (productive + brk + approved + awaiting));
+              newAtt.doseOffDuration = Math.max(
+                0,
+                newAtt.workDuration - (productive + brk + approved + awaiting),
+              );
             } else if (status === "idle" && !att.isAwaitingAssignment) {
-                newAtt.doseOffDuration = (newAtt.doseOffDuration || 0) + 1;
-              }
+              newAtt.doseOffDuration = (newAtt.doseOffDuration || 0) + 1;
             }
+          }
 
           return newAtt;
-        })
+        }),
       );
     }, 1000);
 
@@ -527,14 +697,14 @@ const AdminAttendance = () => {
   const handleViewHistory = async (employee) => {
     try {
       const empRes = await axios.get(
-        `${API_BASE_URL}/employees/${employee.id}`
+        `${API_BASE_URL}/employees/${employee.id}`,
       );
       const fullEmployee = { ...employee, ...empRes.data.employee };
 
       setSelectedEmployeeForHistory(fullEmployee);
 
       const res = await axios.get(
-        `${API_BASE_URL}/attendance/my/${employee.id}`
+        `${API_BASE_URL}/attendance/my/${employee.id}`,
       );
       setHistoryData(res.data);
     } catch (error) {
@@ -554,7 +724,9 @@ const AdminAttendance = () => {
     setIdleHistoryModalOpen(true);
     setIdleHistoryLoading(true);
     try {
-      const res = await axios.get(`${API_BASE_URL}/idle/history/${employee.id}`);
+      const res = await axios.get(
+        `${API_BASE_URL}/idle/history/${employee.id}`,
+      );
       setIdleHistoryData(res.data || []);
     } catch (error) {
       console.error("Error fetching idle history:", error);
@@ -589,19 +761,28 @@ const AdminAttendance = () => {
     try {
       const ip = settings?.machineIp || "192.168.1.198";
       const port = settings?.machinePort || 4370;
-      
+
       showToast(`Connecting to machine at ${ip}...`, "info");
-      
+
       const result = await window.electron.syncBiometric(ip, port);
-      
+
       if (result.success) {
-        showToast(`Fetched ${result.logs.length} logs. Uploading to server...`, "info");
-        
-        const uploadRes = await axios.post(`${API_BASE_URL}/attendance/sync-machine`, {
-          logs: result.logs
-        });
-        
-        showToast(`Sync Complete! ${uploadRes.data.updatedCount} records updated.`, "success");
+        showToast(
+          `Fetched ${result.logs.length} logs. Uploading to server...`,
+          "info",
+        );
+
+        const uploadRes = await axios.post(
+          `${API_BASE_URL}/attendance/sync-machine`,
+          {
+            logs: result.logs,
+          },
+        );
+
+        showToast(
+          `Sync Complete! ${uploadRes.data.updatedCount} records updated.`,
+          "success",
+        );
         fetchAttendance();
       } else {
         showToast(`Machine Connection Failed: ${result.error}`, "error");
@@ -625,7 +806,12 @@ const AdminAttendance = () => {
     const days = [];
     // Padding for empty slots before first day
     for (let i = 0; i < startDay; i++) {
-      days.push(<div key={`empty-${i}`} className={`h-28 border-b border-r ${isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-gray-50/50 border-gray-100'}`}></div>);
+      days.push(
+        <div
+          key={`empty-${i}`}
+          className={`h-28 border-b border-r ${isDarkMode ? "bg-slate-950/30 border-slate-800" : "bg-gray-50/50 border-gray-100"}`}
+        ></div>,
+      );
     }
 
     const today = new Date();
@@ -669,70 +855,111 @@ const AdminAttendance = () => {
       });
 
       // --- Logic Decision Tree (Priority Based) ---
-      let statusColor = isDarkMode ? "bg-slate-900 border-slate-800 text-slate-500" : "bg-white border-gray-100 text-gray-400";
+      let statusColor = isDarkMode
+        ? "bg-slate-900 border-slate-800 text-slate-500"
+        : "bg-white border-gray-100 text-gray-400";
       let statusText = "";
 
       const rStatus = record?.status?.toLowerCase();
       const dayOfWeek = currentDayDate.getDay();
-      const isWeeklyOff = getActiveOffDays(selectedEmployeeForHistory, currentDayDate, settings?.weeklyOffs).includes(dayOfWeek);
+      const isWeeklyOff = getActiveOffDays(
+        selectedEmployeeForHistory,
+        currentDayDate,
+        settings?.weeklyOffs,
+      ).includes(dayOfWeek);
 
       // 1. Before Joining (Grey)
       if (currentDayDate < joiningDate) {
-        statusColor = isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500" : "bg-gray-100 border-gray-200 text-gray-400";
+        statusColor = isDarkMode
+          ? "bg-slate-800 border-slate-700 text-slate-500"
+          : "bg-gray-100 border-gray-200 text-gray-400";
         statusText = "Before Joining";
       }
       // 2. Explicit High-Priority Statuses
       else if (rStatus === "leave") {
-        statusColor = isDarkMode ? "bg-blue-500/10 border-blue-500/20 text-blue-400" : "bg-blue-50 border-blue-100 text-blue-700";
+        statusColor = isDarkMode
+          ? "bg-blue-500/10 border-blue-500/20 text-blue-400"
+          : "bg-blue-50 border-blue-100 text-blue-700";
         statusText = "Leave";
       } else if (rStatus === "wfh") {
-        statusColor = isDarkMode ? "bg-cyan-500/10 border-cyan-500/20 text-cyan-400" : "bg-cyan-50 border-cyan-100 text-cyan-700";
+        statusColor = isDarkMode
+          ? "bg-cyan-500/10 border-cyan-500/20 text-cyan-400"
+          : "bg-cyan-50 border-cyan-100 text-cyan-700";
         statusText = "WFH";
       }
       // 3. Holidays
       else if (holiday) {
-        statusColor = isDarkMode ? "bg-pink-500/10 border-pink-500/20 text-pink-400" : "bg-pink-50 border-pink-100 text-pink-700";
+        statusColor = isDarkMode
+          ? "bg-pink-500/10 border-pink-500/20 text-pink-400"
+          : "bg-pink-50 border-pink-100 text-pink-700";
         statusText = holiday.name;
       }
       // 4. Weekly Off
-      else if (isWeeklyOff && !record?.firstCheckIn && record?.workDuration <= 0) {
-        statusColor = isDarkMode ? "bg-indigo-500/10 border-indigo-500/20 text-indigo-400" : "bg-indigo-50 border-indigo-100 text-indigo-700";
+      else if (
+        isWeeklyOff &&
+        !record?.firstCheckIn &&
+        record?.workDuration <= 0
+      ) {
+        statusColor = isDarkMode
+          ? "bg-indigo-500/10 border-indigo-500/20 text-indigo-400"
+          : "bg-indigo-50 border-indigo-100 text-indigo-700";
         statusText = "Weekly Off";
       }
       // 5. Present / Late (Active or Recorded Work)
       else if (record && (record.workDuration > 0 || record.firstCheckIn)) {
-        statusColor = isDarkMode ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" : "bg-emerald-50 border-emerald-100 text-emerald-700";
+        statusColor = isDarkMode
+          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+          : "bg-emerald-50 border-emerald-100 text-emerald-700";
         statusText = "Present";
 
         // Check Late
         if (record.firstCheckIn) {
           const checkIn = new Date(record.firstCheckIn);
-          const [shiftH, shiftM] = (selectedEmployeeForHistory?.shiftStart || "09:30").split(":").map(Number);
-          if (checkIn.getHours() * 60 + checkIn.getMinutes() > shiftH * 60 + shiftM + 15) {
-            statusColor = isDarkMode ? "bg-amber-500/10 border-amber-500/20 text-amber-500" : "bg-amber-50 border-amber-100 text-amber-700";
+          const [shiftH, shiftM] = (
+            selectedEmployeeForHistory?.shiftStart || "09:30"
+          )
+            .split(":")
+            .map(Number);
+          if (
+            checkIn.getHours() * 60 + checkIn.getMinutes() >
+            shiftH * 60 + shiftM + 15
+          ) {
+            statusColor = isDarkMode
+              ? "bg-amber-500/10 border-amber-500/20 text-amber-500"
+              : "bg-amber-50 border-amber-100 text-amber-700";
             statusText = "Late";
           }
         }
       }
       // 6. Explicit Absent
       else if (rStatus === "absent") {
-        statusColor = isDarkMode ? "bg-rose-500/10 border-rose-500/20 text-rose-500" : "bg-rose-50 border-rose-100 text-rose-700";
+        statusColor = isDarkMode
+          ? "bg-rose-500/10 border-rose-500/20 text-rose-500"
+          : "bg-rose-50 border-rose-100 text-rose-700";
         statusText = "Absent";
       }
       // 7. Future
       else if (isFuture) {
-        statusColor = isDarkMode ? "bg-slate-900 border-slate-800 text-slate-700" : "bg-white border-gray-100 text-gray-200";
+        statusColor = isDarkMode
+          ? "bg-slate-900 border-slate-800 text-slate-700"
+          : "bg-white border-gray-100 text-gray-200";
         statusText = "";
       }
       // 8. Default Past Absent
       else {
-        statusColor = isDarkMode ? "bg-rose-500/10 border-rose-500/20 text-rose-500" : "bg-rose-50 border-rose-100 text-rose-700";
+        statusColor = isDarkMode
+          ? "bg-rose-500/10 border-rose-500/20 text-rose-500"
+          : "bg-rose-50 border-rose-100 text-rose-700";
         statusText = "Absent";
       }
 
       // Extract Data for rendering
-      let checkInTime = record?.firstCheckIn ? formatTime(record.firstCheckIn) : "";
-      let checkOutTime = record?.lastCheckOut ? formatTime(record.lastCheckOut) : "";
+      let checkInTime = record?.firstCheckIn
+        ? formatTime(record.firstCheckIn)
+        : "";
+      let checkOutTime = record?.lastCheckOut
+        ? formatTime(record.lastCheckOut)
+        : "";
       let durationStr = "";
       if (record?.workDuration > 0) {
         const h = Math.floor(record.workDuration / 3600);
@@ -743,38 +970,41 @@ const AdminAttendance = () => {
       days.push(
         <div
           key={d}
-onClick={() => {
-             setManualData({
-               employeeId: selectedEmployeeForHistory.id || selectedEmployeeForHistory._id,
-               date: currentDayDate,
-               status: record?.status || "checked-out",
-               firstCheckIn: record?.firstCheckIn,
-               lastCheckOut: record?.lastCheckOut,
-               workDuration: record?.workDuration,
-               breakDuration: record?.breakDuration,
-               productiveDuration: record?.productiveDuration,
-               approvedIdleDuration: record?.approvedIdleDuration,
-               idleDuration: record?.idleDuration,
-               doseOffDuration: record?.doseOffDuration || 0,
-               awaitingTaskDuration: record?.awaitingAssignmentDuration,
-               requiredHours: record?.requiredHours,
-             });
-             setManualModalOpen(true);
-           }}
-          className={`min-h-[110px] p-2 border rounded-md flex flex-col justify-between text-[10px] transition-all hover:shadow-lg hover:-translate-y-1 cursor-pointer ${statusColor} ${isToday
-            ? `ring-2 ring-blue-500 ring-offset-2 scale-[1.02] z-10 ${isDarkMode ? 'ring-offset-slate-900' : 'ring-offset-white'}`
-            : ""
-            }`}
+          onClick={() => {
+            setManualData({
+              employeeId:
+                selectedEmployeeForHistory.id || selectedEmployeeForHistory._id,
+              date: currentDayDate,
+              status: record?.status || "checked-out",
+              firstCheckIn: record?.firstCheckIn,
+              lastCheckOut: record?.lastCheckOut,
+              workDuration: record?.workDuration,
+              breakDuration: record?.breakDuration,
+              productiveDuration: record?.productiveDuration,
+              approvedIdleDuration: record?.approvedIdleDuration,
+              idleDuration: record?.idleDuration,
+              doseOffDuration: record?.doseOffDuration || 0,
+              awaitingTaskDuration: record?.awaitingAssignmentDuration,
+              requiredHours: record?.requiredHours,
+            });
+            setManualModalOpen(true);
+          }}
+          className={`min-h-[90px] p-1.5 border rounded-md flex flex-col justify-between text-[9px] transition-all  cursor-pointer ${statusColor} ${
+            isToday
+              ? `ring-1 ring-blue-500 ring-offset-1 scale-[1.01] z-10 ${isDarkMode ? "ring-offset-slate-900" : "ring-offset-white"}`
+              : ""
+          }`}
         >
           <div className="flex justify-between items-start">
             <span
-              className={`font-semibold text-sm ${isToday ? "text-blue-600" : "opacity-60"
-                }`}
+              className={`font-medium text-xs ${
+                isToday ? "text-blue-600" : "opacity-60"
+              }`}
             >
               {d}
             </span>
             {statusText && (
-              <span className="font-semibold uppercase tracking-widest text-[7px] px-1.5 py-0.5 rounded-full bg-white/50 border border-current/10">
+              <span className="font-medium text-[7px] px-1 py-0 rounded-full bg-white/50 border border-current/10">
                 {statusText}
               </span>
             )}
@@ -783,56 +1013,107 @@ onClick={() => {
           <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 w-full border-t border-current/5 pt-1 mt-auto">
             {checkInTime && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">In</span>
-                <span className={`font-mono font-medium text-[7px] ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>{checkInTime}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">
+                  In
+                </span>
+                <span
+                  className={`font-mono font-medium text-[7px] ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
+                >
+                  {checkInTime}
+                </span>
               </div>
             )}
             {checkOutTime && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">Out</span>
-                <span className={`font-mono font-medium text-[7px] ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>{checkOutTime}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">
+                  Out
+                </span>
+                <span
+                  className={`font-mono font-medium text-[7px] ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
+                >
+                  {checkOutTime}
+                </span>
               </div>
             )}
             {durationStr && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">Work</span>
-                <span className="font-semibold font-mono text-green-600 text-[8px]">{durationStr}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">
+                  Work
+                </span>
+                <span className="font-semibold font-mono text-green-600 text-[8px]">
+                  {durationStr}
+                </span>
               </div>
             )}
             {record?.productiveDuration > 0 && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">Prod</span>
-                <span className="font-semibold font-mono text-blue-600 text-[8px]">{formatDuration(record.productiveDuration).split(' ').slice(0, 2).join(' ')}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight">
+                  Prod
+                </span>
+                <span className="font-semibold font-mono text-blue-600 text-[8px]">
+                  {formatDuration(record.productiveDuration)
+                    .split(" ")
+                    .slice(0, 2)
+                    .join(" ")}
+                </span>
               </div>
             )}
             {record?.breakDuration > 0 && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-purple-500">Break</span>
-                <span className="font-semibold font-mono text-purple-600 text-[8px]">{formatDuration(record.breakDuration).split(' ').slice(0, 2).join(' ')}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-purple-500">
+                  Break
+                </span>
+                <span className="font-semibold font-mono text-purple-600 text-[8px]">
+                  {formatDuration(record.breakDuration)
+                    .split(" ")
+                    .slice(0, 2)
+                    .join(" ")}
+                </span>
               </div>
             )}
             {record?.approvedIdleDuration > 0 && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-emerald-500">Clear</span>
-                <span className="font-semibold font-mono text-emerald-600 text-[8px]">{formatDuration(record.approvedIdleDuration).split(' ').slice(0, 2).join(' ')}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-emerald-500">
+                  Clear
+                </span>
+                <span className="font-semibold font-mono text-emerald-600 text-[8px]">
+                  {formatDuration(record.approvedIdleDuration)
+                    .split(" ")
+                    .slice(0, 2)
+                    .join(" ")}
+                </span>
               </div>
             )}
             {record?.awaitingAssignmentDuration > 0 && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-orange-500">Await</span>
-                <span className="font-semibold font-mono text-orange-600 text-[8px]">{formatDuration(record.awaitingAssignmentDuration).split(' ').slice(0, 2).join(' ')}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-orange-500">
+                  Await
+                </span>
+                <span className="font-semibold font-mono text-orange-600 text-[8px]">
+                  {formatDuration(record.awaitingAssignmentDuration)
+                    .split(" ")
+                    .slice(0, 2)
+                    .join(" ")}
+                </span>
               </div>
             )}
             {record?.doseOffDuration > 0 && (
               <div className="flex justify-between items-center gap-1">
-                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-amber-500">Dose</span>
-                <span className="font-semibold font-mono text-amber-600 text-[8px]">{formatDuration(record.doseOffDuration).split(' ').slice(0, 2).join(' ')}</span>
+                <span className="opacity-40 font-medium uppercase text-[6px] tracking-tight text-amber-500">
+                  Dose
+                </span>
+                <span className="font-semibold font-mono text-amber-600 text-[8px]">
+                  {formatDuration(record.doseOffDuration)
+                    .split(" ")
+                    .slice(0, 2)
+                    .join(" ")}
+                </span>
               </div>
             )}
           </div>
-        </div>
+        </div>,
       );
-}
+    }
 
     return days;
   };
@@ -845,77 +1126,95 @@ onClick={() => {
         </div>
       </div>
     );
-}
+  }
 
   return (
-    <div className={`p-4 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
+    <div
+      className={`p-4 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}
+    >
       {/* ================= HEADING ================= */}
       <div className="mb-8 flex flex-col md:flex-row md:justify-between md:items-end gap-6">
         <div>
-          <h1 className={`text-lg md:text-xl font-semibold tracking-tight ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
-            Attendance <span className={isDarkMode ? 'text-slate-100' : 'text-slate-900'}>Report</span>
+          <h1
+            className={`text-lg md:text-xl font-semibold tracking-tight ${isDarkMode ? "text-blue-400" : "text-blue-700"}`}
+          >
+            Attendance{" "}
+            <span className={isDarkMode ? "text-slate-100" : "text-slate-900"}>
+              Report
+            </span>
           </h1>
-          <p className={`mt-0.5 text-[11px] font-medium uppercase tracking-widest opacity-60 ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>
+          <p
+            className={`mt-0.5 text-[11px] font-medium uppercase tracking-widest opacity-60 ${isDarkMode ? "text-slate-400" : "text-blue-400"}`}
+          >
             Real-time monitoring system
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           {/* Sync Controls */}
           <div className="flex-1 md:flex-none flex items-center gap-2">
-          <PermissionGate permissions={["attendance:sync_machine"]}>
-            <button
-              onClick={handleSyncMachine}
-              disabled={isSyncing}
-              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? 'opacity-50 cursor-not-allowed' : ''} ${isDarkMode ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20'}`}
-            >
-              <FaClock className={isSyncing ? 'animate-spin' : ''} />
-              {isSyncing ? 'Syncing...' : 'Sync Biometric'}
-            </button>
-          </PermissionGate>
-          <PermissionGate permissions={["attendance:manual_entry"]}>
-            <button
-              onClick={() => { setManualData(null); setManualModalOpen(true); }}
-              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800' : 'bg-white border-blue-100 text-blue-600 hover:bg-blue-50'}`}
-            >
-              <FaCalendarPlus /> Manual
-            </button>
-          </PermissionGate>
-          {(user?.role === 'admin' || user?.role === 'superadmin' || user?.designation?.toLowerCase().includes('admin')) && (
-            <>
-              <PermissionGate permissions={["attendance:edit"]}>
-                <button
-                  onClick={() => setRosterModalOpen(true)}
-                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-purple-400 hover:bg-slate-800' : 'bg-white border-purple-100 text-purple-600 hover:bg-purple-50'}`}
-                >
-                  Roster
-                </button>
-              </PermissionGate>
+            <PermissionGate permissions={["attendance:sync_machine"]}>
               <button
-                onClick={() => setCsvModalOpen(true)}
-                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-indigo-400 hover:bg-slate-800' : 'bg-white border-indigo-100 text-indigo-600 hover:bg-indigo-50'}`}
+                onClick={handleSyncMachine}
+                disabled={isSyncing}
+                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? "opacity-50 cursor-not-allowed" : ""} ${isDarkMode ? "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20" : "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20"}`}
               >
-                Import CSV
+                <FaClock className={isSyncing ? "animate-spin" : ""} />
+                {isSyncing ? "Syncing..." : "Sync Biometric"}
               </button>
-            </>
-          )}
-          <PermissionGate permissions={["attendance:edit"]}>
-            <button
-              onClick={() => setConfigModalOpen(true)}
-              className={`flex-none h-10 w-10 px-2.5 py-2 border font-medium rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}
-            >
-              ⚙️
-            </button>
-          </PermissionGate>
+            </PermissionGate>
+            <PermissionGate permissions={["attendance:manual_entry"]}>
+              <button
+                onClick={() => {
+                  setManualData(null);
+                  setManualModalOpen(true);
+                }}
+                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800" : "bg-white border-blue-100 text-blue-600 hover:bg-blue-50"}`}
+              >
+                <FaCalendarPlus /> Manual
+              </button>
+            </PermissionGate>
+            {(user?.role === "admin" ||
+              user?.role === "superadmin" ||
+              user?.designation?.toLowerCase().includes("admin")) && (
+              <>
+                <PermissionGate permissions={["attendance:edit"]}>
+                  <button
+                    onClick={() => setRosterModalOpen(true)}
+                    className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-purple-400 hover:bg-slate-800" : "bg-white border-purple-100 text-purple-600 hover:bg-purple-50"}`}
+                  >
+                    Roster
+                  </button>
+                </PermissionGate>
+                <button
+                  onClick={() => setCsvModalOpen(true)}
+                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-indigo-400 hover:bg-slate-800" : "bg-white border-indigo-100 text-indigo-600 hover:bg-indigo-50"}`}
+                >
+                  Import CSV
+                </button>
+              </>
+            )}
+            <PermissionGate permissions={["attendance:edit"]}>
+              <button
+                onClick={() => setConfigModalOpen(true)}
+                className={`flex-none h-10 w-10 px-2.5 py-2 border font-medium rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800" : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"}`}
+              >
+                ⚙️
+              </button>
+            </PermissionGate>
+          </div>
         </div>
       </div>
-    </div>
 
       {/* ================= TABLE ================= */}
-      <div className={`rounded-md shadow-xl overflow-hidden border transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+      <div
+        className={`rounded-md shadow-xl overflow-hidden border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/20" : "bg-white border-gray-100 shadow-blue-900/5"}`}
+      >
         {/* Desktop Table View */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-[10.5px]">
-            <thead className={`${isDarkMode ? 'bg-slate-950' : 'bg-gray-50'} border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-100'} text-gray-400 uppercase text-[8.5px] tracking-widest font-semibold`}>
+            <thead
+              className={`${isDarkMode ? "bg-slate-950" : "bg-gray-50"} border-b ${isDarkMode ? "border-slate-800" : "border-gray-100"} text-gray-400 uppercase text-[8.5px] tracking-widest font-semibold`}
+            >
               <tr>
                 <th className="px-1 py-4 text-center">#</th>
                 <th className="px-1 py-4 text-left">Name</th>
@@ -931,35 +1230,78 @@ onClick={() => {
                 <th className="px-1 py-4 text-center">History</th>
               </tr>
             </thead>
-            <tbody className={`divide-y ${isDarkMode ? 'divide-slate-800/50' : 'divide-gray-50'}`}>
+            <tbody
+              className={`divide-y ${isDarkMode ? "divide-slate-800/50" : "divide-gray-50"}`}
+            >
               {attendance.map((att, index) => (
                 <tr
                   key={att.id}
-                  className={`transition-colors border-b ${isDarkMode ? 'border-slate-800/50 hover:bg-slate-800/40' : 'border-gray-50 hover:bg-blue-50/30'}`}
+                  className={`transition-colors border-b ${isDarkMode ? "border-slate-800/50 hover:bg-slate-800/40" : "border-gray-50 hover:bg-blue-50/30"}`}
                 >
                   <td className="px-1 py-5 text-center font-medium text-slate-500">
                     {index + 1}
                   </td>
-                  <td className={`px-1 py-5 font-medium ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                  <td
+                    className={`px-1 py-5 font-medium ${isDarkMode ? "text-white" : "text-gray-800"}`}
+                  >
                     {att.name}
                   </td>
-                    <td className="px-1 py-4 text-center">
-                      <span
-                        className={`px-3 py-1 rounded-full text-[7px] font-semibold uppercase tracking-tight border ${
-                          att.attendance === "WFH" || att.status === "WFH" || att.status === "wfh" ? (isDarkMode ? "bg-cyan-900/20 text-cyan-400 border-cyan-800" : "bg-cyan-50 text-cyan-700 border-cyan-100") :
-                          att.attendance === "Leave" || att.status === "leave" || att.status === "Leave" ? (isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-800" : "bg-blue-50 text-blue-700 border-blue-100") :
-                          att.attendance === "Holiday" || att.status === "Holiday" ? (isDarkMode ? "bg-pink-900/20 text-pink-400 border-pink-800" : "bg-pink-50 text-pink-700 border-pink-100") :
-                          att.attendance === "Weekly Off" || att.status === "Weekly Off" ? (isDarkMode ? "bg-indigo-900/20 text-indigo-400 border-indigo-800" : "bg-indigo-50 text-indigo-700 border-indigo-100") :
-                          att.attendance === "Absent" || att.status === "absent" || att.status === "Absent" ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100") :
-                          att.status === "working" || att.status === "Working" ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800" : "bg-green-100 text-green-700 border-green-200") :
-                          att.status === "break" || att.status === "Break" ? (isDarkMode ? "bg-amber-900/20 text-yellow-500 border-amber-800" : "bg-yellow-50 text-yellow-700 border-yellow-200") :
-                          att.status === "checked-out" || att.status === "Checked-out" ? (isDarkMode ? "bg-slate-800 text-slate-400 border-slate-700" : "bg-gray-100 text-gray-600 border-gray-200") :
-                          (isDarkMode ? "bg-rose-900/20 text-rose-500 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100")
-                        }`}
-                      >
-                        {att.status === "none" ? "Not Started" : att.attendance || att.status}
-                      </span>
-                    </td>
+                  <td className="px-1 py-4 text-center">
+                    <span
+                      className={`px-3 py-1 rounded-full text-[7px] font-semibold uppercase tracking-tight border ${
+                        att.attendance === "WFH" ||
+                        att.status === "WFH" ||
+                        att.status === "wfh"
+                          ? isDarkMode
+                            ? "bg-cyan-900/20 text-cyan-400 border-cyan-800"
+                            : "bg-cyan-50 text-cyan-700 border-cyan-100"
+                          : att.attendance === "Leave" ||
+                              att.status === "leave" ||
+                              att.status === "Leave"
+                            ? isDarkMode
+                              ? "bg-blue-900/20 text-blue-400 border-blue-800"
+                              : "bg-blue-50 text-blue-700 border-blue-100"
+                            : att.attendance === "Holiday" ||
+                                att.status === "Holiday"
+                              ? isDarkMode
+                                ? "bg-pink-900/20 text-pink-400 border-pink-800"
+                                : "bg-pink-50 text-pink-700 border-pink-100"
+                              : att.attendance === "Weekly Off" ||
+                                  att.status === "Weekly Off"
+                                ? isDarkMode
+                                  ? "bg-indigo-900/20 text-indigo-400 border-indigo-800"
+                                  : "bg-indigo-50 text-indigo-700 border-indigo-100"
+                                : att.attendance === "Absent" ||
+                                    att.status === "absent" ||
+                                    att.status === "Absent"
+                                  ? isDarkMode
+                                    ? "bg-rose-900/20 text-rose-400 border-rose-800"
+                                    : "bg-rose-50 text-rose-700 border-rose-100"
+                                  : att.status === "working" ||
+                                      att.status === "Working"
+                                    ? isDarkMode
+                                      ? "bg-emerald-900/20 text-emerald-400 border-emerald-800"
+                                      : "bg-green-100 text-green-700 border-green-200"
+                                    : att.status === "break" ||
+                                        att.status === "Break"
+                                      ? isDarkMode
+                                        ? "bg-amber-900/20 text-yellow-500 border-amber-800"
+                                        : "bg-yellow-50 text-yellow-700 border-yellow-200"
+                                      : att.status === "checked-out" ||
+                                          att.status === "Checked-out"
+                                        ? isDarkMode
+                                          ? "bg-slate-800 text-slate-400 border-slate-700"
+                                          : "bg-gray-100 text-gray-600 border-gray-200"
+                                        : isDarkMode
+                                          ? "bg-rose-900/20 text-rose-500 border-rose-800"
+                                          : "bg-rose-50 text-rose-700 border-rose-100"
+                      }`}
+                    >
+                      {att.status === "none"
+                        ? "Not Started"
+                        : att.attendance || att.status}
+                    </span>
+                  </td>
                   <td className="px-1 py-4 text-center font-medium text-gray-500">
                     {formatTime(att.firstCheckIn)}
                   </td>
@@ -972,7 +1314,9 @@ onClick={() => {
                       const requiredHours = (att.requiredHours || 8) * 3600;
                       const isShort = seconds < requiredHours;
                       return (
-                        <span className={`font-mono font-medium ${isShort ? "text-rose-500" : "text-emerald-500"}`}>
+                        <span
+                          className={`font-mono font-medium ${isShort ? "text-rose-500" : "text-emerald-500"}`}
+                        >
                           {`${h}h ${m}m ${s}s`}
                         </span>
                       );
@@ -992,17 +1336,26 @@ onClick={() => {
                     {formatDuration(att.breakDuration)}
                   </td>
                   <td className="px-1 py-4 text-center">
-                    <span className="font-mono font-medium text-emerald-500" title="Approved/Justified Idle">
+                    <span
+                      className="font-mono font-medium text-emerald-500"
+                      title="Approved/Justified Idle"
+                    >
                       {formatDuration(att.approvedIdleDuration || 0)}
                     </span>
                   </td>
                   <td className="px-1 py-4 text-center">
-                    <span className="font-mono font-medium text-orange-500" title="Awaiting Task">
+                    <span
+                      className="font-mono font-medium text-orange-500"
+                      title="Awaiting Task"
+                    >
                       {formatDuration(att.awaitingAssignmentDuration || 0)}
                     </span>
                   </td>
                   <td className="px-1 py-4 text-center">
-                    <span className="font-mono font-medium text-amber-500" title="Unproductive Time (No Task + Unapproved Idle)">
+                    <span
+                      className="font-mono font-medium text-amber-500"
+                      title="Unproductive Time (No Task + Unapproved Idle)"
+                    >
                       {formatDuration(att.doseOffDuration || 0)}
                     </span>
                   </td>
@@ -1013,14 +1366,14 @@ onClick={() => {
                     <div className="flex items-center justify-center gap-2 flex-wrap">
                       <button
                         onClick={() => handleViewIdleHistory(att)}
-                        className={`px-2 py-1 rounded-md font-semibold text-[9px] uppercase tracking-wider transition-colors cursor-pointer ${isDarkMode ? 'bg-amber-600/10 text-amber-400 hover:bg-amber-600/20' : 'bg-amber-50 text-amber-600 hover:bg-amber-100'}`}
+                        className={`px-2 py-1 rounded-md font-semibold text-[9px] uppercase tracking-wider transition-colors cursor-pointer ${isDarkMode ? "bg-amber-600/10 text-amber-400 hover:bg-amber-600/20" : "bg-amber-50 text-amber-600 hover:bg-amber-100"}`}
                         title="View Idle Requests"
                       >
                         Idle
                       </button>
                       <button
                         onClick={() => handleViewHistory(att)}
-                        className={`px-2 py-1 rounded-md font-semibold text-[9px] uppercase tracking-wider transition-colors cursor-pointer ${isDarkMode ? 'bg-blue-600/10 text-blue-400 hover:bg-blue-600/20' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}
+                        className={`px-2 py-1 rounded-md font-semibold text-[9px] uppercase tracking-wider transition-colors cursor-pointer ${isDarkMode ? "bg-blue-600/10 text-blue-400 hover:bg-blue-600/20" : "bg-blue-50 text-blue-600 hover:bg-blue-100"}`}
                       >
                         History
                       </button>
@@ -1035,28 +1388,78 @@ onClick={() => {
         {/* Mobile Card View */}
         <div className="md:hidden p-4 space-y-4">
           {attendance.map((att) => (
-            <div key={att.id} className={`rounded-md p-5 border transition-all duration-300 ${isDarkMode ? 'bg-slate-950/40 border-slate-800 shadow-blue-950/10' : 'bg-white border-gray-100 shadow-sm'}`}>
+            <div
+              key={att.id}
+              className={`rounded-md p-5 border transition-all duration-300 ${isDarkMode ? "bg-slate-950/40 border-slate-800 shadow-blue-950/10" : "bg-white border-gray-100 shadow-sm"}`}
+            >
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h4 className={`font-semibold text-sm tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                  <h4
+                    className={`font-medium text-xs tracking-tight ${isDarkMode ? "text-white" : "text-gray-800"}`}
+                  >
                     {att.name}
                   </h4>
-                  <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[7px] font-semibold uppercase border tracking-tight ${att.attendance === "Holiday" || att.status === "Holiday" ? (isDarkMode ? "bg-pink-900/20 text-pink-400 border-pink-800" : "bg-pink-50 text-pink-700 border-pink-100") :
-                    att.attendance === "Weekly Off" || att.status === "Weekly Off" ? (isDarkMode ? "bg-indigo-900/20 text-indigo-400 border-indigo-800" : "bg-indigo-50 text-indigo-700 border-indigo-100") :
-                      att.attendance === "WFH" || att.status === "WFH" || att.status === "wfh" ? (isDarkMode ? "bg-cyan-900/20 text-cyan-400 border-cyan-800" : "bg-cyan-50 text-cyan-700 border-cyan-100") :
-                        att.attendance === "Leave" || att.status === "leave" || att.status === "Leave" ? (isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-800" : "bg-blue-50 text-blue-700 border-blue-100") :
-                          att.attendance === "Absent" || att.status === "absent" || att.status === "Absent" ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100") :
-                            att.status === "working" || att.status === "Working" ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800" : "bg-green-100 text-green-700 border-green-200") :
-                              att.status === "break" || att.status === "Break" ? (isDarkMode ? "bg-amber-900/20 text-yellow-500 border-amber-800" : "bg-yellow-50 text-yellow-700 border-yellow-200") :
-                                att.status === "checked-out" || att.status === "Checked-out" ? (isDarkMode ? "bg-slate-800 text-slate-400 border-slate-700" : "bg-gray-100 text-gray-600 border-gray-200") :
-                                  (isDarkMode ? "bg-rose-900/20 text-rose-500 border-rose-800" : "bg-rose-50 text-rose-700 border-rose-100")
-                    }`}>
-                    {att.status === "none" ? "Not Started" : att.attendance || att.status}
+                  <span
+                    className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[7px] font-semibold uppercase border tracking-tight ${
+                      att.attendance === "Holiday" || att.status === "Holiday"
+                        ? isDarkMode
+                          ? "bg-pink-900/20 text-pink-400 border-pink-800"
+                          : "bg-pink-50 text-pink-700 border-pink-100"
+                        : att.attendance === "Weekly Off" ||
+                            att.status === "Weekly Off"
+                          ? isDarkMode
+                            ? "bg-indigo-900/20 text-indigo-400 border-indigo-800"
+                            : "bg-indigo-50 text-indigo-700 border-indigo-100"
+                          : att.attendance === "WFH" ||
+                              att.status === "WFH" ||
+                              att.status === "wfh"
+                            ? isDarkMode
+                              ? "bg-cyan-900/20 text-cyan-400 border-cyan-800"
+                              : "bg-cyan-50 text-cyan-700 border-cyan-100"
+                            : att.attendance === "Leave" ||
+                                att.status === "leave" ||
+                                att.status === "Leave"
+                              ? isDarkMode
+                                ? "bg-blue-900/20 text-blue-400 border-blue-800"
+                                : "bg-blue-50 text-blue-700 border-blue-100"
+                              : att.attendance === "Absent" ||
+                                  att.status === "absent" ||
+                                  att.status === "Absent"
+                                ? isDarkMode
+                                  ? "bg-rose-900/20 text-rose-400 border-rose-800"
+                                  : "bg-rose-50 text-rose-700 border-rose-100"
+                                : att.status === "working" ||
+                                    att.status === "Working"
+                                  ? isDarkMode
+                                    ? "bg-emerald-900/20 text-emerald-400 border-emerald-800"
+                                    : "bg-green-100 text-green-700 border-green-200"
+                                  : att.status === "break" ||
+                                      att.status === "Break"
+                                    ? isDarkMode
+                                      ? "bg-amber-900/20 text-yellow-500 border-amber-800"
+                                      : "bg-yellow-50 text-yellow-700 border-yellow-200"
+                                    : att.status === "checked-out" ||
+                                        att.status === "Checked-out"
+                                      ? isDarkMode
+                                        ? "bg-slate-800 text-slate-400 border-slate-700"
+                                        : "bg-gray-100 text-gray-600 border-gray-200"
+                                      : isDarkMode
+                                        ? "bg-rose-900/20 text-rose-500 border-rose-800"
+                                        : "bg-rose-50 text-rose-700 border-rose-100"
+                    }`}
+                  >
+                    {att.status === "none"
+                      ? "Not Started"
+                      : att.attendance || att.status}
                   </span>
                 </div>
                 <div className="text-right">
-                  <p className="text-[8px] font-semibold text-slate-500 uppercase tracking-widest mb-0.5">Work Duration</p>
-                  <p className={`text-sm font-mono font-semibold ${att.workDuration < (att.requiredHours || 8) * 3600 ? "text-rose-500" : "text-emerald-500"}`}>
+                  <p className="text-[8px] font-semibold text-slate-500 uppercase tracking-widest mb-0.5">
+                    Work Duration
+                  </p>
+                  <p
+                    className={`text-sm font-mono font-semibold ${att.workDuration < (att.requiredHours || 8) * 3600 ? "text-rose-500" : "text-emerald-500"}`}
+                  >
                     {formatDuration(att.workDuration)}
                   </p>
                 </div>
@@ -1064,49 +1467,88 @@ onClick={() => {
 
               <div className="grid grid-cols-2 gap-4 mb-4 pt-4 border-t border-dashed border-gray-100 dark:border-slate-800">
                 <div>
-                  <p className="text-[7px] font-semibold text-slate-500 uppercase tracking-widest">Login / Logout</p>
-                  <p className={`text-[10px] font-medium ${isDarkMode ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {formatTime(att.firstCheckIn)} - {formatTime(att.lastCheckOut)}
+                  <p className="text-[7px] font-semibold text-slate-500 uppercase tracking-widest">
+                    Login / Logout
+                  </p>
+                  <p
+                    className={`text-[10px] font-medium ${isDarkMode ? "text-slate-400" : "text-gray-600"}`}
+                  >
+                    {formatTime(att.firstCheckIn)} -{" "}
+                    {formatTime(att.lastCheckOut)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[7px] font-semibold text-blue-500 uppercase tracking-widest">Productive</p>
+                  <p className="text-[7px] font-semibold text-blue-500 uppercase tracking-widest">
+                    Productive
+                  </p>
                   <div className="flex items-center justify-end gap-1">
-                    <p className="text-[10px] font-semibold text-blue-500">{formatDuration(att.productiveDuration)}</p>
-                    {att.isTaskRunning && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>}
+                    <p className="text-[10px] font-semibold text-blue-500">
+                      {formatDuration(att.productiveDuration)}
+                    </p>
+                    {att.isTaskRunning && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+                    )}
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-4 gap-2 mb-4">
                 <div className="text-center p-2 rounded-md bg-gray-50/50 dark:bg-slate-900/50">
-                  <p className="text-[6px] font-semibold text-purple-500 uppercase mb-0.5">Break</p>
-                  <p className="text-[9px] font-semibold text-purple-600">{formatDuration(att.breakDuration).split(' ').slice(0, 2).join(' ')}</p>
+                  <p className="text-[6px] font-semibold text-purple-500 uppercase mb-0.5">
+                    Break
+                  </p>
+                  <p className="text-[9px] font-semibold text-purple-600">
+                    {formatDuration(att.breakDuration)
+                      .split(" ")
+                      .slice(0, 2)
+                      .join(" ")}
+                  </p>
                 </div>
                 <div className="text-center p-2 rounded-md bg-gray-50/50 dark:bg-slate-900/50">
-                  <p className="text-[6px] font-semibold text-emerald-500 uppercase mb-0.5">Clear</p>
-                  <p className="text-[9px] font-semibold text-emerald-600">{formatDuration(att.approvedIdleDuration).split(' ').slice(0, 2).join(' ')}</p>
+                  <p className="text-[6px] font-semibold text-emerald-500 uppercase mb-0.5">
+                    Clear
+                  </p>
+                  <p className="text-[9px] font-semibold text-emerald-600">
+                    {formatDuration(att.approvedIdleDuration)
+                      .split(" ")
+                      .slice(0, 2)
+                      .join(" ")}
+                  </p>
                 </div>
                 <div className="text-center p-2 rounded-md bg-gray-50/50 dark:bg-slate-900/50">
-                  <p className="text-[6px] font-semibold text-orange-500 uppercase mb-0.5">Await</p>
-                  <p className="text-[9px] font-semibold text-orange-600">{formatDuration(att.awaitingAssignmentDuration).split(' ').slice(0, 2).join(' ')}</p>
+                  <p className="text-[6px] font-semibold text-orange-500 uppercase mb-0.5">
+                    Await
+                  </p>
+                  <p className="text-[9px] font-semibold text-orange-600">
+                    {formatDuration(att.awaitingAssignmentDuration)
+                      .split(" ")
+                      .slice(0, 2)
+                      .join(" ")}
+                  </p>
                 </div>
                 <div className="text-center p-2 rounded-md bg-gray-50/50 dark:bg-slate-900/50">
-                  <p className="text-[6px] font-semibold text-amber-500 uppercase mb-0.5">Dose</p>
-                  <p className="text-[9px] font-semibold text-amber-600">{formatDuration(att.doseOffDuration).split(' ').slice(0, 2).join(' ')}</p>
+                  <p className="text-[6px] font-semibold text-amber-500 uppercase mb-0.5">
+                    Dose
+                  </p>
+                  <p className="text-[9px] font-semibold text-amber-600">
+                    {formatDuration(att.doseOffDuration)
+                      .split(" ")
+                      .slice(0, 2)
+                      .join(" ")}
+                  </p>
                 </div>
               </div>
 
               <div className="flex gap-2">
                 <button
                   onClick={() => handleViewIdleHistory(att)}
-                  className={`flex-1 py-2.5 rounded-md font-semibold text-[9px] uppercase tracking-widest transition-all ${isDarkMode ? 'bg-amber-600/10 text-amber-400 border border-amber-900/30' : 'bg-amber-50 text-amber-600 border border-amber-100'}`}
+                  className={`flex-1 py-2.5 rounded-md font-semibold text-[9px] uppercase tracking-widest transition-all ${isDarkMode ? "bg-amber-600/10 text-amber-400 border border-amber-900/30" : "bg-amber-50 text-amber-600 border border-amber-100"}`}
                 >
                   Idle Req.
                 </button>
                 <button
                   onClick={() => handleViewHistory(att)}
-                  className={`flex-1 py-2.5 rounded-md font-semibold text-[9px] uppercase tracking-widest transition-all ${isDarkMode ? 'bg-blue-600/10 text-blue-400 border border-blue-900/30' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}
+                  className={`flex-1 py-2.5 rounded-md font-semibold text-[9px] uppercase tracking-widest transition-all ${isDarkMode ? "bg-blue-600/10 text-blue-400 border border-blue-900/30" : "bg-blue-50 text-blue-600 border border-blue-100"}`}
                 >
                   History
                 </button>
@@ -1116,13 +1558,16 @@ onClick={() => {
         </div>
       </div>
 
-
       {/* ================= IDLE HISTORY MODAL ================= */}
       {idleHistoryModalOpen && selectedEmployeeForIdle && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className={`w-full max-w-3xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+          <div
+            className={`w-full max-w-3xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+          >
             {/* Header */}
-            <div className={`p-6 flex justify-between items-start flex-shrink-0 ${isDarkMode ? 'bg-amber-900/20 border-b border-amber-900/30' : 'bg-gradient-to-r from-amber-500 to-orange-500'}`}>
+            <div
+              className={`p-6 flex justify-between items-start flex-shrink-0 ${isDarkMode ? "bg-amber-900/20 border-b border-amber-900/30" : "bg-gradient-to-r from-amber-500 to-orange-500"}`}
+            >
               <div>
                 <div className="flex items-center gap-3 mb-1">
                   <span className="text-2xl">⏸️</span>
@@ -1136,15 +1581,35 @@ onClick={() => {
                 <div className="flex items-center gap-3 mt-2">
                   {(() => {
                     const total = idleHistoryData.length;
-                    const approved = idleHistoryData.filter(r => r.approvalStatus === 'approved').length;
-                    const rejected = idleHistoryData.filter(r => r.approvalStatus === 'rejected').length;
-                    const pending = idleHistoryData.filter(r => r.approvalStatus === 'pending').length;
+                    const approved = idleHistoryData.filter(
+                      (r) => r.approvalStatus === "approved",
+                    ).length;
+                    const rejected = idleHistoryData.filter(
+                      (r) => r.approvalStatus === "rejected",
+                    ).length;
+                    const pending = idleHistoryData.filter(
+                      (r) => r.approvalStatus === "pending",
+                    ).length;
                     return (
                       <>
-                        <span className="text-[10px] font-semibold bg-white/20 text-white px-2 py-0.5 rounded-full">{total} Total</span>
-                        {approved > 0 && <span className="text-[10px] font-semibold bg-emerald-500/30 text-white px-2 py-0.5 rounded-full">✓ {approved} Approved</span>}
-                        {rejected > 0 && <span className="text-[10px] font-semibold bg-rose-500/30 text-white px-2 py-0.5 rounded-full">✗ {rejected} Rejected</span>}
-                        {pending > 0 && <span className="text-[10px] font-semibold bg-slate-500/30 text-white px-2 py-0.5 rounded-full">⏳ {pending} Pending</span>}
+                        <span className="text-[10px] font-semibold bg-white/20 text-white px-2 py-0.5 rounded-full">
+                          {total} Total
+                        </span>
+                        {approved > 0 && (
+                          <span className="text-[10px] font-semibold bg-emerald-500/30 text-white px-2 py-0.5 rounded-full">
+                            ✓ {approved} Approved
+                          </span>
+                        )}
+                        {rejected > 0 && (
+                          <span className="text-[10px] font-semibold bg-rose-500/30 text-white px-2 py-0.5 rounded-full">
+                            ✗ {rejected} Rejected
+                          </span>
+                        )}
+                        {pending > 0 && (
+                          <span className="text-[10px] font-semibold bg-slate-500/30 text-white px-2 py-0.5 rounded-full">
+                            ⏳ {pending} Pending
+                          </span>
+                        )}
                       </>
                     );
                   })()}
@@ -1163,54 +1628,103 @@ onClick={() => {
               {idleHistoryLoading ? (
                 <div className="flex flex-col items-center justify-center py-16 gap-4">
                   <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
-                  <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-400' : 'text-gray-400'}`}>Loading idle sessions...</p>
+                  <p
+                    className={`text-sm font-medium ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
+                  >
+                    Loading idle sessions...
+                  </p>
                 </div>
               ) : idleHistoryData.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 gap-3">
                   <span className="text-5xl opacity-30">🕒</span>
-                  <p className={`text-sm font-medium ${isDarkMode ? 'text-slate-400' : 'text-gray-400'}`}>No idle requests found for this employee.</p>
+                  <p
+                    className={`text-sm font-medium ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
+                  >
+                    No idle requests found for this employee.
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {idleHistoryData.map((session, idx) => {
-                    const isApproved = session.approvalStatus === 'approved';
-                    const isRejected = session.approvalStatus === 'rejected';
-                    const isPending = session.approvalStatus === 'pending'; // eslint-disable-line no-unused-vars
+                    const isApproved = session.approvalStatus === "approved";
+                    const isRejected = session.approvalStatus === "rejected";
+                    const isPending = session.approvalStatus === "pending"; // eslint-disable-line no-unused-vars
 
-                    const durationMins = Math.floor((session.duration || 0) / 60); // eslint-disable-line no-unused-vars
+                    const durationMins = Math.floor(
+                      (session.duration || 0) / 60,
+                    ); // eslint-disable-line no-unused-vars
                     const durationSecs = (session.duration || 0) % 60; // eslint-disable-line no-unused-vars
                     const durationStr = session.duration
                       ? `${Math.floor(session.duration / 3600)}h ${Math.floor((session.duration % 3600) / 60)}m ${session.duration % 60}s`
-                      : (session.status === 'running' ? 'Running…' : '—');
+                      : session.status === "running"
+                        ? "Running…"
+                        : "—";
 
                     return (
                       <div
                         key={session._id}
-                        className={`rounded-md border p-4 transition-all ${isApproved
-                          ? (isDarkMode ? 'bg-emerald-900/10 border-emerald-800/50' : 'bg-emerald-50 border-emerald-200')
-                          : isRejected
-                            ? (isDarkMode ? 'bg-rose-900/10 border-rose-800/50' : 'bg-rose-50 border-rose-200')
-                            : (isDarkMode ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200')
+                        className={`rounded-md border p-4 transition-all ${
+                          isApproved
+                            ? isDarkMode
+                              ? "bg-emerald-900/10 border-emerald-800/50"
+                              : "bg-emerald-50 border-emerald-200"
+                            : isRejected
+                              ? isDarkMode
+                                ? "bg-rose-900/10 border-rose-800/50"
+                                : "bg-rose-50 border-rose-200"
+                              : isDarkMode
+                                ? "bg-slate-800/50 border-slate-700"
+                                : "bg-gray-50 border-gray-200"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-4">
                           {/* Left: index + timestamp */}
                           <div className="flex items-start gap-3">
-                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0 mt-0.5 ${isDarkMode ? 'bg-slate-700 text-slate-300' : 'bg-gray-200 text-gray-600'}`}>
+                            <div
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0 mt-0.5 ${isDarkMode ? "bg-slate-700 text-slate-300" : "bg-gray-200 text-gray-600"}`}
+                            >
                               {idleHistoryData.length - idx}
                             </div>
                             <div>
-                              <p className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isDarkMode ? 'text-slate-400' : 'text-gray-400'}`}>
-                                {new Date(session.startTime).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                              <p
+                                className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
+                              >
+                                {new Date(session.startTime).toLocaleDateString(
+                                  undefined,
+                                  {
+                                    weekday: "short",
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  },
+                                )}
                               </p>
                               <div className="flex items-center gap-3 flex-wrap">
-                                <span className={`text-xs font-medium ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>
-                                  {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                <span
+                                  className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
+                                >
+                                  {new Date(
+                                    session.startTime,
+                                  ).toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
                                   {session.endTime && (
-                                    <> → {new Date(session.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</>
+                                    <>
+                                      {" "}
+                                      →{" "}
+                                      {new Date(
+                                        session.endTime,
+                                      ).toLocaleTimeString([], {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })}
+                                    </>
                                   )}
                                 </span>
-                                <span className={`text-xs font-semibold font-mono ${isDarkMode ? 'text-amber-400' : 'text-amber-600'}`}>
+                                <span
+                                  className={`text-xs font-semibold font-mono ${isDarkMode ? "text-amber-400" : "text-amber-600"}`}
+                                >
                                   ⏱ {durationStr}
                                 </span>
                               </div>
@@ -1218,22 +1732,41 @@ onClick={() => {
                           </div>
 
                           {/* Right: status badge */}
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider flex-shrink-0 ${session.isAwaitingAssignment
-                            ? (isDarkMode ? 'bg-orange-900/40 text-orange-400' : 'bg-orange-100 text-orange-700')
-                            : isApproved
-                              ? (isDarkMode ? 'bg-emerald-800/40 text-emerald-400' : 'bg-emerald-100 text-emerald-700')
-                              : isRejected
-                                ? (isDarkMode ? 'bg-rose-800/40 text-rose-400' : 'bg-rose-100 text-rose-700')
-                                : (isDarkMode ? 'bg-slate-700 text-slate-300' : 'bg-gray-200 text-gray-600')
-                            }`}>
-                            {session.isAwaitingAssignment ? '✓ Validated' : isApproved ? '✓ Approved' : isRejected ? '✗ Rejected' : '⏳ Pending'}
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider flex-shrink-0 ${
+                              session.isAwaitingAssignment
+                                ? isDarkMode
+                                  ? "bg-orange-900/40 text-orange-400"
+                                  : "bg-orange-100 text-orange-700"
+                                : isApproved
+                                  ? isDarkMode
+                                    ? "bg-emerald-800/40 text-emerald-400"
+                                    : "bg-emerald-100 text-emerald-700"
+                                  : isRejected
+                                    ? isDarkMode
+                                      ? "bg-rose-800/40 text-rose-400"
+                                      : "bg-rose-100 text-rose-700"
+                                    : isDarkMode
+                                      ? "bg-slate-700 text-slate-300"
+                                      : "bg-gray-200 text-gray-600"
+                            }`}
+                          >
+                            {session.isAwaitingAssignment
+                              ? "✓ Validated"
+                              : isApproved
+                                ? "✓ Approved"
+                                : isRejected
+                                  ? "✗ Rejected"
+                                  : "⏳ Pending"}
                           </span>
                         </div>
 
                         {/* Type indicator */}
                         {session.isAwaitingAssignment && (
                           <div className={`mt-3 pl-10`}>
-                            <span className={`px-2 py-1 rounded-md text-[9px] font-semibold uppercase tracking-widest ${isDarkMode ? 'text-orange-400 bg-orange-900/20' : 'text-orange-600 bg-orange-50'}`}>
+                            <span
+                              className={`px-2 py-1 rounded-md text-[9px] font-semibold uppercase tracking-widest ${isDarkMode ? "text-orange-400 bg-orange-900/20" : "text-orange-600 bg-orange-50"}`}
+                            >
                               Awaiting Task
                             </span>
                           </div>
@@ -1242,30 +1775,62 @@ onClick={() => {
                         {/* Reason */}
                         {session.reason && (
                           <div className={`mt-3 pl-10`}>
-                            <p className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>Employee's Reason</p>
-                            <p className={`text-sm font-medium italic ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>"{session.reason}"</p>
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
+                            >
+                              Employee's Reason
+                            </p>
+                            <p
+                              className={`text-sm font-medium italic ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
+                            >
+                              "{session.reason}"
+                            </p>
                           </div>
                         )}
 
                         {/* Admin rejection note */}
                         {isRejected && session.reviewNote && (
-                          <div className={`mt-3 pl-10 p-3 rounded-md border-l-4 ${isDarkMode ? 'bg-rose-900/10 border-rose-600' : 'bg-rose-50 border-rose-400'}`}>
-                            <p className={`text-[10px] font-semibold uppercase tracking-widest mb-1 flex items-center gap-1 ${isDarkMode ? 'text-rose-400' : 'text-rose-600'}`}>
+                          <div
+                            className={`mt-3 pl-10 p-3 rounded-md border-l-4 ${isDarkMode ? "bg-rose-900/10 border-rose-600" : "bg-rose-50 border-rose-400"}`}
+                          >
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-widest mb-1 flex items-center gap-1 ${isDarkMode ? "text-rose-400" : "text-rose-600"}`}
+                            >
                               ✗ Rejection Reason
-                              {session.reviewedBy && <span className="normal-case font-medium ml-1 opacity-70">(by {session.reviewedBy})</span>}
+                              {session.reviewedBy && (
+                                <span className="normal-case font-medium ml-1 opacity-70">
+                                  (by {session.reviewedBy})
+                                </span>
+                              )}
                             </p>
-                            <p className={`text-sm font-medium ${isDarkMode ? 'text-rose-300' : 'text-rose-700'}`}>{session.reviewNote}</p>
+                            <p
+                              className={`text-sm font-medium ${isDarkMode ? "text-rose-300" : "text-rose-700"}`}
+                            >
+                              {session.reviewNote}
+                            </p>
                           </div>
                         )}
 
                         {/* Approval note */}
                         {isApproved && session.reviewNote && (
-                          <div className={`mt-3 pl-10 p-3 rounded-md border-l-4 ${isDarkMode ? 'bg-emerald-900/10 border-emerald-600' : 'bg-emerald-50 border-emerald-400'}`}>
-                            <p className={`text-[10px] font-semibold uppercase tracking-widest mb-1 flex items-center gap-1 ${isDarkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                          <div
+                            className={`mt-3 pl-10 p-3 rounded-md border-l-4 ${isDarkMode ? "bg-emerald-900/10 border-emerald-600" : "bg-emerald-50 border-emerald-400"}`}
+                          >
+                            <p
+                              className={`text-[10px] font-semibold uppercase tracking-widest mb-1 flex items-center gap-1 ${isDarkMode ? "text-emerald-400" : "text-emerald-600"}`}
+                            >
                               ✓ Admin Note
-                              {session.reviewedBy && <span className="normal-case font-medium ml-1 opacity-70">(by {session.reviewedBy})</span>}
+                              {session.reviewedBy && (
+                                <span className="normal-case font-medium ml-1 opacity-70">
+                                  (by {session.reviewedBy})
+                                </span>
+                              )}
                             </p>
-                            <p className={`text-sm font-medium ${isDarkMode ? 'text-emerald-300' : 'text-emerald-700'}`}>{session.reviewNote}</p>
+                            <p
+                              className={`text-sm font-medium ${isDarkMode ? "text-emerald-300" : "text-emerald-700"}`}
+                            >
+                              {session.reviewNote}
+                            </p>
                           </div>
                         )}
                       </div>
@@ -1276,40 +1841,39 @@ onClick={() => {
             </div>
 
             {/* Footer */}
-            <div className={`p-4 flex justify-end border-t flex-shrink-0 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
+            <div
+              className={`p-4 flex justify-end border-t flex-shrink-0 ${isDarkMode ? "border-slate-800" : "border-gray-100"}`}
+            >
               <button
                 onClick={closeIdleHistoryModal}
-                className={`px-6 py-3 rounded-md font-semibold text-xs uppercase tracking-widest transition-all cursor-pointer active:scale-95 ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+                className={`px-6 py-3 rounded-md font-semibold text-xs uppercase tracking-widest transition-all cursor-pointer active:scale-95 ${isDarkMode ? "bg-slate-800 hover:bg-slate-700 text-slate-300" : "bg-gray-100 hover:bg-gray-200 text-gray-700"}`}
               >
                 Close
               </button>
             </div>
           </div>
-</div>
+        </div>
       )}
 
       {/* ================= CALENDAR MODAL ================= */}
       {selectedEmployeeForHistory && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className={`w-full max-w-6xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[95vh] border animate-zoomIn transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'
-            }`}>
+          <div
+            className={`w-full max-w-6xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[95vh] border animate-zoomIn transition-colors duration-300 ${
+              isDarkMode
+                ? "bg-slate-900 border-slate-800"
+                : "bg-white border-gray-100"
+            }`}
+          >
             {/* Header */}
-            <div className={`p-3 flex justify-between items-center ${isDarkMode ? 'bg-blue-900/40 text-white border-b border-blue-900/30' : 'bg-blue-600 text-white'}`}>
+            <div
+              className={`p-2 flex justify-between items-center ${isDarkMode ? "bg-blue-900/40 text-white border-b border-blue-900/30" : "bg-blue-600 text-white"}`}
+            >
               <div>
-                <h2 className="text-xl font-medium">
+                <h2 className="text-base font-medium">
                   {selectedEmployeeForHistory.name}
                 </h2>
-                <p className="opacity-80 text-xs flex items-center gap-2">
-                  Attendance History
-                  <span className="ml-2 opacity-60 text-[10px] font-normal flex items-center gap-2">
-                    Joined:{" "}
-                    {new Date(
-                      selectedEmployeeForHistory.joiningDate ||
-                      selectedEmployeeForHistory.createdAt ||
-                      0
-                    ).toLocaleDateString()}
-                  </span>
-                </p>
+                <p className="opacity-80 text-xs">Attendance History</p>
               </div>
               <button
                 onClick={closeHistoryModal}
@@ -1320,34 +1884,59 @@ onClick={() => {
             </div>
 
             {/* Header with Month, Legend, and Arrows */}
-            <div className="flex items-center justify-between gap-2 p-2 border-b">
-              <h3 className={`text-lg font-medium whitespace-nowrap ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+            <div className="flex items-center justify-between gap-2 p-1.5 border-b">
+              <h3
+                className={`text-sm font-medium whitespace-nowrap ${isDarkMode ? "text-white" : "text-gray-800"}`}
+              >
                 {currentMonth.toLocaleDateString("en-US", {
                   month: "long",
                   year: "numeric",
                 })}
               </h3>
 
-              <div className="flex gap-2 text-[10px] font-semibold uppercase tracking-widest flex-wrap">
-                <div className="flex items-center gap-1.5 text-emerald-500"><div className="w-2 h-2 rounded-full bg-emerald-500"></div> Present</div>
-                <div className="flex items-center gap-1.5 text-yellow-500"><div className="w-2 h-2 rounded-full bg-yellow-500"></div> Late</div>
-                <div className="flex items-center gap-1.5 text-blue-500"><div className="w-2 h-2 rounded-full bg-blue-500"></div> Leave</div>
-                <div className="flex items-center gap-1.5 text-cyan-500"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> WFH</div>
-                <div className="flex items-center gap-1.5 text-pink-500"><div className="w-2 h-2 rounded-full bg-pink-500"></div> Holiday</div>
-                <div className="flex items-center gap-1.5 text-indigo-400"><div className="w-2 h-2 rounded-full bg-indigo-400"></div> Weekly Off</div>
-                <div className="flex items-center gap-1.5 text-rose-500"><div className="w-2 h-2 rounded-full bg-rose-500"></div> Absent</div>
+              <div className="flex gap-2 text-[9px] font-normal flex-wrap">
+                <div className="flex items-center gap-1 text-emerald-500">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>{" "}
+                  Present
+                </div>
+                <div className="flex items-center gap-1 text-yellow-500">
+                  <div className="w-1.5 h-1.5 rounded-full bg-yellow-500"></div>{" "}
+                  Late
+                </div>
+                <div className="flex items-center gap-1 text-blue-500">
+                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>{" "}
+                  Leave
+                </div>
+                <div className="flex items-center gap-1 text-cyan-500">
+                  <div className="w-1.5 h-1.5 rounded-full bg-cyan-500"></div>{" "}
+                  WFH
+                </div>
+                <div className="flex items-center gap-1 text-pink-500">
+                  <div className="w-1.5 h-1.5 rounded-full bg-pink-500"></div>{" "}
+                  Holiday
+                </div>
+                <div className="flex items-center gap-1 text-indigo-400">
+                  <div className="w-1.5 h-1.5 rounded-full bg-indigo-400"></div>{" "}
+                  Weekly Off
+                </div>
+                <div className="flex items-center gap-1 text-rose-500">
+                  <div className="w-1.5 h-1.5 rounded-full bg-rose-500"></div>{" "}
+                  Absent
+                </div>
               </div>
 
-              <div className={`flex items-center gap-1 p-1 rounded-lg ${isDarkMode ? 'bg-slate-800' : 'bg-gray-100'}`}>
+              <div
+                className={`flex items-center gap-1 p-1 rounded-lg ${isDarkMode ? "bg-slate-800" : "bg-gray-100"}`}
+              >
                 <button
                   onClick={() => changeMonth(-1)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-700 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600'}`}
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${isDarkMode ? "hover:bg-slate-700 text-slate-400 hover:text-white" : "hover:bg-white text-gray-500 hover:text-blue-600"}`}
                 >
                   <FaChevronLeft size={14} />
                 </button>
                 <button
                   onClick={() => changeMonth(1)}
-                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${isDarkMode ? 'hover:bg-slate-700 text-slate-400 hover:text-white' : 'hover:bg-white text-gray-500 hover:text-blue-600'}`}
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${isDarkMode ? "hover:bg-slate-700 text-slate-400 hover:text-white" : "hover:bg-white text-gray-500 hover:text-blue-600"}`}
                 >
                   <FaChevronRight size={14} />
                 </button>
@@ -1355,8 +1944,13 @@ onClick={() => {
             </div>
 
             {/* Grid Header */}
-            <div className={`grid grid-cols-7 text-center py-2 text-xs font-medium uppercase tracking-widest border-b ${isDarkMode ? 'bg-slate-950 text-slate-500 border-slate-800' : 'bg-gray-50 text-gray-400 border-gray-100'
-              }`}>
+            <div
+              className={`grid grid-cols-7 text-center py-1 text-[9px] font-medium border-b ${
+                isDarkMode
+                  ? "bg-slate-950 text-slate-500 border-slate-800"
+                  : "bg-gray-50 text-gray-400 border-gray-100"
+              }`}
+            >
               <div>Sun</div>
               <div>Mon</div>
               <div>Tue</div>
@@ -1367,8 +1961,8 @@ onClick={() => {
             </div>
 
             {/* Grid Body */}
-            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-              <div className="grid grid-cols-7 gap-2">{renderCalendar()}</div>
+            <div className="flex-1 overflow-y-auto p-2 custom-scrollbar">
+              <div className="grid grid-cols-7 gap-1.5">{renderCalendar()}</div>
             </div>
           </div>
         </div>
@@ -1396,7 +1990,7 @@ onClick={() => {
       />
 
       {/* ================= ROSTER MODAL ================= */}
-      <RosterModal 
+      <RosterModal
         isOpen={rosterModalOpen}
         onClose={() => setRosterModalOpen(false)}
         employees={uniqueEmployees}
@@ -1425,10 +2019,10 @@ const SettingsModal = ({
   const { isDarkMode } = useTheme();
   const [localOffs, setLocalOffs] = useState(initialSettings.weeklyOffs || []);
   const [machineIp, setMachineIp] = useState(
-    initialSettings.machineIp || "192.168.1.198"
+    initialSettings.machineIp || "192.168.1.198",
   );
   const [machinePort, setMachinePort] = useState(
-    initialSettings.machinePort || 4370
+    initialSettings.machinePort || 4370,
   );
   const [newHolidayName, setNewHolidayName] = useState("");
   const [newHolidayDate, setNewHolidayDate] = useState("");
@@ -1468,7 +2062,8 @@ const SettingsModal = ({
         type: "success",
       });
       setTimeout(() => setSaveMessage({ text: "", type: "" }), 3000);
-    } catch (err) { // eslint-disable-line no-unused-vars
+    } catch (err) {
+      // eslint-disable-line no-unused-vars
       setSaveMessage({
         text: "Failed to save settings. Check DB connection.",
         type: "error",
@@ -1480,12 +2075,21 @@ const SettingsModal = ({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className={`w-full max-w-lg rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'
-        }`}>
+      <div
+        className={`w-full max-w-lg rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${
+          isDarkMode
+            ? "bg-slate-900 border-slate-800"
+            : "bg-white border-gray-100"
+        }`}
+      >
         {/* Compact Header */}
-        <div className={`px-6 py-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
+        <div
+          className={`px-6 py-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-gray-50 border-gray-200"}`}
+        >
           <div>
-            <h2 className={`text-lg font-medium ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+            <h2
+              className={`text-lg font-medium ${isDarkMode ? "text-white" : "text-gray-800"}`}
+            >
               Attendance Settings
             </h2>
             <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">
@@ -1494,7 +2098,7 @@ const SettingsModal = ({
           </div>
           <button
             onClick={onClose}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${isDarkMode ? 'hover:bg-slate-800 text-slate-500' : 'hover:bg-gray-100 text-gray-400'}`}
+            className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${isDarkMode ? "hover:bg-slate-800 text-slate-500" : "hover:bg-gray-100 text-gray-400"}`}
           >
             ✕
           </button>
@@ -1503,10 +2107,11 @@ const SettingsModal = ({
         <div className="p-6 overflow-y-auto space-y-8 custom-scrollbar">
           {saveMessage.text && (
             <div
-              className={`p-3 rounded-md text-[10px] font-medium text-center border uppercase tracking-widest ${saveMessage.type === "success"
-                ? "bg-green-50 text-green-600 border-green-100"
-                : "bg-red-50 text-red-600 border-red-100"
-                }`}
+              className={`p-3 rounded-md text-[10px] font-medium text-center border uppercase tracking-widest ${
+                saveMessage.type === "success"
+                  ? "bg-green-50 text-green-600 border-green-100"
+                  : "bg-red-50 text-red-600 border-red-100"
+              }`}
             >
               {saveMessage.text}
             </div>
@@ -1522,10 +2127,13 @@ const SettingsModal = ({
                 <button
                   key={name}
                   onClick={() => toggleOff(idx)}
-                  className={`px-2 py-2 rounded-md border text-[10px] font-medium uppercase transition-all cursor-pointer ${localOffs.includes(idx)
-                    ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-                    : isDarkMode ? "bg-slate-800 text-slate-500 border-slate-700 hover:border-slate-600" : "bg-white text-gray-400 border-gray-200 hover:border-gray-300"
-                    }`}
+                  className={`px-2 py-2 rounded-md border text-[10px] font-medium uppercase transition-all cursor-pointer ${
+                    localOffs.includes(idx)
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : isDarkMode
+                        ? "bg-slate-800 text-slate-500 border-slate-700 hover:border-slate-600"
+                        : "bg-white text-gray-400 border-gray-200 hover:border-gray-300"
+                  }`}
                 >
                   {name.slice(0, 3)}
                 </button>
@@ -1535,10 +2143,11 @@ const SettingsModal = ({
             <button
               onClick={handleSave}
               disabled={saving}
-              className={`mt-4 w-full py-2.5 rounded-md font-medium text-[10px] uppercase tracking-[0.15em] text-white transition-all cursor-pointer ${saving
-                ? "bg-gray-300 cursor-not-allowed"
-                : "bg-blue-600 hover:bg-blue-700 shadow-md active:scale-[0.98]"
-                }`}
+              className={`mt-4 w-full py-2.5 rounded-md font-medium text-[10px] uppercase tracking-[0.15em] text-white transition-all cursor-pointer ${
+                saving
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-blue-600 hover:bg-blue-700 shadow-md active:scale-[0.98]"
+              }`}
             >
               {saving ? "Saving..." : "Apply Settings"}
             </button>
@@ -1558,8 +2167,11 @@ const SettingsModal = ({
                   type="text"
                   value={machineIp}
                   onChange={(e) => setMachineIp(e.target.value)}
-                  className={`w-full px-4 py-3 border rounded-md text-xs font-mono outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-200 focus:border-blue-900' : 'bg-white border-gray-200 text-gray-800 focus:border-blue-500'
-                    }`}
+                  className={`w-full px-4 py-3 border rounded-md text-xs font-mono outline-none transition-all ${
+                    isDarkMode
+                      ? "bg-slate-950 border-slate-800 text-slate-200 focus:border-blue-900"
+                      : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                  }`}
                   placeholder="192.168.1.222"
                 />
               </div>
@@ -1571,8 +2183,11 @@ const SettingsModal = ({
                   type="number"
                   value={machinePort}
                   onChange={(e) => setMachinePort(e.target.value)}
-                  className={`w-full px-4 py-3 border rounded-md text-xs font-mono outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-200 focus:border-blue-900' : 'bg-white border-gray-200 text-gray-800 focus:border-blue-500'
-                    }`}
+                  className={`w-full px-4 py-3 border rounded-md text-xs font-mono outline-none transition-all ${
+                    isDarkMode
+                      ? "bg-slate-950 border-slate-800 text-slate-200 focus:border-blue-900"
+                      : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                  }`}
                   placeholder="4370"
                 />
               </div>
@@ -1588,29 +2203,42 @@ const SettingsModal = ({
               Public Holidays
             </h3>
 
-            <div className={`p-5 rounded-md border mb-6 space-y-4 ${isDarkMode ? 'bg-slate-950/40 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+            <div
+              className={`p-5 rounded-md border mb-6 space-y-4 ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-100"}`}
+            >
               <div className="grid grid-cols-1 gap-3">
                 <input
                   type="text"
                   placeholder="Event Name (e.g. Eid)"
-                  className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-200 placeholder:text-slate-600 focus:border-blue-900' : 'bg-white border-gray-200 text-gray-800 focus:border-blue-500'
-                    }`}
+                  className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
+                    isDarkMode
+                      ? "bg-slate-900 border-slate-800 text-slate-200 placeholder:text-slate-600 focus:border-blue-900"
+                      : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                  }`}
                   value={newHolidayName}
                   onChange={(e) => setNewHolidayName(e.target.value)}
                 />
                 <input
                   type="date"
-                  className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900' : 'bg-white border-gray-200 text-gray-800 focus:border-blue-500'
-                    }`}
+                  className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
+                    isDarkMode
+                      ? "bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900"
+                      : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                  }`}
                   value={newHolidayDate}
                   onChange={(e) => setNewHolidayDate(e.target.value)}
                 />
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap">Optional Range End:</span>
+                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                    Optional Range End:
+                  </span>
                   <input
                     type="date"
-                    className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900' : 'bg-white border-gray-200 text-gray-800 focus:border-blue-500'
-                      }`}
+                    className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
+                      isDarkMode
+                        ? "bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900"
+                        : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                    }`}
                     value={newHolidayEndDate}
                     onChange={(e) => setNewHolidayEndDate(e.target.value)}
                   />
@@ -1619,7 +2247,11 @@ const SettingsModal = ({
               <button
                 onClick={() => {
                   if (newHolidayName && newHolidayDate) {
-                    onAddHoliday(newHolidayName, newHolidayDate, newHolidayEndDate || newHolidayDate);
+                    onAddHoliday(
+                      newHolidayName,
+                      newHolidayDate,
+                      newHolidayEndDate || newHolidayDate,
+                    );
                     setNewHolidayName("");
                     setNewHolidayDate("");
                     setNewHolidayEndDate("");
@@ -1640,16 +2272,26 @@ const SettingsModal = ({
               {holidays.map((h) => (
                 <div
                   key={h._id}
-                  className={`flex justify-between items-center p-4 rounded-md border transition-all shadow-sm ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:border-slate-700' : 'bg-white border-gray-100 hover:border-gray-200'
-                    }`}
+                  className={`flex justify-between items-center p-4 rounded-md border transition-all shadow-sm ${
+                    isDarkMode
+                      ? "bg-slate-900 border-slate-800 hover:border-slate-700"
+                      : "bg-white border-gray-100 hover:border-gray-200"
+                  }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-md flex items-center justify-center font-semibold text-xs ${isDarkMode ? 'bg-rose-900/20 text-rose-400' : 'bg-pink-50 text-pink-500'
-                      }`}>
+                    <div
+                      className={`w-10 h-10 rounded-md flex items-center justify-center font-semibold text-xs ${
+                        isDarkMode
+                          ? "bg-rose-900/20 text-rose-400"
+                          : "bg-pink-50 text-pink-500"
+                      }`}
+                    >
                       {new Date(h.date).getDate()}
                     </div>
                     <div>
-                      <div className={`font-medium text-[11px] uppercase tracking-tight ${isDarkMode ? 'text-slate-200' : 'text-gray-800'}`}>
+                      <div
+                        className={`font-medium text-[11px] uppercase tracking-tight ${isDarkMode ? "text-slate-200" : "text-gray-800"}`}
+                      >
                         {h.name}
                       </div>
                       <div className="text-[10px] text-gray-500 font-semibold uppercase tracking-widest mt-0.5">
@@ -1662,7 +2304,7 @@ const SettingsModal = ({
                   </div>
                   <button
                     onClick={() => onDeleteHoliday(h._id)}
-                    className={`w-9 h-9 rounded-md flex items-center justify-center transition-all border cursor-pointer ${isDarkMode ? 'bg-rose-950/30 border-rose-900/30 text-rose-400 hover:bg-rose-900' : 'bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border-red-100'}`}
+                    className={`w-9 h-9 rounded-md flex items-center justify-center transition-all border cursor-pointer ${isDarkMode ? "bg-rose-950/30 border-rose-900/30 text-rose-400 hover:bg-rose-900" : "bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border-red-100"}`}
                     title="Delete Exception"
                   >
                     <FaTrash size={12} />
@@ -1677,7 +2319,4 @@ const SettingsModal = ({
   );
 };
 
-
-
 export default AdminAttendance;
-

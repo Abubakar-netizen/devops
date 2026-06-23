@@ -102,13 +102,13 @@ const ManageRequests = () => {
             <div className="max-w-[1400px] mx-auto">
                 {/* Header & Controls */}
                 <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 mb-8">
-                    <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-sm flex items-center justify-center text-orange-500 border-2 transition-all duration-500 shadow-xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-orange-50'}`}>
+                    <div className={`flex items-center gap-4`}>
+                        <div className={`w-12 h-12 border-none flex items-center justify-center text-orange-500 transition-all duration-500 shadow-xl ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-orange-50'}`}>
                             <FaExclamationTriangle size={20} />
                         </div>
                         <div>
-                            <h1 className={`text-base font-medium tracking-tight leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Manage Requests</h1>
-                            <p className="text-[10px] mt-2 italic">Review and respond to organizational tickets</p>
+                            <h1 className={`text-lg font-medium tracking-tight leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Manage Requests</h1>
+                            <p className="text-xs mt-2 italic">Review and respond to organizational tickets</p>
                         </div>
                     </div>
 
@@ -131,7 +131,7 @@ const ManageRequests = () => {
                                 <button
                                     key={status}
                                     onClick={() => setFilter(status)}
-                                    className={`px-3 py-1 rounded-sm text-[9px] transition-all cursor-pointer border-none ${filter === status
+                                    className={`px-3 py-1 transition-all cursor-pointer border-none ${filter === status
                                         ? "bg-blue-600 text-white shadow-md"
                                         : "text-gray-500 hover:text-blue-500 bg-transparent"
                                         }`}
@@ -156,66 +156,66 @@ const ManageRequests = () => {
                         </div>
                     ) : (
                         filteredRequests.map((req) => (
-                            <div
+<div
                                 key={req._id}
-                                className={`group p-4 rounded-md border transition-all duration-300 flex flex-col justify-between ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:border-blue-900/50' : 'bg-white border-gray-100 shadow-md shadow-blue-900/5 hover:shadow-blue-900/10 hover:border-blue-200'}`}
+                                className={`group p-4 border transition-all duration-300 flex flex-col justify-between ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:border-blue-900/50' : 'bg-white border-gray-100 shadow-md shadow-blue-900/5 hover:shadow-blue-900/10 hover:border-blue-200'}`}
                             >
                                 <div>
                                     <div className="flex justify-between items-start mb-4">
-                                        <div className={`px-3 py-1 rounded-sm border text-[9px] ${getPriorityStyle(req.priority)}`}>
+                                        <div className={`px-3 py-1 border text-xs ${getPriorityStyle(req.priority)}`}>
                                             {req.priority}
                                         </div>
-                                            <span className={`text-[9px] ${req.status === 'Approved' ? 'text-emerald-500' : req.status === 'Rejected' ? 'text-rose-500' : 'text-amber-500'
+                                            <span className={`text-xs ${req.status === 'Approved' ? 'text-emerald-500' : req.status === 'Rejected' ? 'text-rose-500' : 'text-amber-500'
                                             }`}>
                                             {req.status}
                                         </span>
                                         <button
                                             onClick={() => handleDelete(req._id)}
-                                            className={`p-2 rounded-md transition-colors border-none cursor-pointer ${isDarkMode ? 'hover:bg-slate-800 text-slate-500 hover:text-rose-500' : 'hover:bg-rose-50 text-gray-400 hover:text-rose-600'}`}
+                                            className={`p-2 transition-colors border-none cursor-pointer ${isDarkMode ? 'hover:bg-slate-800 text-slate-500 hover:text-rose-500' : 'hover:bg-rose-50 text-gray-400 hover:text-rose-600'}`}
                                             title="Delete Request"
                                         >
                                             <FaTrashAlt size={10} />
                                         </button>
                                     </div>
 
-<h3 className={`text-base font-semibold mb-1.5 tracking-tight line-clamp-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+<h3 className={`text-lg font-medium mb-1.5 tracking-tight line-clamp-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                                             {req.subject}
                                         </h3>
-                                    <p className={`text-[11px] font-medium leading-relaxed mb-4 italic line-clamp-3 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                                        "{req.description}"
-                                    </p>
-
-                                    <div className={`flex items-center gap-2.5`}>
-                                        <div className={`w-6 h-6 rounded-sm flex items-center justify-center ${isDarkMode ? 'bg-slate-950 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
-                                            <FaUserCircle size={12} />
-                                        </div>
-                                        <div>
-                                            <p className={`text-[10px] tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{req.employee?.name || "Unknown"}</p>
-                                            <p className="text-[9px] text-gray-500">{req.employee?.department || "General"}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-2.5">
-                                        <div className={`w-6 h-6 rounded-sm flex items-center justify-center ${isDarkMode ? 'bg-slate-950 text-purple-400' : 'bg-purple-50 text-purple-600'}`}>
-                                            <FaCalendarAlt size={12} />
-                                        </div>
-                                            <p className="text-[9px] text-gray-500">
-                                            {new Date(req.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                        <p className={`text-xs leading-relaxed mb-4 italic line-clamp-3 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                                            "{req.description}"
                                         </p>
-                                    </div>
+
+                                        <div className={`flex items-center gap-2.5`}>
+                                            <div className={`w-6 h-6 flex items-center justify-center ${isDarkMode ? 'bg-slate-950 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+                                                <FaUserCircle size={12} />
+                                            </div>
+                                            <div>
+                                                <p className={`text-xs tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{req.employee?.name || "Unknown"}</p>
+                                                <p className="text-xs text-gray-500">{req.employee?.department || "General"}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2.5">
+                                            <div className={`w-6 h-6 flex items-center justify-center ${isDarkMode ? 'bg-slate-950 text-purple-400' : 'bg-purple-50 text-purple-600'}`}>
+                                                <FaCalendarAlt size={12} />
+                                            </div>
+                                                <p className="text-xs text-gray-500">
+                                                    {new Date(req.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                                </p>
+                                        </div>
                                 </div>
 
                                 {req.status === "Pending" ? (
                                     <div className="flex gap-2 mt-auto">
                                         <button
                                             onClick={() => setSelectedRequest(req)}
-                                            className="flex-1 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[9px] shadow-md active:scale-95 transition-all border-none cursor-pointer"
+                                            className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs shadow-md active:scale-95 transition-all border-none cursor-pointer"
                                         >
                                             Take Action
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className={`p-3 rounded-md border text-[11px] mt-auto ${isDarkMode ? 'bg-slate-950/40 border-slate-800 text-slate-400' : 'bg-gray-50 border-gray-100 text-gray-500'}`}>
-                                        <span className="uppercase text-[8px] block mb-0.5">Feedback:</span>
+                                    <div className={`p-3 border text-xs mt-auto ${isDarkMode ? 'bg-slate-950/40 border-slate-800 text-slate-400' : 'bg-gray-50 border-gray-100 text-gray-500'}`}>
+                                        <span className="uppercase text-xs block mb-0.5">Feedback:</span>
                                         {req.feedback || "Approved without comments."}
                                     </div>
                                 )}

@@ -726,7 +726,7 @@ const AdminEmployee = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 md:gap-3">
                   <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Full Legal Name
                      </label>
                      <input
@@ -740,7 +740,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Username / ID
                      </label>
                      <input
@@ -754,7 +754,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Secure Access Key
                      </label>
                      <input
@@ -769,7 +769,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Department
                      </label>
                      <select
@@ -788,7 +788,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Designation
                      </label>
                      <input
@@ -801,7 +801,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Account Status
                      </label>
                      <select
@@ -816,7 +816,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Required Impact (Hrs)
                      </label>
                      <input
@@ -833,7 +833,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Biometric ID
                      </label>
                      <input
@@ -847,7 +847,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Shift Activation
                      </label>
                      <input
@@ -861,7 +861,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                        Shift Deactivation
                      </label>
                      <input
@@ -875,7 +875,7 @@ const AdminEmployee = () => {
                    </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                    <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                       Time Table Picture
                     </label>
                     <div className="flex items-center gap-4">
@@ -908,7 +908,7 @@ const AdminEmployee = () => {
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                    <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                       Neural Interface (Email)
                     </label>
                     <input
@@ -922,7 +922,7 @@ const AdminEmployee = () => {
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                    <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
                       Primary Comms (Phone)
                     </label>
                     <input
@@ -935,7 +935,7 @@ const AdminEmployee = () => {
                   </div>
 
                    <div className="col-span-2">
-                     <label className="block text-[9px] font-black text-rose-500 uppercase tracking-widest mb-3 ml-2">
+                     <label className="block text-[10px] font-semibold text-white uppercase tracking-widest mb-3 ml-2">
                        Emergency Liaison
                      </label>
                      <input
@@ -948,7 +948,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-2">
-                     <label className="block text-[9px] font-black text-rose-500 uppercase tracking-widest mb-3 ml-2">
+                     <label className="block text-[10px] font-semibold text-white uppercase tracking-widest mb-3 ml-2">
                        Distress Frequency
                      </label>
                      <input
@@ -962,13 +962,13 @@ const AdminEmployee = () => {
                   <div className="col-span-1 sm:col-span-4 pt-4">
                     <div className="flex items-center gap-4 mb-6">
                       <div className="h-[1px] flex-1 bg-slate-800/50"></div>
-                      <p className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.4em]">Performance Evaluation</p>
+                      <p className="text-[9px] font-bold text-white uppercase tracking-[0.4em]">Performance Evaluation</p>
                       <div className="h-[1px] flex-1 bg-slate-800/50"></div>
                     </div>
                   </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Organizational Level</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Organizational Level</label>
                      <select
                        name="level"
                        value={formData.level}
@@ -985,7 +985,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Attrition Risk</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Attrition Risk</label>
                      <select
                        name="riskLevel"
                        value={formData.riskLevel}
@@ -999,7 +999,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[9px] font-black text-indigo-500 uppercase tracking-widest mb-3 ml-2">Global Score (/10)</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Global Score (/10)</label>
                      <input
                        type="number" step="0.1" max="10" min="0"
                        name="overallScore"
@@ -1010,7 +1010,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Recommended Shift</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Recommended Shift</label>
                      <input
                        name="recommendedShift"
                        value={formData.recommendedShift}
@@ -1020,7 +1020,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-4">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Tech Stack (Comma Separated)</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Tech Stack (Comma Separated)</label>
                      <input
                        name="techStack"
                        value={formData.techStack}
@@ -1031,7 +1031,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-2">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Core Strengths</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Core Strengths</label>
                      <textarea
                        name="coreStrengths"
                        value={formData.coreStrengths}
@@ -1041,7 +1041,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-2">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Weak Areas</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Weak Areas</label>
                      <textarea
                        name="weakAreas"
                        value={formData.weakAreas}
@@ -1051,7 +1051,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-2">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Learning Focus</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Learning Focus</label>
                      <textarea
                        name="learningFocus"
                        value={formData.learningFocus}
@@ -1077,7 +1077,7 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-4">
-                     <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Manager Notes (Confidential)</label>
+                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Manager Notes (Confidential)</label>
                      <textarea
                        name="managerNotes"
                        value={formData.managerNotes}

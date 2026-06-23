@@ -3119,34 +3119,34 @@ const Dashboard = ({ employeeId }) => {
         {isSelfAssignModalOpen && (
           <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
             <div
-              className={`w-full max-w-6xl rounded-lg shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-100"}`}
+              className={`w-full max-w-3xl rounded-lg shadow-2xl border flex flex-col overflow-hidden animate-in zoom-in-95 duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-100"}`}
             >
               <div
-                className={`p-4 border-b flex justify-between items-center ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-slate-50/50 border-slate-100"}`}
+                className={`p-3 border-b flex justify-between items-center ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-slate-50/50 border-slate-100"}`}
               >
                 <div>
                   <h3
-                    className={`text-lg font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                    className={`text-base font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}
                   >
                     Self-Assign Task <span className="text-blue-500">- {user?.fullName}</span>
                   </h3>
                 </div>
                 <button
                   onClick={() => setIsSelfAssignModalOpen(false)}
-                  className="text-gray-500 hover:text-rose-500 transition-colors bg-transparent border-none cursor-pointer p-2"
+                  className="text-gray-500 hover:text-rose-500 transition-colors bg-transparent border-none cursor-pointer p-1.5"
                 >
-                  <FaTimes size={18} />
+                  <FaTimes size={14} />
                 </button>
               </div>
 
               <form
                 onSubmit={handleSelfAssign}
-                className="p-6 space-y-4 overflow-y-auto max-h-[80vh]"
+                className="p-4 space-y-3 overflow-y-auto max-h-[80vh]"
               >
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1">
                     <label
-                      className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                      className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                     >
                       Task Title
                     </label>
@@ -3155,13 +3155,13 @@ const Dashboard = ({ employeeId }) => {
                       required
                       value={selfAssignTitle}
                       onChange={(e) => setSelfAssignTitle(e.target.value)}
-                      className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                      className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                       placeholder="High-level objectives..."
                     />
                   </div>
                   <div className="space-y-1">
                     <label
-                      className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                      className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                     >
                       Due Date & Time
                     </label>
@@ -3170,12 +3170,12 @@ const Dashboard = ({ employeeId }) => {
                       required
                       value={selfAssignDate}
                       onChange={(e) => setSelfAssignDate(e.target.value)}
-                      className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                      className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                     />
                   </div>
                   <div className="space-y-1">
                     <label
-                      className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                      className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                     >
                       Client
                     </label>
@@ -3187,7 +3187,7 @@ const Dashboard = ({ employeeId }) => {
                         setSelfAssignProject("");
                         setSelfAssignMilestone("");
                       }}
-                      className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                      className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                     >
                       <option value="">Choose Client...</option>
                       {clients.map((c) => (
@@ -3199,7 +3199,7 @@ const Dashboard = ({ employeeId }) => {
                   </div>
                   <div className="space-y-1">
                     <label
-                      className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                      className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                     >
                       Project
                     </label>
@@ -3215,7 +3215,7 @@ const Dashboard = ({ employeeId }) => {
                           }
                         }
                       }}
-                      className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                      className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                     >
                       <option value="">General / Internal</option>
                       {selfAssignClient
@@ -3242,7 +3242,7 @@ const Dashboard = ({ employeeId }) => {
                     <>
                       <div className="space-y-1">
                         <label
-                          className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                          className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                         >
                           Milestone
                         </label>
@@ -3250,7 +3250,7 @@ const Dashboard = ({ employeeId }) => {
                           required
                           value={selfAssignMilestone}
                           onChange={(e) => setSelfAssignMilestone(e.target.value)}
-                          className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                          className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                         >
                           <option value="">Choose Milestone...</option>
                           {projects
@@ -3264,7 +3264,7 @@ const Dashboard = ({ employeeId }) => {
                       </div>
                       <div className="space-y-1">
                         <label
-                          className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                          className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                         >
                           Weightage (%)
                         </label>
@@ -3276,7 +3276,7 @@ const Dashboard = ({ employeeId }) => {
                           onChange={(e) =>
                             setSelfAssignWeightage(Number(e.target.value))
                           }
-                          className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                          className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                           placeholder="0-100"
                         />
                       </div>
@@ -3286,7 +3286,7 @@ const Dashboard = ({ employeeId }) => {
                   {!selfAssignProject && (
                     <div className="space-y-1">
                       <label
-                        className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                        className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                       >
                         Weightage (%)
                       </label>
@@ -3298,7 +3298,7 @@ const Dashboard = ({ employeeId }) => {
                         onChange={(e) =>
                           setSelfAssignWeightage(Number(e.target.value))
                         }
-                        className={`w-full px-4 py-3 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                        className={`w-full px-3 py-2 rounded-lg border outline-none font-medium transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                         placeholder="0-100"
                       />
                     </div>
@@ -3307,22 +3307,22 @@ const Dashboard = ({ employeeId }) => {
 
                 <div className="space-y-1">
                   <label
-                    className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                    className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                   >
                     Description
                   </label>
                   <textarea
                     value={selfAssignDesc}
                     onChange={(e) => setSelfAssignDesc(e.target.value)}
-                    rows={2}
-                    className={`w-full px-4 py-3 rounded-lg border outline-none text-xs transition-all focus:ring-2 focus:ring-blue-500 min-h-[80px] ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                    rows={1}
+                    className={`w-full px-3 py-2 rounded-lg border outline-none text-[11px] transition-all focus:ring-2 focus:ring-blue-500 ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                     placeholder="Enter detailed directives..."
                   />
                 </div>
 
-                <div className="space-y-2 pt-2">
+                <div className="space-y-1 pt-1">
                   <label
-                    className={`text-xs font-medium flex items-center justify-between ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
+                    className={`text-[11px] font-medium flex items-center justify-between ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}
                   >
                     Sub-Tasks (Bullet Points)
                     <button
@@ -3332,7 +3332,7 @@ const Dashboard = ({ employeeId }) => {
                       }
                       className="text-blue-500 hover:text-blue-600 transition-colors"
                     >
-                      <FaPlus size={14} />
+                      <FaPlus size={12} />
                     </button>
                   </label>
                   {selfAssignChecklist.map((bullet, idx) => (
@@ -3344,7 +3344,7 @@ const Dashboard = ({ employeeId }) => {
                       <input
                         type="text"
                         placeholder={`Task detail ${idx + 1}...`}
-                        className={`flex-grow px-4 py-2 rounded-lg border outline-none text-xs ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                        className={`flex-grow px-3 py-1.5 rounded-lg border outline-none text-[11px] ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                         value={bullet}
                         onChange={(e) => {
                           const newBullets = [...selfAssignChecklist];
@@ -3359,9 +3359,9 @@ const Dashboard = ({ employeeId }) => {
                             selfAssignChecklist.filter((_, i) => i !== idx),
                           )
                         }
-                        className="text-red-400 hover:text-red-500 p-2"
+                        className="text-red-400 hover:text-red-500 p-1.5"
                       >
-                        <FaTrash size={14} />
+                        <FaTrash size={12} />
                       </button>
                     </div>
                   ))}
@@ -3374,17 +3374,17 @@ const Dashboard = ({ employeeId }) => {
                   )}
                 </div>
 
-                <div className="flex gap-4 pt-4">
+                <div className="flex gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => setIsSelfAssignModalOpen(false)}
-                    className={`flex-1 px-6 py-3 font-bold rounded-2xl transition-all ${isDarkMode ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                    className={`flex-1 px-4 py-2 font-bold rounded-lg transition-all ${isDarkMode ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-900/20 active:scale-95 transition-all"
+                    className="flex-1 px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 shadow-md shadow-blue-900/20 active:scale-95 transition-all"
                   >
                     Send Request
                   </button>
