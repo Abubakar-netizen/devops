@@ -688,7 +688,7 @@ const AdminEmployee = () => {
       {/* Main Modal (Add/Edit) */}
       {showModal && (
         <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center z-[110] animate-fadeIn p-0 sm:p-4 overflow-y-auto">
-          <div className={`w-full h-full sm:h-auto sm:max-w-3xl sm:rounded-[18px] shadow-2xl p-0 overflow-hidden transform scale-100 transition-all border-none sm:border flex flex-col sm:max-h-[90vh] ${isDarkMode ? 'bg-slate-900 sm:border-slate-800' : 'bg-white sm:border-gray-50'
+          <div className={`w-full h-full sm:h-auto sm:max-w-3xl sm:rounded-lg shadow-2xl p-0 overflow-hidden transform scale-100 transition-all border-none sm:border flex flex-col sm:max-h-[90vh] ${isDarkMode ? 'bg-slate-900 sm:border-slate-800' : 'bg-white sm:border-gray-50'
             }`}>
             <div
               className={`px-6 py-4 text-white flex justify-between items-center transition-all duration-500 ${isEditMode ? (isDarkMode ? "bg-amber-900/40 border-b border-amber-900/30" : "bg-amber-600") : (isDarkMode ? "bg-blue-900/40 border-b border-blue-900/30" : "bg-blue-600")
@@ -711,7 +711,7 @@ const AdminEmployee = () => {
                 ✕
               </button>
             </div>
-            <div className="p-6 sm:p-8 overflow-y-auto flex-1 custom-scrollbar">
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1 custom-scrollbar">
               {error && (
                 <div className="mb-8 p-4 bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[9px] font-black uppercase tracking-widest rounded-md text-center">
                   Error: {error}
@@ -723,8 +723,8 @@ const AdminEmployee = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 md:gap-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 md:gap-3">
                   <div className="col-span-1">
                      <label className="block text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
                        Full Legal Name
@@ -1036,7 +1036,7 @@ const AdminEmployee = () => {
                        name="coreStrengths"
                        value={formData.coreStrengths}
                        onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
                      />
                    </div>
 
@@ -1046,7 +1046,7 @@ const AdminEmployee = () => {
                        name="weakAreas"
                        value={formData.weakAreas}
                        onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
                      />
                    </div>
 
@@ -1056,21 +1056,22 @@ const AdminEmployee = () => {
                        name="learningFocus"
                        value={formData.learningFocus}
                        onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
                      />
                    </div>
 
                    <div className="col-span-2">
-                     <div className={`flex items-center justify-between p-6 rounded-md border ${isDarkMode ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-indigo-50 border-indigo-100'}`}>
+                     <label className="block text-[8px] font-black text-transparent uppercase tracking-widest mb-1.5 ml-1 select-none">Spacer</label>
+                     <div className={`flex items-center justify-between p-4 h-16 rounded-sm border shadow-md ${isDarkMode ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-indigo-50 border-indigo-100'}`}>
                          <div>
-                             <p className={`text-[13px] font-black ${isDarkMode ? 'text-white' : 'text-indigo-900'}`}>Mark as Promotion Ready</p>
-                             <p className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Priority candidate for next cycle</p>
+                             <p className={`text-[11px] font-black ${isDarkMode ? 'text-white' : 'text-indigo-900'}`}>Mark as Promotion Ready</p>
+                             <p className="text-[8px] text-slate-500 uppercase font-bold tracking-widest mt-0.5">Priority candidate for next cycle</p>
                          </div>
                          <input
                              type="checkbox"
                              checked={formData.promotionReady}
                              onChange={(e) => setFormData({...formData, promotionReady: e.target.checked})}
-                             className="w-6 h-6 accent-indigo-600 cursor-pointer"
+                             className="w-5 h-5 accent-indigo-600 cursor-pointer"
                          />
                      </div>
                    </div>
@@ -1081,12 +1082,12 @@ const AdminEmployee = () => {
                        name="managerNotes"
                        value={formData.managerNotes}
                        onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl h-24 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
                      />
                    </div>
                 </div>
 
-                <div className="pt-8 flex flex-col sm:flex-row gap-4">
+                <div className="pt-4 flex flex-col sm:flex-row gap-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -1094,14 +1095,14 @@ const AdminEmployee = () => {
                       setIsEditMode(false);
                       setEditingId(null);
                     }}
-                    className={`flex-1 px-8 py-5 rounded-md font-semibold uppercase text-[9px] tracking-[0.2em] transition-all cursor-pointer ${isDarkMode ? 'bg-slate-950 text-slate-500 hover:bg-black hover:text-slate-400 border border-slate-800 shadow-xl' : 'text-gray-400 bg-white border border-gray-100 hover:bg-gray-50 shadow-xl'
+                    className={`flex-1 px-6 py-3 rounded-sm font-semibold uppercase text-[9px] tracking-[0.2em] transition-all cursor-pointer ${isDarkMode ? 'bg-slate-950 text-slate-500 hover:bg-black hover:text-slate-400 border border-slate-800 shadow-md' : 'text-gray-400 bg-white border border-gray-100 hover:bg-gray-50 shadow-md'
                       }`}
                   >
                     ABORT
                   </button>
                   <button
                     type="submit"
-                    className={`flex-1 px-8 py-5 text-white rounded-md font-semibold uppercase text-[9px] tracking-[0.4em] shadow-2xl transition-all active:scale-95 cursor-pointer border-none ${isEditMode
+                    className={`flex-1 px-6 py-3 text-white rounded-sm font-semibold uppercase text-[9px] tracking-[0.4em] shadow-md transition-all active:scale-95 cursor-pointer border-none ${isEditMode
                       ? "bg-amber-600 hover:bg-amber-700 shadow-amber-950/40"
                       : "bg-blue-600 hover:bg-blue-700 shadow-blue-950/40"
                       }`}

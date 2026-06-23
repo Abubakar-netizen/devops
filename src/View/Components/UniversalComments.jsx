@@ -97,7 +97,7 @@ const UniversalComments = ({ type, id, user }) => {
   };
 
   return (
-    <div className={`flex flex-col h-[450px] rounded-2xl overflow-hidden border transition-colors duration-300 relative ${isDarkMode ? "bg-slate-900/40 border-white/5" : "bg-white border-gray-200 shadow-sm"
+    <div className={`flex flex-col h-[450px] rounded-xl overflow-hidden border transition-colors duration-300 relative ${isDarkMode ? "bg-slate-900/40 border-white/5" : "bg-white border-gray-200 shadow-sm"
       }`}>
       <div
         ref={scrollRef}
@@ -154,7 +154,7 @@ const UniversalComments = ({ type, id, user }) => {
                   )}
                 </div>
                 <div
-                  className={`max-w-[85%] p-3.5 rounded-2xl text-sm leading-relaxed transition-all shadow-sm ${isMe
+                  className={`max-w-[85%] p-3.5 rounded-lg text-sm leading-relaxed transition-all shadow-sm ${isMe
                     ? "bg-blue-600 text-white rounded-tr-none shadow-blue-900/10"
                     : isDarkMode
                       ? "bg-slate-800 text-slate-200 rounded-tl-none border border-white/5"
@@ -179,7 +179,7 @@ const UniversalComments = ({ type, id, user }) => {
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
           placeholder={`Add a note to this ${type}...`}
-          className={`flex-1 border rounded-xl px-4 py-3 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${isDarkMode
+          className={`flex-1 border rounded-lg px-4 py-3 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${isDarkMode
             ? "bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-blue-500/50 focus:bg-white/10"
             : "bg-white border-gray-200 text-gray-800 placeholder:text-gray-400 focus:border-blue-500"
             }`}
@@ -188,7 +188,7 @@ const UniversalComments = ({ type, id, user }) => {
         <button
           type="submit"
           disabled={loading || !newComment.trim()}
-          className="bg-blue-600 hover:bg-blue-500 text-white px-5 rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-900/10 active:scale-95 disabled:opacity-30 flex items-center justify-center cursor-pointer"
+          className="bg-blue-600 hover:bg-blue-500 text-white px-5 rounded-lg text-sm font-bold transition-all shadow-lg shadow-blue-900/10 active:scale-95 disabled:opacity-30 flex items-center justify-center cursor-pointer"
         >
           {loading ? "..." : <FaPaperPlane />}
         </button>
