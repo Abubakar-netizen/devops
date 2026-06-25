@@ -61,8 +61,6 @@ const AdminEmployee = () => {
     designation: "Employee",
     department: "",
     dailyRequiredHours: 8,
-    shiftStart: "09:30",
-    shiftEnd: "18:30",
     email: "",
     phoneNumber: "",
     emergencyContactName: "",
@@ -149,8 +147,6 @@ const AdminEmployee = () => {
       designation: "Employee",
       department: "",
       dailyRequiredHours: 8,
-      shiftStart: "09:30",
-      shiftEnd: "18:30",
       machineId: "",
       email: "",
       phoneNumber: "",
@@ -187,8 +183,6 @@ const AdminEmployee = () => {
       designation: emp.designation || "Employee",
       department: emp.department?._id || emp.department || "",
       dailyRequiredHours: emp.currentDailyRequiredHours || 8,
-      shiftStart: emp.shiftStart || "09:30",
-      shiftEnd: emp.shiftEnd || "18:30",
       machineId: emp.machineId || "",
       email: emp.email || "",
       phoneNumber: emp.phoneNumber || "",
@@ -370,8 +364,8 @@ const AdminEmployee = () => {
       <div className={`rounded-md shadow-xl overflow-hidden border transition-all duration-300 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'} mb-6`}>
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className={`${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-gray-50 text-gray-400'} border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-100'} uppercase text-[8.5px] tracking-widest font-black`}>
+          <table className="w-full text-sm">
+            <thead className={`${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-gray-50 text-gray-400'} border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-100'} uppercase text-[9.5px] tracking-widest font-bold`}>
               <tr>
                 <th className="px-1 py-3 text-center">#</th>
                 <th className="px-1 py-3 text-left">Full Name</th>
@@ -392,7 +386,7 @@ const AdminEmployee = () => {
                   key={emp._id}
                   className={`transition-colors ${isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-blue-50/30'}`}
                 >
-                  <td className="px-1 py-3 text-center text-[11px] font-bold text-gray-500">
+                  <td className="px-1 py-3 text-center text-[12px] font-semibold text-slate-300">
                     {employees.indexOf(emp) + 1}
                   </td>
                   <td className="px-1 py-3">
@@ -401,35 +395,28 @@ const AdminEmployee = () => {
                         <img
                           src={`${API_BASE_URL}${emp.profilePicture}`}
                           alt={emp.fullName}
-                          className="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm"
+                          className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm"
                          onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`; }} />
                       ) : (
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold ${isDarkMode ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
+                         <div className={`w-9 h-9 rounded-full flex items-center justify-center text-[12px] font-semibold ${isDarkMode ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
                           {emp.fullName.charAt(0)}
                         </div>
                       )}
-                      <span className={`text-[11px] font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                      <span className={`text-[12px] font-semibold text-white`}>
                         {emp.fullName}
                       </span>
                     </div>
                   </td>
-                  <td className="px-1 py-3 text-center text-[11px] font-medium text-gray-500">
+                  <td className="px-1 py-3 text-center text-[12px] font-medium text-slate-300">
                     @{emp.username}
                   </td>
                   <td className="px-1 py-3 text-center">
-                    <span className="text-[11px] font-semibold text-gray-600 italic">
+                    <span className="text-[12px] font-medium text-slate-300 italic">
                       {emp.department?.name || (typeof emp.department === 'string' ? emp.department : "No Dept.")}
                     </span>
                   </td>
-                  <td className="px-2 py-3 text-center">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tight border ${emp.designation === "Admin" || emp.designation === "Super Admin"
-                          ? "bg-indigo-50 border-indigo-200 text-indigo-700"
-                          : "bg-emerald-50 border-emerald-200 text-emerald-700"
-                        }`}
-                    >
-                      {emp.designation || "Employee"}
-                    </span>
+                  <td className="px-2 py-3 text-center text-[12px] font-medium">
+                    {emp.designation || "Employee"}
                   </td>
 
                   <td className="px-1 py-3 text-center">
@@ -452,34 +439,34 @@ const AdminEmployee = () => {
                         />
                       </a>
                     ) : (
-                      <span className="text-[9px] text-gray-400 italic">No Table</span>
+                      <span className="text-[10px] text-slate-400 italic">No Table</span>
                     )}
                   </td>
 
-                  <td className="px-1 py-3 text-center text-gray-500 font-medium">
+                  <td className="px-1 py-3 text-center text-slate-300 font-medium">
                     <div className="flex items-center justify-center gap-1.5">
                       {(() => {
                         const status = attendanceData[emp._id];
                         let colorClass = "bg-gray-400";
-                        let textClass = "text-gray-500";
+                        let textClass = "text-slate-400";
                         let label = "Offline";
                         let animate = false;
 
                         if (status === "working") {
-                          colorClass = "bg-green-500";
-                          textClass = "text-green-600";
-                          label = "Active";
-                          animate = true;
+                            colorClass = "bg-green-500";
+                            textClass = "text-green-400";
+                            label = "Active";
+                            animate = true;
                         } else if (status === "break") {
-                          colorClass = "bg-yellow-500";
-                          textClass = "text-yellow-600";
-                          label = "On Break";
-                          animate = true;
+                            colorClass = "bg-yellow-500";
+                            textClass = "text-yellow-400";
+                            label = "Break";
+                            animate = true;
                         } else if (status === "leave") {
-                          colorClass = "bg-red-500";
-                          textClass = "text-red-600";
-                          label = "On Leave";
-                          animate = false;
+                            colorClass = "bg-red-500";
+                            textClass = "text-red-400";
+                            label = "Leave";
+                            animate = false;
                         }
 
                         return (
@@ -494,7 +481,7 @@ const AdminEmployee = () => {
                                 className={`relative inline-flex rounded-full h-1.5 w-1.5 ${colorClass}`}
                               ></span>
                             </span>
-                            <span className={`text-[8px] font-black uppercase ${textClass}`}>
+                             <span className={`text-[9.5px] font-bold uppercase ${textClass}`}>
                               {label}
                             </span>
                           </>
@@ -504,7 +491,7 @@ const AdminEmployee = () => {
                   </td>
 
                   <td className="px-1 py-3 text-center">
-                    <span className={`text-[10px] font-black ${(emp.overallScore || 0) >= 8 ? 'text-emerald-500' : (emp.overallScore || 0) < 5 ? 'text-rose-500' : 'text-amber-500'}`}>
+                    <span className={`text-[11px] font-bold ${(emp.overallScore || 0) >= 8 ? 'text-emerald-400' : (emp.overallScore || 0) < 5 ? 'text-rose-400' : 'text-amber-400'}`}>
                         {emp.overallScore || 0}/10
                     </span>
                   </td>
@@ -541,7 +528,7 @@ const AdminEmployee = () => {
                 <tr>
                   <td
                     colSpan="7"
-                    className="px-6 py-12 text-center text-gray-400 italic font-bold uppercase tracking-widest"
+                    className="px-6 py-12 text-center text-slate-400 italic font-semibold uppercase tracking-widest"
                   >
                     No employees found matching your search.
                   </td>
@@ -564,36 +551,30 @@ const AdminEmployee = () => {
                       className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
                      onError={(e) => { e.target.onerror = null; e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || emp.name || "User")}&background=random&color=fff&rounded=true`; }} />
                   ) : (
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-black text-xl ${isDarkMode ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
+                     <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl ${isDarkMode ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-600'}`}>
                       {emp.fullName.charAt(0)}
                     </div>
                   )}
-                  <div>
-                    <h4 className={`font-black tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{emp.fullName}</h4>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">@{emp.username}</p>
-                  </div>
+                   <div>
+                      <h4 className={`font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{emp.fullName}</h4>
+                   </div>
                 </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-[7px] font-black uppercase tracking-tight border ${emp.designation === "Admin" || emp.designation === "Super Admin"
-                    ? (isDarkMode ? "bg-purple-900/20 text-purple-400 border-purple-800" : "bg-purple-100 text-purple-700 border-purple-200")
-                    : (isDarkMode ? "bg-blue-900/20 text-blue-400 border-blue-800" : "bg-blue-100 text-blue-700 border-blue-200")
-                    }`}
-                >
+                <span className="text-[11px] font-semibold text-slate-300">
                   {emp.designation || "Employee"}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-dashed border-gray-100 dark:border-slate-800 mb-4">
                 <div>
-                  <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Sector & Role</p>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1">Sector & Role</p>
                   <p className={`text-xs font-bold italic ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>
                     {emp.department?.name || (typeof emp.department === 'string' ? emp.department : "No Dept.")}
                   </p>
-                  <p className={`text-[9px] font-bold mt-1 ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
+                  <p className={`text-[10px] font-semibold mt-1 ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
                     {emp.designation || "No Title"}
                   </p>
                   <p className="mt-1">
-                    <span className={`px-2 py-0.5 rounded text-[8px] font-bold ${emp.isActive !== false ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-rose-100 text-rose-700 border border-rose-200"}`}>
+                    <span className={`px-2 py-0.5 rounded text-[9.5px] font-semibold ${emp.isActive !== false ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-rose-100 text-rose-700 border border-rose-200"}`}>
                       {emp.isActive !== false ? "ACCOUNT ACTIVE" : "ACCOUNT INACTIVE"}
                     </span>
                   </p>
@@ -603,18 +584,18 @@ const AdminEmployee = () => {
                         href={`${API_BASE_URL}${emp.timeTablePicture}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-500 text-[9px] font-black uppercase tracking-widest hover:bg-blue-500/20 transition-all"
+                        className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-500 text-[9.5px] font-bold uppercase tracking-widest hover:bg-blue-500/20 transition-all"
                       >
                         <span>View Time Table</span>
                         <span>↗</span>
                       </a>
                     ) : (
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest opacity-40">No Timetable</span>
+                      <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest opacity-40">No Timetable</span>
                     )}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1 text-right">Status & KPI</p>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-right">Status & KPI</p>
                   <div className="flex flex-col items-end gap-1">
                     <div className="flex items-center gap-1.5">
                         {(() => {
@@ -625,30 +606,30 @@ const AdminEmployee = () => {
 
                         if (status === "working") {
                             colorClass = "bg-green-500";
-                            textClass = "text-green-600";
+                            textClass = "text-green-400";
                             label = "Active";
                         } else if (status === "break") {
                             colorClass = "bg-yellow-500";
-                            textClass = "text-yellow-600";
+                            textClass = "text-yellow-400";
                             label = "Break";
                         } else if (status === "leave") {
                             colorClass = "bg-red-500";
-                            textClass = "text-red-600";
+                            textClass = "text-red-400";
                             label = "Leave";
                         }
 
                         return (
                             <>
                             <span className={`w-1.5 h-1.5 rounded-full ${colorClass}`}></span>
-                            <span className={`text-[7.5px] font-black uppercase ${textClass}`}>{label}</span>
+                            <span className={`text-[8.5px] font-bold uppercase ${textClass}`}>{label}</span>
                             </>
                         );
                         })()}
                     </div>
-                    <span className={`text-[10px] font-black ${(emp.overallScore || 0) >= 8 ? 'text-emerald-500' : (emp.overallScore || 0) < 5 ? 'text-rose-500' : 'text-amber-500'}`}>
+                    <span className={`text-[11px] font-bold ${(emp.overallScore || 0) >= 8 ? 'text-emerald-400' : (emp.overallScore || 0) < 5 ? 'text-rose-400' : 'text-amber-400'}`}>
                         {emp.overallScore || 0}/10 Score
                     </span>
-                    <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${emp.riskLevel === 'High' ? 'bg-rose-500/10 text-rose-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                    <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${emp.riskLevel === 'High' ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
                         {emp.riskLevel} Risk
                     </span>
                   </div>
@@ -680,7 +661,7 @@ const AdminEmployee = () => {
             </div>
           ))}
           {filteredEmployees.length === 0 && (
-            <div className="py-20 text-center text-gray-500 font-bold uppercase tracking-widest">No matching personnel</div>
+            <div className="py-20 text-center text-slate-400 font-bold uppercase tracking-widest">No matching personnel</div>
           )}
         </div>
       </div>
@@ -691,13 +672,12 @@ const AdminEmployee = () => {
           <div className={`w-full h-full sm:h-auto sm:max-w-3xl sm:rounded-lg shadow-2xl p-0 overflow-hidden transform scale-100 transition-all border-none sm:border flex flex-col sm:max-h-[90vh] ${isDarkMode ? 'bg-slate-900 sm:border-slate-800' : 'bg-white sm:border-gray-50'
             }`}>
             <div
-              className={`px-6 py-4 text-white flex justify-between items-center transition-all duration-500 ${isEditMode ? (isDarkMode ? "bg-amber-900/40 border-b border-amber-900/30" : "bg-amber-600") : (isDarkMode ? "bg-blue-900/40 border-b border-blue-900/30" : "bg-blue-600")
+              className={`px-4 py-3 text-white flex justify-between items-center transition-all duration-500 ${isDarkMode ? "bg-blue-900/40 border-b border-blue-900/30" : "bg-blue-700"
                 }`}
             >
               <div>
-                <p className="text-[8px] font-black uppercase tracking-[0.4em] opacity-60 mb-1">Personnel Ledger</p>
-                <h2 className="text-base sm:text-lg font-semibold tracking-tighter">
-                  {isEditMode ? "Edit Employee" : "Add Employee"}
+                <h2 className="text-base sm:text-lg font-medium tracking-tight">
+                  {isEditMode ? `Edit - ${editingId ? (employees.find(e => e._id === editingId)?.fullName || "Employee") : "Employee"}` : "Add Employee"}
                 </h2>
               </div>
               <button
@@ -706,274 +686,242 @@ const AdminEmployee = () => {
                   setIsEditMode(false);
                   setEditingId(null);
                 }}
-                className="bg-white/10 hover:bg-white/20 p-3 rounded-md transition-all cursor-pointer active:scale-90"
+                className="bg-white/10 hover:bg-white/20 p-2 rounded-md transition-all cursor-pointer active:scale-90"
               >
                 ✕
               </button>
             </div>
             <div className="p-4 sm:p-5 overflow-y-auto flex-1 custom-scrollbar">
               {error && (
-                <div className="mb-8 p-4 bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[9px] font-black uppercase tracking-widest rounded-md text-center">
+                <div className="mb-6 p-4 bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[10px] font-medium uppercase tracking-widest rounded-md text-center">
                   Error: {error}
                 </div>
               )}
               {success && (
-                <div className="mb-8 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-[9px] font-black uppercase tracking-widest rounded-md text-center">
+                <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-[10px] font-medium uppercase tracking-widest rounded-md text-center">
                   Success: {success}
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 md:gap-3">
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-1.5 md:gap-2">
                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Full Legal Name
-                     </label>
-                     <input
-                       name="fullName"
-                       value={formData.fullName}
-                       onChange={handleChange}
-                       placeholder="E.g. Alexander Pierce"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50 focus:border-blue-200'}`}
-                       required
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Username / ID
-                     </label>
-                     <input
-                       name="username"
-                       value={formData.username}
-                       onChange={handleChange}
-                       placeholder="id_001"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                       required
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Secure Access Key
-                     </label>
-                     <input
-                       type="password"
-                       name="password"
-                       value={formData.password}
-                       onChange={handleChange}
-                       placeholder="••••••••"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                       required={!isEditMode}
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Department
-                     </label>
-                     <select
-                       name="department"
-                       value={formData.department}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:border-indigo-400 focus:shadow-2xl'}`}
-                     >
-                       <option value="">No Department</option>
-                       {departments.map((dept) => (
-                         <option key={dept._id} value={dept._id}>
-                           {dept.name}
-                         </option>
-                       ))}
-                     </select>
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Designation
-                     </label>
-                     <input
-                       name="designation"
-                       value={formData.designation}
-                       onChange={handleChange}
-                       placeholder="e.g. Senior Developer"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:border-indigo-400 focus:shadow-2xl'}`}
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Account Status
-                     </label>
-                     <select
-                       name="isActive"
-                       value={formData.isActive !== false ? "true" : "false"}
-                       onChange={(e) => setFormData({ ...formData, isActive: e.target.value === "true" })}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:border-indigo-400 focus:shadow-2xl'}`}
-                     >
-                       <option value="true">Active (Can Login)</option>
-                       <option value="false">Inactive (Cannot Login)</option>
-                     </select>
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Required Impact (Hrs)
-                     </label>
-                     <input
-                       type="number"
-                       name="dailyRequiredHours"
-                       value={formData.dailyRequiredHours || ""}
-                       onChange={handleChange}
-                       placeholder="8"
-                       min="1"
-                       max="24"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                       required
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Biometric ID
-                     </label>
-                     <input
-                       type="number"
-                       name="machineId"
-                       value={formData.machineId || ""}
-                       onChange={handleChange}
-                       placeholder="000"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Shift Activation
-                     </label>
-                     <input
-                       type="time"
-                       name="shiftStart"
-                       value={formData.shiftStart}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                       required
-                     />
-                   </div>
-
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                       Shift Deactivation
-                     </label>
-                     <input
-                       type="time"
-                       name="shiftEnd"
-                       value={formData.shiftEnd}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                       required
-                     />
-                   </div>
-
-                  <div className="col-span-2">
-                    <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                      Time Table Picture
-                    </label>
-                    <div className="flex items-center gap-4">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Full Legal Name
+                      </label>
                       <input
-                        type="file"
-                        onChange={(e) => setTimeTableFile(e.target.files[0])}
-                        className={`flex-1 px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleChange}
+                        placeholder="E.g. Alexander Pierce"
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                       required
+                     />
+                   </div>
+
+                   <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Username / ID
+                      </label>
+                      <input
+                        name="username"
+                        value={formData.username}
+                        onChange={handleChange}
+                        placeholder="id_001"
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
                       />
-                      {isEditMode && formData.timeTablePicture && (
-                        <a
-                          href={`${API_BASE_URL}${formData.timeTablePicture}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[9px] text-blue-500 font-bold hover:underline"
-                        >
-                          View Current
-                        </a>
-                      )}
                     </div>
-                  </div>
 
-                  {/* Tactical Roster (Off-Duty Days) removed as requested */}
-
-                  <div className="col-span-1 sm:col-span-4 pt-4">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="h-[1px] flex-1 bg-slate-800/50"></div>
-                      <p className="text-[9px] font-black text-blue-500 uppercase tracking-[0.4em]">Comms & Safety</p>
-                      <div className="h-[1px] flex-1 bg-slate-800/50"></div>
+                    <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Secure Access Key
+                      </label>
+                      <input
+                        type="password"
+                        name="password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        placeholder="••••••••"
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
                     </div>
-                  </div>
 
-                  <div className="col-span-2">
-                    <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                      Neural Interface (Email)
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="specialist@agency.com"
-                      className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                    />
-                  </div>
+                    <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Department
+                      </label>
+                      <select
+                        name="department"
+                        value={formData.department}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-indigo-500' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
+                      >
+                        <option value="">No Department</option>
+                        {departments.map((dept) => (
+                          <option key={dept._id} value={dept._id}>
+                            {dept.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                  <div className="col-span-2">
-                    <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">
-                      Primary Comms (Phone)
-                    </label>
-                    <input
-                      name="phoneNumber"
-                      value={formData.phoneNumber}
-                      onChange={handleChange}
-                      placeholder="+X XXX XXX XXXX"
-                      className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-50'}`}
-                    />
-                  </div>
+                    <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Designation
+                      </label>
+                      <input
+                        name="designation"
+                        value={formData.designation}
+                        onChange={handleChange}
+                        placeholder="e.g. Senior Developer"
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-indigo-500' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
+                      />
+                    </div>
 
-                   <div className="col-span-2">
-                     <label className="block text-[10px] font-semibold text-white uppercase tracking-widest mb-3 ml-2">
-                       Emergency Liaison
-                     </label>
-                     <input
-                       name="emergencyContactName"
-                       value={formData.emergencyContactName}
-                       onChange={handleChange}
-                       placeholder="Contact Name"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-rose-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-rose-50'}`}
-                     />
+                    <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Account Status
+                      </label>
+                      <select
+                        name="isActive"
+                        value={formData.isActive !== false ? "true" : "false"}
+                        onChange={(e) => setFormData({ ...formData, isActive: e.target.value === "true" })}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-indigo-500' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
+                      >
+                        <option value="true">Active (Can Login)</option>
+                        <option value="false">Inactive (Cannot Login)</option>
+                      </select>
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Required Impact (Hrs)
+                      </label>
+                      <input
+                        type="number"
+                        name="dailyRequiredHours"
+                        value={formData.dailyRequiredHours || ""}
+                        onChange={handleChange}
+                        placeholder="8"
+                        min="1"
+                        max="24"
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
+                    </div>
+
+                    <div className="col-span-1">
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                        Biometric ID
+                      </label>
+                      <input
+                        type="number"
+                        name="machineId"
+                        value={formData.machineId || ""}
+                        onChange={handleChange}
+                        placeholder="000"
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
+                     </div>
+
+                      <div className="col-span-2">
+                        <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                          Time Table Picture
+                        </label>
+                       <div className="flex items-center gap-3">
+                         <input
+                           type="file"
+                           onChange={(e) => setTimeTableFile(e.target.files[0])}
+                           className={`flex-1 px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                         />
+                         {isEditMode && formData.timeTablePicture && (
+                           <a
+                             href={`${API_BASE_URL}${formData.timeTablePicture}`}
+                             target="_blank"
+                             rel="noopener noreferrer"
+                             className="text-[9px] text-blue-500 font-medium hover:underline whitespace-nowrap"
+                           >
+                             View Current
+                           </a>
+                          )}
+                        </div>
+                      </div>
+
+                       <div className="col-span-1">
+                         <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                           Email
+                         </label>
+                       <input
+                         type="email"
+                         name="email"
+                         value={formData.email}
+                         onChange={handleChange}
+                         placeholder="specialist@agency.com"
+                         className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                       />
+                     </div>
+
+                      <div className="col-span-1">
+                        <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                          Phone Number
+                        </label>
+                       <input
+                         name="phoneNumber"
+                         value={formData.phoneNumber}
+                         onChange={handleChange}
+                         placeholder="+X XXX XXX XXXX"
+                         className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                        />
+                        </div>
+
+                    <div className="col-span-1 sm:col-span-4 pt-4">
+                     <div className="flex items-center gap-4 mb-5">
+                       <div className="h-[1px] flex-1 bg-slate-800/50"></div>
+                        <p className={`text-[9px] font-medium uppercase tracking-[0.4em] ${isDarkMode ? 'text-rose-500' : 'text-rose-600'}`}>Emergency Details</p>
+                       <div className="h-[1px] flex-1 bg-slate-800/50"></div>
+                     </div>
                    </div>
 
-                   <div className="col-span-2">
-                     <label className="block text-[10px] font-semibold text-white uppercase tracking-widest mb-3 ml-2">
-                       Distress Frequency
-                     </label>
-                     <input
-                       name="emergencyContactPhone"
-                       value={formData.emergencyContactPhone}
-                       onChange={handleChange}
-                       placeholder="Contact Phone"
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-rose-900 placeholder:text-slate-800' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-rose-50'}`}
-                     />
-                   </div>
-                  <div className="col-span-1 sm:col-span-4 pt-4">
+                       <div className="col-span-2">
+                         <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                           Emergency Name
+                         </label>
+                        <input
+                          name="emergencyContactName"
+                          value={formData.emergencyContactName}
+                          onChange={handleChange}
+                          placeholder="Contact Name"
+                          className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-rose-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-rose-100 focus:border-rose-400'}`}
+                        />
+                      </div>
+
+                      <div className="col-span-2">
+                        <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
+                          Emergency Number
+                        </label>
+                        <input
+                          name="emergencyContactPhone"
+                          value={formData.emergencyContactPhone}
+                          onChange={handleChange}
+                          placeholder="Contact Phone"
+                          className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-rose-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-rose-100 focus:border-rose-400'}`}
+                        />
+                      </div>
+
+                   <div className="col-span-1 sm:col-span-4 pt-4">
                     <div className="flex items-center gap-4 mb-6">
                       <div className="h-[1px] flex-1 bg-slate-800/50"></div>
-                      <p className="text-[9px] font-bold text-white uppercase tracking-[0.4em]">Performance Evaluation</p>
+                        <p className={`text-[9px] font-medium uppercase tracking-[0.4em] ${isDarkMode ? 'text-rose-500' : 'text-rose-600'}`}>Performance Evaluation</p>
                       <div className="h-[1px] flex-1 bg-slate-800/50"></div>
                     </div>
                   </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Organizational Level</label>
-                     <select
-                       name="level"
-                       value={formData.level}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                      <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Organizational Level</label>
+                      <select
+                        name="level"
+                        value={formData.level}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
                      >
                        <option value="Junior">Junior</option>
                        <option value="Associate">Associate</option>
@@ -985,12 +933,12 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Attrition Risk</label>
-                     <select
-                       name="riskLevel"
-                       value={formData.riskLevel}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Attrition Risk</label>
+                       <select
+                         name="riskLevel"
+                         value={formData.riskLevel}
+                         onChange={handleChange}
+                         className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
                      >
                        <option value="Low">Low Risk</option>
                        <option value="Medium">Medium Risk</option>
@@ -999,74 +947,74 @@ const AdminEmployee = () => {
                    </div>
 
                    <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Global Score (/10)</label>
-                     <input
-                       type="number" step="0.1" max="10" min="0"
-                       name="overallScore"
-                       value={formData.overallScore}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Global Score (/10)</label>
+                       <input
+                         type="number" step="0.1" max="10" min="0"
+                         name="overallScore"
+                         value={formData.overallScore}
+                         onChange={handleChange}
+                         className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
+                       />
+                     </div>
 
-                   <div className="col-span-1">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Recommended Shift</label>
-                     <input
-                       name="recommendedShift"
-                       value={formData.recommendedShift}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
+                     <div className="col-span-1">
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Recommended Shift</label>
+                       <input
+                         name="recommendedShift"
+                         value={formData.recommendedShift}
+                         onChange={handleChange}
+                         className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
+                       />
+                     </div>
 
-                   <div className="col-span-4">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Tech Stack (Comma Separated)</label>
-                     <input
-                       name="techStack"
-                       value={formData.techStack}
-                       onChange={handleChange}
-                       placeholder="React, Node.js, AWS..."
-                       className={`w-full px-4 py-2.5 rounded-md text-[11px] border outline-none transition-all font-bold shadow-xl ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
+                     <div className="col-span-4">
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Tech Stack (Comma Separated)</label>
+                       <input
+                         name="techStack"
+                         value={formData.techStack}
+                         onChange={handleChange}
+                         placeholder="React, Node.js, AWS..."
+                         className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400'}`}
+                       />
+                     </div>
 
-                   <div className="col-span-2">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Core Strengths</label>
-                     <textarea
-                       name="coreStrengths"
-                       value={formData.coreStrengths}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
+                     <div className="col-span-2">
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Core Strengths</label>
+                      <textarea
+                        name="coreStrengths"
+                        value={formData.coreStrengths}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
+                    </div>
 
-                   <div className="col-span-2">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Weak Areas</label>
-                     <textarea
-                       name="weakAreas"
-                       value={formData.weakAreas}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
+                    <div className="col-span-2">
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Weak Areas</label>
+                      <textarea
+                        name="weakAreas"
+                        value={formData.weakAreas}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
+                    </div>
 
-                   <div className="col-span-2">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Learning Focus</label>
-                     <textarea
-                       name="learningFocus"
-                       value={formData.learningFocus}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
+                    <div className="col-span-2">
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Learning Focus</label>
+                      <textarea
+                        name="learningFocus"
+                        value={formData.learningFocus}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
+                    </div>
 
-                   <div className="col-span-2">
-                     <label className="block text-[8px] font-black text-transparent uppercase tracking-widest mb-1.5 ml-1 select-none">Spacer</label>
-                     <div className={`flex items-center justify-between p-4 h-16 rounded-sm border shadow-md ${isDarkMode ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-indigo-50 border-indigo-100'}`}>
-                         <div>
-                             <p className={`text-[11px] font-black ${isDarkMode ? 'text-white' : 'text-indigo-900'}`}>Mark as Promotion Ready</p>
-                             <p className="text-[8px] text-slate-500 uppercase font-bold tracking-widest mt-0.5">Priority candidate for next cycle</p>
-                         </div>
+                    <div className="col-span-2">
+                       <label className="block text-[8px] font-medium text-transparent uppercase tracking-widest mb-1.5 ml-1 select-none">Spacer</label>
+                      <div className={`flex items-center justify-between p-4 h-16 rounded-sm border shadow-md ${isDarkMode ? 'bg-indigo-500/5 border-indigo-500/20' : 'bg-indigo-50 border-indigo-100'}`}>
+                          <div>
+                               <p className={`text-[11px] font-medium ${isDarkMode ? 'text-slate-300' : 'text-indigo-900'}`}>Mark as Promotion Ready</p>
+                               <p className="text-[9px] text-slate-500 uppercase font-medium tracking-widest mt-0.5">Priority candidate for next cycle</p>
+                          </div>
                          <input
                              type="checkbox"
                              checked={formData.promotionReady}
@@ -1076,40 +1024,36 @@ const AdminEmployee = () => {
                      </div>
                    </div>
 
-                   <div className="col-span-4">
-                     <label className="block text-[9px] font-bold text-white uppercase tracking-widest mb-1.5 ml-1">Manager Notes (Confidential)</label>
-                     <textarea
-                       name="managerNotes"
-                       value={formData.managerNotes}
-                       onChange={handleChange}
-                       className={`w-full px-4 py-2.5 rounded-sm text-[11px] border outline-none transition-all font-bold shadow-md h-16 resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-gray-50 border-gray-100 text-gray-800'}`}
-                     />
-                   </div>
-                </div>
+                    <div className="col-span-4">
+                       <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Manager Notes (Confidential)</label>
+                      <textarea
+                        name="managerNotes"
+                        value={formData.managerNotes}
+                        onChange={handleChange}
+                        className={`w-full px-3 py-2 rounded-md text-[11px] border outline-none transition-all font-medium resize-none ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-300 focus:border-blue-900 placeholder:text-slate-600' : 'bg-gray-50 border-gray-200 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-400'}`}
+                      />
+                    </div>
+                 </div>
 
-                <div className="pt-4 flex flex-col sm:flex-row gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowModal(false);
-                      setIsEditMode(false);
-                      setEditingId(null);
-                    }}
-                    className={`flex-1 px-6 py-3 rounded-sm font-semibold uppercase text-[9px] tracking-[0.2em] transition-all cursor-pointer ${isDarkMode ? 'bg-slate-950 text-slate-500 hover:bg-black hover:text-slate-400 border border-slate-800 shadow-md' : 'text-gray-400 bg-white border border-gray-100 hover:bg-gray-50 shadow-md'
-                      }`}
-                  >
-                    ABORT
-                  </button>
-                  <button
-                    type="submit"
-                    className={`flex-1 px-6 py-3 text-white rounded-sm font-semibold uppercase text-[9px] tracking-[0.4em] shadow-md transition-all active:scale-95 cursor-pointer border-none ${isEditMode
-                      ? "bg-amber-600 hover:bg-amber-700 shadow-amber-950/40"
-                      : "bg-blue-600 hover:bg-blue-700 shadow-blue-950/40"
-                      }`}
-                  >
-                    {isEditMode ? "✓ DEPLOY RECORDS" : "✓ FINALIZE RECRUITMENT"}
-                  </button>
-                </div>
+                  <div className="pt-4 flex flex-col sm:flex-row gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowModal(false);
+                        setIsEditMode(false);
+                        setEditingId(null);
+                      }}
+                      className={`flex-1 px-5 py-2.5 rounded-md font-medium uppercase text-[10px] tracking-[0.2em] transition-all cursor-pointer ${isDarkMode ? 'bg-slate-950 text-slate-400 hover:bg-slate-800 border border-slate-700' : 'text-gray-500 bg-white border border-gray-200 hover:bg-gray-50'}`}
+                    >
+                      CANCEL
+                    </button>
+                     <button
+                       type="submit"
+                       className={`flex-1 px-5 py-2.5 text-white rounded-md font-medium uppercase text-[10px] tracking-[0.4em] transition-all active:scale-95 cursor-pointer border-none bg-blue-600 hover:bg-blue-700`}
+                     >
+                        ✓ SAVE
+                     </button>
+                  </div>
               </form>
             </div>
           </div>

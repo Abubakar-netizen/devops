@@ -86,7 +86,7 @@ export const getAllRequests = async (req, res) => {
         }
 
         const requests = await GeneralRequest.find(filter)
-            .populate("employee", "name department role")
+            .populate("employee", "fullName department role")
             .sort({ createdAt: -1 });
         res.status(200).json(requests);
     } catch (error) {

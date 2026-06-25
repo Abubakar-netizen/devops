@@ -312,34 +312,26 @@ const EmployeeLeave = () => {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fadeIn">
           <div
-            className={`w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden transform transition-all animate-zoomIn duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+            className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden transform transition-all animate-zoomIn duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
           >
             {/* Modal Header */}
             <div
-              className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-gray-50/50 border-gray-50"}`}
+              className={`p-3 border-b transition-colors duration-300 ${isDarkMode ? "bg-blue-950 border-blue-900" : "bg-blue-700 border-blue-600"}`}
             >
-              <div>
-                <h2
-                  className={`text-lg font-bold tracking-tight flex items-center gap-2 ${isDarkMode ? "text-white" : "text-gray-800"}`}
-                >
-                  <FaRegCalendarAlt
-                    className="text-blue-500 opacity-50"
-                    size={14}
-                  />
-                  Apply Your Leave
-                </h2>
-              </div>
-              <button
-                onClick={() => setShowModal(false)}
-                className={`p-2 rounded-lg transition-all shadow-sm cursor-pointer ${isDarkMode ? "hover:bg-slate-800 text-slate-500 hover:text-slate-200" : "hover:bg-white text-gray-400 hover:text-gray-900"}`}
+              <h2
+                className={`text-base font-semibold tracking-tight flex items-center gap-2 text-white`}
               >
-                <IoClose size={18} />
-              </button>
+                <FaRegCalendarAlt
+                  className="text-blue-500 opacity-50"
+                  size={14}
+                />
+                Apply Your Leave
+              </h2>
             </div>
 
             {/* Modal Body */}
-            <div className="p-4">
-              <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="p-3">
+              <form onSubmit={handleSubmit} className="space-y-2.5">
                 <div className="space-y-2">
                   <label className="text-[9px] font-bold text-gray-400 uppercase tracking-wider ml-1">
                     Leave Portfolio Type

@@ -680,59 +680,59 @@ const AdminTask = () => {
     <div className={`p-4 min-h-screen transition-all duration-500 ${isDarkMode ? "bg-slate-950 text-slate-200" : "bg-slate-50 text-gray-800"}`}>
       <div className={`mb-6 flex flex-col md:flex-row items-start md:items-center justify-between border-b pb-6 gap-6 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
         <div>
-          <h1 className={`text-xl font-semibold tracking-tight mb-2 ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
+          <h1 className={`text-lg font-medium tracking-tight mb-1.5 ${isDarkMode ? 'text-blue-400' : 'text-blue-700'}`}>
             Task Management Center
           </h1>
-          <p className={`font-normal italic ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>
+          <p className={`text-[10px] font-normal italic ${isDarkMode ? 'text-slate-400' : 'text-blue-400'}`}>
             Project Tasks & Performance
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5 w-full md:w-auto md:flex md:gap-2.5 mt-4 md:mt-0">
+        <div className="grid grid-cols-3 gap-1.5 w-full md:w-auto md:flex md:gap-2 mt-3 md:mt-0">
           <PermissionGate permissions={["tasks:manual_entry"]}>
             <button
               onClick={() => setManualModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-amber-500 border border-amber-900/30 hover:bg-slate-700' : 'bg-white text-amber-600 border border-amber-100 hover:bg-amber-50'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-1.5 md:px-3 py-2 rounded-md font-medium uppercase text-[8px] md:text-[10px] tracking-wide transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-amber-500 border border-amber-900/30 hover:bg-slate-700' : 'bg-white text-amber-600 border border-amber-100 hover:bg-amber-50'}`}
             >
-              <FaPlus size={10} className="md:w-3 md:h-3" /> 
+              <FaPlus size={8} className="md:w-2.5 md:h-2.5" /> 
               <span>Manual<span className="hidden md:inline"> Entry</span></span>
             </button>
           </PermissionGate>
           <PermissionGate permissions={["tasks:bulk_deploy"]}>
             <button
               onClick={() => setBulkModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-1.5 md:px-3 py-2 rounded-md font-medium uppercase text-[8px] md:text-[10px] tracking-wide transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-purple-500 border border-purple-900/30 hover:bg-slate-700' : 'bg-white text-purple-600 border border-purple-100 hover:bg-purple-50'}`}
             >
-              <FaPlus size={10} className="md:w-3 md:h-3" /> 
+              <FaPlus size={8} className="md:w-2.5 md:h-2.5" /> 
               <span>Bulk<span className="hidden md:inline"> Deploy</span></span>
             </button>
           </PermissionGate>
           {(user?.role === 'admin' || user?.role === 'superadmin' || user?.designation?.toLowerCase().includes('admin')) && (
             <button
               onClick={() => setCsvModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-slate-800 text-indigo-500 border border-indigo-900/30 hover:bg-slate-700' : 'bg-white text-indigo-600 border border-indigo-100 hover:bg-indigo-50'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-1.5 md:px-3 py-2 rounded-md font-medium uppercase text-[8px] md:text-[10px] tracking-wide transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-slate-800 text-indigo-500 border border-indigo-900/30 hover:bg-slate-700' : 'bg-white text-indigo-600 border border-indigo-100 hover:bg-indigo-50'}`}
             >
-              <FaFileCsv size={10} className="md:w-3 md:h-3" /> 
+              <FaFileCsv size={8} className="md:w-2.5 md:h-2.5" /> 
               <span>Import<span className="hidden md:inline"> CSV</span></span>
             </button>
           )}
           <PermissionGate permissions={["tasks:assign_task"]}>
             <button
               onClick={() => setAssignModalOpen(true)}
-              className={`flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-3 px-2 md:px-5 py-3 rounded-xl font-semibold uppercase text-[9px] md:text-xs tracking-wide md:tracking-[0.15em] text-center transition-all active:scale-95 cursor-pointer shadow-2xl ${isDarkMode ? 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500' : 'bg-blue-600 text-white shadow-blue-900/10 hover:bg-blue-700'}`}
+              className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 px-1.5 md:px-3 py-2 rounded-md font-medium uppercase text-[8px] md:text-[10px] tracking-wide transition-all active:scale-95 cursor-pointer shadow-lg ${isDarkMode ? 'bg-blue-600 text-white shadow-blue-500/20 hover:bg-blue-500' : 'bg-blue-600 text-white shadow-blue-900/10 hover:bg-blue-700'}`}
             >
-              <FaPlus size={10} className="md:w-3 md:h-3" /> 
+              <FaPlus size={8} className="md:w-2.5 md:h-2.5" /> 
               <span>Assign<span className="hidden md:inline"> Task</span></span>
             </button>
           </PermissionGate>
         </div>
       </div>
 
-      <div className={`rounded-[22px] shadow-2xl border transition-all duration-500 overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+      <div className={`rounded-lg shadow-2xl border transition-all duration-500 overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
         {/* Desktop Table View */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-[11px]">
-            <thead className={`${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-slate-50 text-slate-400'} border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-100'} uppercase text-[9px] tracking-[0.2em] font-black`}>
+            <thead className={`${isDarkMode ? 'bg-slate-950 text-slate-500' : 'bg-slate-50 text-slate-400'} border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-100'} uppercase text-[8px] tracking-[0.2em] font-medium`}>
               <tr>
                 <th className="px-4 py-5 text-center">ID</th>
                 <th className="px-4 py-5 text-left">EMPLOYEE NAME</th>
@@ -763,8 +763,8 @@ const AdminTask = () => {
                         {emp.name.charAt(0)}
                       </div>
                       <div>
-                        <div className={`font-black tracking-tight text-xs ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{emp.name}</div>
-                        <div className="text-[8px] text-slate-400 font-black uppercase tracking-widest mt-0.5">
+                        <div className={`font-medium tracking-tight text-xs ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>{emp.name}</div>
+                        <div className="text-[7px] text-slate-400 font-medium uppercase tracking-widest mt-0.5">
                           {emp.designation}
                         </div>
                       </div>
@@ -774,7 +774,7 @@ const AdminTask = () => {
                     </div>
                   </td>
                   <td className="px-4 py-5 text-center">
-                    <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-400' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[7px] font-medium uppercase tracking-widest border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-slate-400' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
                       {emp.department?.name || emp.department || "N/A"}
                     </span>
                   </td>
@@ -783,11 +783,11 @@ const AdminTask = () => {
                   </td>
                   <td className="px-4 py-5 text-center">
                     {pendingCount > 0 ? (
-                      <span className={`px-3 py-1 rounded-full text-[8.5px] font-black uppercase tracking-[0.1em] border shadow-sm ${isDarkMode ? 'bg-amber-900/20 text-amber-400 border-amber-800/40' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[7px] font-medium uppercase tracking-widest border shadow-sm ${isDarkMode ? 'bg-amber-900/20 text-amber-400 border-amber-800/40' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
                         {pendingCount} ACTIVE {pendingCount === 1 ? 'TASK' : 'TASKS'}
                       </span>
                     ) : (
-                      <span className={`px-3 py-1 rounded-full text-[8.5px] font-black uppercase tracking-[0.1em] border shadow-sm ${isDarkMode ? 'bg-emerald-900/20 text-emerald-400 border-emerald-800/40' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[7px] font-medium uppercase tracking-widest border shadow-sm ${isDarkMode ? 'bg-emerald-900/20 text-emerald-400 border-emerald-800/40' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
                         AVAILABLE
                       </span>
                     )}
@@ -836,7 +836,7 @@ const AdminTask = () => {
             <div
               key={emp.id}
               onClick={() => setSelectedEmployee(emp)}
-              className={`rounded-[20px] p-4 border transition-all duration-300 ${isDarkMode ? 'bg-slate-900/60 border-slate-800 shadow-lg shadow-blue-950/20' : 'bg-white border-gray-100 shadow-sm'}`}
+              className={`rounded-xl p-4 border transition-all duration-300 ${isDarkMode ? 'bg-slate-900/60 border-slate-800 shadow-lg shadow-blue-950/20' : 'bg-white border-gray-100 shadow-sm'}`}
             >
               <div className="flex items-center gap-4 mb-4">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black border-2 ${isDarkMode ? 'bg-slate-800 border-slate-700 text-blue-400' : 'bg-blue-50 border-white text-blue-600'}`}>
@@ -901,7 +901,7 @@ const AdminTask = () => {
 
       {selectedEmployee && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-fadeIn" onClick={() => setSelectedEmployee(null)}>
-          <div className={`w-full max-w-6xl rounded-[20px] shadow-2xl border overflow-hidden flex flex-col max-h-[90vh] animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`w-full max-w-6xl rounded-xl shadow-2xl border overflow-hidden flex flex-col max-h-[90vh] animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
             <div className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white'}`}>
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-black shadow-lg ${isDarkMode ? 'bg-blue-900/40 text-blue-400 border border-blue-900/30' : 'bg-white/20 text-white'}`}>
@@ -934,7 +934,7 @@ const AdminTask = () => {
             </div>
 
             <div className={`flex-1 overflow-y-auto p-2 transition-colors duration-300 ${isDarkMode ? 'bg-slate-950' : 'bg-gray-50'}`}>
-              <div className={`rounded-[22px] shadow-2xl border transition-all duration-500 overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
+<div className={`rounded-xl shadow-2xl border transition-all duration-500 overflow-hidden ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
                 {/* Desktop Table View */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-[10.5px]">
@@ -965,12 +965,12 @@ const AdminTask = () => {
                             }}
                             className={`cursor-pointer transition-all duration-300 ${isDarkMode ? 'hover:bg-blue-900/10' : 'hover:bg-blue-50/50'}`}
                           >
-                            <td className="py-6 text-center font-black text-blue-500 font-mono text-[10px]">
+                            <td className="py-5 text-center font-medium text-blue-500 font-mono text-[9px]">
                               {(index + 1).toString().padStart(2, "0")}
                             </td>
                             <td className="py-6 px-4 max-w-xs">
                               <div className="flex items-center gap-2">
-                                <div className={`font-black tracking-tight truncate text-[11px] ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                                <div className={`font-medium tracking-tight truncate text-[10px] ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
                                   {task.title}
                                 </div>
                                 {task.unreadAdmin && (
@@ -982,13 +982,13 @@ const AdminTask = () => {
                               </div>
                             </td>
                             <td className="py-6 text-center">
-                              <span className={`px-2 py-0.5 rounded-lg text-[8.5px] font-black ${isDarkMode ? 'bg-slate-950 text-blue-400 border border-slate-800' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}>
+                              <span className={`px-2 py-0.5 rounded text-[7px] font-medium ${isDarkMode ? 'bg-slate-950 text-blue-400 border border-slate-800' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}>
                                 {projects.find((p) => p._id === task.project)?.name || "INDEPENDENT"}
                               </span>
                             </td>
                             <td className="py-6 text-center">
                               {task.client ? (
-                                <span className={`px-2 py-0.5 rounded-lg text-[8.5px] font-black ${isDarkMode ? 'bg-blue-900/20 text-blue-400 border border-blue-900/30' : 'bg-blue-50 text-blue-700 border border-blue-100'}`}>
+                                <span className={`px-2 py-0.5 rounded text-[7px] font-medium ${isDarkMode ? 'bg-blue-900/20 text-blue-400 border border-blue-900/30' : 'bg-blue-50 text-blue-700 border border-blue-100'}`}>
                                   {task.client.companyName}
                                 </span>
                               ) : (
@@ -996,26 +996,26 @@ const AdminTask = () => {
                               )}
                             </td>
                             <td className="py-6 text-center">
-                              <span className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border transition-all duration-300 ${getStatusStyle(task.status)} shadow-sm`}>
+                              <span className={`px-2 py-0.5 rounded-sm text-[7px] font-medium uppercase tracking-widest border transition-all duration-300 ${getStatusStyle(task.status)} shadow-sm`}>
                                 {task.status}
                               </span>
                               {task.revisionCount > 0 && (
-                                <span className={`block mt-1 text-[7px] font-black text-rose-500 uppercase tracking-tighter`}>
+                                <span className={`block mt-1 text-[7px] font-medium text-rose-500 uppercase tracking-tighter`}>
                                   {task.revisionCount} Revision Cycles
                                 </span>
                               )}
                             </td>
-                            <td className="py-6 text-center font-mono font-bold text-blue-500 text-[10px]">
+                            <td className="py-5 text-center font-mono font-medium text-blue-500 text-[9px]">
                               {task.time || "0h 0m 0s"}
                             </td>
-                            <td className="py-6 text-center font-black text-amber-500 text-[10px]">
+                            <td className="py-5 text-center font-medium text-amber-500 text-[9px]">
                               {task.weightage || 0}%
                             </td>
                             <td className="py-6 text-center font-bold text-slate-500 font-mono text-[9px]">
                               {task.dueDate}
                             </td>
                             <td className="py-6 text-center">
-                              <span className="text-[9px] font-black uppercase text-slate-400 tracking-tighter">
+                              <span className="text-[8px] font-medium uppercase text-slate-400 tracking-tighter">
                                 {task.assignedBy?.fullName || task.assignedByName || "System"}
                               </span>
                             </td>
@@ -1082,38 +1082,38 @@ const AdminTask = () => {
                       >
                         <div className="flex justify-between items-start mb-4">
                           <div className="space-y-1 pr-2">
-                            <h4 className={`font-black text-sm tracking-tight leading-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
+                            <h4 className={`font-medium text-xs tracking-tight leading-tight ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
                               {task.title}
                             </h4>
                             <p className="text-[8px] text-slate-500 font-medium line-clamp-2 uppercase tracking-wide">
                               {task.description}
                             </p>
                           </div>
-                          <span className={`shrink-0 px-2 py-0.5 rounded-full text-[7.5px] font-black uppercase tracking-widest border ${getStatusStyle(task.status)}`}>
+                          <span className={`shrink-0 px-2 py-0.5 rounded text-[7px] font-medium uppercase tracking-widest border ${getStatusStyle(task.status)}`}>
                             {task.status}
                           </span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 mb-5">
                           <div className="space-y-1">
-                            <p className="text-[7.5px] font-black text-slate-400 uppercase tracking-widest">Project</p>
-                            <p className={`text-[10px] font-bold ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
+                            <p className="text-[7px] font-medium text-slate-400 uppercase tracking-widest">Project</p>
+                            <p className={`text-[9px] font-medium ${isDarkMode ? 'text-blue-400' : 'text-blue-600'}`}>
                               {projects.find((p) => p._id === task.project)?.name || "Independent"}
                             </p>
                           </div>
                           <div className="space-y-1">
-                            <p className="text-[7.5px] font-black text-slate-400 uppercase tracking-widest">Client</p>
-                            <p className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>
+                            <p className="text-[7px] font-medium text-slate-400 uppercase tracking-widest">Client</p>
+                            <p className={`text-[9px] font-normal ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>
                               {task.client?.companyName || "Internal"}
                             </p>
                           </div>
                           <div className="space-y-1">
-                            <p className="text-[7.5px] font-black text-slate-400 uppercase tracking-widest">Worked</p>
-                            <p className="text-[10px] font-mono font-bold text-blue-500">{task.time || "0h 0m"}</p>
+                            <p className="text-[7px] font-medium text-slate-400 uppercase tracking-widest">Worked</p>
+                            <p className="text-[9px] font-mono font-medium text-blue-500">{task.time || "0h 0m"}</p>
                           </div>
                           <div className="space-y-1">
-                            <p className="text-[7.5px] font-black text-slate-400 uppercase tracking-widest">Impact</p>
-                            <p className="text-[10px] font-black text-amber-500">{task.weightage || 0}%</p>
+                            <p className="text-[7px] font-medium text-slate-400 uppercase tracking-widest">Impact</p>
+                            <p className="text-[9px] font-medium text-amber-500">{task.weightage || 0}%</p>
                           </div>
                         </div>
 
@@ -1566,23 +1566,19 @@ const AdminTask = () => {
       {auditModalOpen && selectedTask && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[130] p-4 animate-fadeIn" onClick={() => { setAuditModalOpen(false); setSelectedTask(null); }}>
           <div className={`w-full max-w-2xl rounded-2xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`} onClick={(e) => e.stopPropagation()}>
-            <div className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
+            <div className={`p-3 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
               <div>
-                <div className="flex items-center gap-2.5 mb-1.5">
-                  <FaTasks className="text-blue-500 opacity-50" size={14} />
-                  <p className={`text-[9px] font-black uppercase tracking-[0.3em] ${isDarkMode ? 'text-blue-500' : 'text-slate-400'}`}>TASK INFORMATION</p>
-                </div>
-                <h2 className={`text-xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.title}</h2>
+                <h2 className={`text-base font-medium tracking-tight ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.title}</h2>
               </div>
               <button
                 onClick={() => { setAuditModalOpen(false); setSelectedTask(null); }}
-                className={`p-3 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-gray-100 text-gray-400 hover:text-gray-900'}`}
+                className={`p-2.5 rounded-lg transition-all active:scale-95 cursor-pointer ${isDarkMode ? 'bg-slate-800 text-slate-400 hover:text-white border border-slate-700' : 'bg-gray-100 text-gray-400 hover:text-gray-900'}`}
               >
-                <FaTimes size={16} />
+                <FaTimes size={14} />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 overflow-y-auto max-h-[70vh]">
+            <div className="p-4 space-y-3 overflow-y-auto max-h-[70vh]">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
                   <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">DUE DATE</p>
@@ -1633,7 +1629,7 @@ const AdminTask = () => {
               {selectedTask.checklist && selectedTask.checklist.length > 0 && (
                 <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
                   <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-3">TASK CHECKLIST</p>
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-3 gap-2">
                     {selectedTask.checklist.map((item, index) => (
                       <div
                         key={index}
@@ -1648,7 +1644,7 @@ const AdminTask = () => {
                           }`}>
                           {item.completed && <FaCheck size={8} />}
                         </div>
-                        <span className={`text-[10px] font-black leading-relaxed transition-all ${item.completed
+                        <span className={`text-[10px] font-semibold leading-relaxed transition-all ${item.completed
                           ? (isDarkMode ? 'text-emerald-400/70 line-through decoration-emerald-500/30' : 'text-emerald-700/70 line-through decoration-emerald-500/30')
                           : (isDarkMode ? 'text-slate-300' : 'text-blue-700')
                           }`}>
@@ -1662,7 +1658,7 @@ const AdminTask = () => {
 
               <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-blue-900/10 border-blue-900/20' : 'bg-blue-50/50 border-blue-100'}`}>
                 <p className="text-[9px] font-black text-blue-500 uppercase tracking-widest mb-2">TASK DESCRIPTION</p>
-                <p className={`text-sm leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>"{selectedTask.description}"</p>
+                <p className={`text-sm leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>"{selectedTask.description}"</p>
               </div>
 
               {selectedTask.feedback && (
@@ -1741,15 +1737,6 @@ const AdminTask = () => {
                   </PermissionGate>
                 </div>
               )}
-            </div>
-
-            <div className={`p-6 border-t flex justify-center transition-colors ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50/50'}`}>
-              <button
-                onClick={() => { setAuditModalOpen(false); setSelectedTask(null); }}
-                className={`text-[9px] font-black uppercase tracking-[0.4em] transition-colors py-3 px-6 rounded-xl ${isDarkMode ? 'text-slate-500 hover:text-white hover:bg-slate-800' : 'text-slate-400 hover:text-slate-900 hover:bg-gray-200'}`}
-              >
-                ACKNOWLEDGE & CLOSE
-              </button>
             </div>
           </div>
         </div>

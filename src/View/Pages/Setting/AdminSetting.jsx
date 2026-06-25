@@ -98,40 +98,42 @@ const AdminSettings = () => {
 
             <div className="p-3">
               <form onSubmit={handleUpdateSettings} className="space-y-3">
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-[9px] font-medium text-gray-500 ml-1">Idle Threshold</label>
-                    <span className={`text-[9px] font-mono font-medium ${isDarkMode ? 'text-blue-400 bg-blue-400/10' : 'text-blue-600 bg-blue-50'} px-1.5 py-0.5 rounded`}>
-                      {systemSettings.idleThreshold}s
-                    </span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="text-[9px] font-medium text-gray-500 ml-1">Idle Threshold</label>
+                      <span className={`text-[9px] font-mono font-medium ${isDarkMode ? 'text-blue-400 bg-blue-400/10' : 'text-blue-600 bg-blue-50'} px-1.5 py-0.5 rounded`}>
+                        {systemSettings.idleThreshold}s
+                      </span>
+                    </div>
+                    <input
+                      type="number"
+                      min="1"
+                      max="60"
+                      value={Math.floor(systemSettings.idleThreshold / 60)}
+                      onChange={(e) => setSystemSettings({ ...systemSettings, idleThreshold: parseInt(e.target.value) * 60 })}
+                      className={`w-full pl-3 pr-8 py-2 rounded-md border outline-none transition-all font-mono text-xs ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-emerald-600' : 'bg-gray-50 border-gray-100 text-gray-800 focus:border-emerald-500'}`}
+                    />
+                    <p className="mt-1 text-[9px] text-gray-500 px-1">Inactivity duration before worker status is autonomously set to <span className="text-amber-500">Idle</span>.</p>
                   </div>
-                  <input
-                    type="number"
-                    min="1"
-                    max="60"
-                    value={Math.floor(systemSettings.idleThreshold / 60)}
-                    onChange={(e) => setSystemSettings({ ...systemSettings, idleThreshold: parseInt(e.target.value) * 60 })}
-                    className={`w-full pl-3 pr-8 py-2 rounded-md border outline-none transition-all font-mono text-xs ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-emerald-600' : 'bg-gray-50 border-gray-100 text-gray-800 focus:border-emerald-500'}`}
-                  />
-                  <p className="mt-1 text-[9px] text-gray-500 px-1">Inactivity duration before worker status is autonomously set to <span className="text-amber-500">Idle</span>.</p>
-                </div>
 
-                <div className="pt-2 border-t border-dashed border-gray-200/10">
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-[9px] font-medium text-gray-500 ml-1">Break Allowance</label>
-                    <span className={`text-[9px] font-mono font-medium ${isDarkMode ? 'text-purple-400 bg-purple-400/10' : 'text-purple-600 bg-purple-50'} px-1.5 py-0.5 rounded`}>
-                      {systemSettings.breakAllowance || 3600}s
-                    </span>
+                  <div>
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="text-[9px] font-medium text-gray-500 ml-1">Break Allowance</label>
+                      <span className={`text-[9px] font-mono font-medium ${isDarkMode ? 'text-purple-400 bg-purple-400/10' : 'text-purple-600 bg-purple-50'} px-1.5 py-0.5 rounded`}>
+                        {systemSettings.breakAllowance || 3600}s
+                      </span>
+                    </div>
+                    <input
+                      type="number"
+                      min="1"
+                      max="480"
+                      value={Math.floor((systemSettings.breakAllowance || 3600) / 60)}
+                      onChange={(e) => setSystemSettings({ ...systemSettings, breakAllowance: parseInt(e.target.value) * 60 })}
+                      className={`w-full pl-3 pr-8 py-2 rounded-md border outline-none transition-all font-mono text-xs ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-600' : 'bg-gray-50 border-gray-100 text-gray-800 focus:border-purple-500'}`}
+                    />
+                    <p className="mt-1 text-[9px] text-gray-500 px-1">Maximum <span className="text-purple-500">break time</span> allowed per day for each employee.</p>
                   </div>
-                  <input
-                    type="number"
-                    min="1"
-                    max="480"
-                    value={Math.floor((systemSettings.breakAllowance || 3600) / 60)}
-                    onChange={(e) => setSystemSettings({ ...systemSettings, breakAllowance: parseInt(e.target.value) * 60 })}
-                    className={`w-full pl-3 pr-8 py-2 rounded-md border outline-none transition-all font-mono text-xs ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-600' : 'bg-gray-50 border-gray-100 text-gray-800 focus:border-purple-500'}`}
-                  />
-                  <p className="mt-1 text-[9px] text-gray-500 px-1">Maximum <span className="text-purple-500">break time</span> allowed per day for each employee.</p>
                 </div>
 
                 <div className="pt-2 border-t border-dashed border-gray-200/10 space-y-2">

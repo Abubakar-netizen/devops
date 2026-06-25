@@ -124,21 +124,21 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
     };
 
     return (
-        <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-md" : "bg-white border-slate-200 shadow-sm"}`}>
-            <div className={`px-4 py-3 border-b flex flex-col md:flex-row md:items-center justify-between gap-3 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
+        <div className={`rounded-lg border overflow-hidden ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-md" : "bg-white border-slate-200 shadow-sm"}`}>
+            <div className={`px-3 py-2 border-b flex flex-col md:flex-row md:items-center justify-between gap-2 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-slate-50 border-slate-200"}`}>
                 <h3 className={`text-xs font-semibold uppercase ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                     Comprehensive Talent Scorecard
                 </h3>
                 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                     {/* Export Button */}
                     <button 
                         onClick={handleExportCSV}
-                        className={`px-3 py-1.5 rounded-lg text-[9px] font-semibold transition-all active:scale-95 flex items-center gap-1.5 ${
+                        className={`px-2.5 py-1 rounded-md text-[9px] font-semibold transition-all active:scale-95 flex items-center gap-1 ${
                             isDarkMode ? "bg-emerald-600 text-white hover:bg-emerald-500" : "bg-emerald-500 text-white hover:bg-emerald-600"
                         }`}
                     >
-                        <IoMdTrendingUp size={12} />
+                        <IoMdTrendingUp size={10} />
                         Export KPI Report
                     </button>
 
@@ -149,7 +149,7 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             placeholder="Search employees..." 
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className={`pl-3 pr-8 py-1.5 rounded-lg text-[9px] font-medium border outline-none transition-all w-56 ${
+                            className={`pl-2.5 pr-7 py-1 rounded-md text-[9px] font-medium border outline-none transition-all w-48 ${
                                 isDarkMode 
                                 ? "bg-slate-800 border-slate-700 text-white focus:border-indigo-500" 
                                 : "bg-white border-slate-200 text-slate-900 focus:border-indigo-500"
@@ -161,7 +161,7 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                     <select 
                         value={filterDept}
                         onChange={(e) => setFilterDept(e.target.value)}
-                        className={`px-3 py-1.5 rounded-lg text-[9px] font-medium border outline-none transition-all ${
+                        className={`px-2.5 py-1 rounded-md text-[9px] font-medium border outline-none transition-all ${
                             isDarkMode 
                             ? "bg-slate-800 border-slate-700 text-white focus:border-indigo-500" 
                             : "bg-white border-slate-200 text-slate-900 focus:border-indigo-500"
@@ -178,49 +178,49 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                 <table className="w-full text-left min-w-[2200px]">
                     <thead>
                         <tr className={`text-[9px] font-semibold uppercase border-b ${isDarkMode ? "text-slate-500 bg-slate-900/50 border-slate-800" : "text-slate-400 bg-slate-50 border-slate-200"}`}>
-                            <th className="px-3 py-3 sticky left-0 z-10 bg-inherit border-r border-slate-800/20">Emp ID</th>
-                            <th className="px-4 py-3 sticky left-[60px] z-10 bg-inherit border-r border-slate-800/20 shadow-[2px_0_8px_rgba(0,0,0,0.1)]">Full Name</th>
-                            <th className="px-3 py-3">Role</th>
-                            <th className="px-3 py-3">Dept</th>
-                            <th className="px-3 py-3">Level</th>
-                            <th className="px-3 py-3">Status</th>
-                            <th className="px-3 py-3">Current Project</th>
-                            <th className="px-3 py-3">Task Compl. %</th>
-                            <th className="px-3 py-3">Code Quality /10</th>
-                            <th className="px-3 py-3">Problem Solving</th>
-                            <th className="px-3 py-3">Communication</th>
-                            <th className="px-3 py-3">Ownership</th>
-                            <th className="px-4 py-3">Core Strengths</th>
-                            <th className="px-4 py-3">Weak Areas</th>
-                            <th className="px-4 py-3">Tech Stack</th>
-                            <th className="px-4 py-3">Learning Focus</th>
-                            <th className="px-3 py-3 text-center">Promotion Ready</th>
-                            <th className="px-3 py-3">Recommended Shift</th>
-                            <th className="px-3 py-3">Risk Level</th>
-                            <th className="px-4 py-3">Manager Notes</th>
-                            <th className="px-3 py-3">Overall Score</th>
-                            <th className="px-4 py-3 sticky right-0 z-10 bg-inherit border-l border-slate-800/20">Action</th>
+                            <th className="px-2 py-2 sticky left-0 z-10 bg-inherit border-r border-slate-800/20">Emp ID</th>
+                            <th className="px-3 py-2 sticky left-[50px] z-10 bg-inherit border-r border-slate-800/20 shadow-[2px_0_8px_rgba(0,0,0,0.1)]">Full Name</th>
+                            <th className="px-2 py-2">Role</th>
+                            <th className="px-2 py-2">Dept</th>
+                            <th className="px-2 py-2">Level</th>
+                            <th className="px-2 py-2">Status</th>
+                            <th className="px-2 py-2">Current Project</th>
+                            <th className="px-2 py-2">Task Compl. %</th>
+                            <th className="px-2 py-2">Code Quality /10</th>
+                            <th className="px-2 py-2">Problem Solving</th>
+                            <th className="px-2 py-2">Communication</th>
+                            <th className="px-2 py-2">Ownership</th>
+                            <th className="px-3 py-2">Core Strengths</th>
+                            <th className="px-3 py-2">Weak Areas</th>
+                            <th className="px-3 py-2">Tech Stack</th>
+                            <th className="px-3 py-2">Learning Focus</th>
+                            <th className="px-2 py-2 text-center">Promotion Ready</th>
+                            <th className="px-2 py-2">Recommended Shift</th>
+                            <th className="px-2 py-2">Risk Level</th>
+                            <th className="px-3 py-2">Manager Notes</th>
+                            <th className="px-2 py-2">Overall Score</th>
+                            <th className="px-3 py-2 sticky right-0 z-10 bg-inherit border-l border-slate-800/20">Action</th>
                         </tr>
                     </thead>
                     <tbody className={`divide-y ${isDarkMode ? "divide-slate-800" : "divide-slate-100"}`}>
                         {Array.isArray(filteredEmployees) && filteredEmployees.map((emp) => (
                             <tr key={emp._id} className="transition-colors hover:bg-indigo-500/5 group text-[9px]">
-                                <td className={`px-3 py-3 sticky left-0 z-10 bg-inherit border-r border-slate-800/10 font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                                <td className={`px-2 py-2 sticky left-0 z-10 bg-inherit border-r border-slate-800/10 font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                                     {emp.machineId || "—"}
                                 </td>
-                                <td className={`px-4 py-3 sticky left-[60px] z-10 bg-inherit border-r border-slate-800/10 font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                                <td className={`px-3 py-2 sticky left-[50px] z-10 bg-inherit border-r border-slate-800/10 font-medium ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                                     {emp.fullName}
                                 </td>
-                                <td className={`px-3 py-3 capitalize ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>{emp.role}</td>
-                                <td className="px-3 py-3">
-                                    <span className={`px-1.5 py-0.5 rounded-md font-medium text-[8px] ${isDarkMode ? "bg-indigo-500/10 text-indigo-400" : "bg-indigo-500/10 text-indigo-600"}`}>
+                                <td className={`px-2 py-2 capitalize ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>{emp.role}</td>
+                                <td className="px-2 py-2">
+                                    <span className={`px-1.5 py-0.5 rounded text-[8px] font-medium ${isDarkMode ? "bg-indigo-500/10 text-indigo-400" : "bg-indigo-500/10 text-indigo-600"}`}>
                                         {emp.department?.name || "N/A"}
                                     </span>
                                 </td>
-                                <td className={`px-3 py-3 font-medium ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>{emp.level}</td>
-                                <td className={`px-3 py-3 font-medium ${emp.status === "active" ? "text-emerald-500" : "text-slate-500"}`}>{emp.status}</td>
-                                <td className={`px-3 py-3 font-medium italic ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}>{emp.currentProjectName}</td>
-                                <td className="px-3 py-3">
+                                <td className={`px-2 py-2 font-medium ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>{emp.level}</td>
+                                <td className={`px-2 py-2 font-medium ${emp.status === "active" ? "text-emerald-500" : "text-slate-500"}`}>{emp.status}</td>
+                                <td className={`px-2 py-2 font-medium italic ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}>{emp.currentProjectName}</td>
+                                <td className="px-2 py-2">
                                     <div className="flex items-center gap-1.5">
                                         <span className="font-medium">{emp.taskCompletionRate}%</span>
                                         <div className={`w-10 h-1 rounded-full ${isDarkMode ? "bg-slate-800" : "bg-slate-100"}`}>
@@ -228,17 +228,17 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                                         </div>
                                     </div>
                                 </td>
-                                <td className="px-3 py-3 font-medium">{emp.codeQuality}/10</td>
-                                <td className="px-3 py-3">{emp.problemSolving}</td>
-                                <td className="px-3 py-3">{emp.communication}</td>
-                                <td className="px-3 py-3">{emp.ownership}</td>
-                                <td className={`px-4 py-3 max-w-[180px] truncate ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} title={emp.coreStrengths}>
+                                <td className="px-2 py-2 font-medium">{emp.codeQuality}/10</td>
+                                <td className="px-2 py-2">{emp.problemSolving}</td>
+                                <td className="px-2 py-2">{emp.communication}</td>
+                                <td className="px-2 py-2">{emp.ownership}</td>
+                                <td className={`px-3 py-2 max-w-[180px] truncate ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} title={emp.coreStrengths}>
                                     {emp.coreStrengths}
                                 </td>
-                                <td className={`px-4 py-3 max-w-[180px] truncate ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} title={emp.weakAreas}>
+                                <td className={`px-3 py-2 max-w-[180px] truncate ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} title={emp.weakAreas}>
                                     {emp.weakAreas}
                                 </td>
-                                <td className="px-4 py-3">
+                                <td className="px-3 py-2">
                                     <div className="flex flex-wrap gap-1 max-w-[180px]">
                                         {Array.isArray(emp.techStack) && emp.techStack.map((skill, i) => (
                                             <span key={i} className={`px-1 py-0.5 rounded text-[8px] font-medium ${isDarkMode ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500"}`}>
@@ -247,23 +247,23 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                                         ))}
                                     </div>
                                 </td>
-                                <td className={`px-4 py-3 max-w-[180px] truncate ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} title={emp.learningFocus}>
+                                <td className={`px-3 py-2 max-w-[180px] truncate ${isDarkMode ? "text-slate-500" : "text-slate-400"}`} title={emp.learningFocus}>
                                     {emp.learningFocus}
                                 </td>
-                                <td className="px-3 py-3 text-center">
+                                <td className="px-2 py-2 text-center">
                                     {emp.promotionReady ? (
                                         <span className="text-emerald-500 text-sm transition-transform hover:scale-110 cursor-help" title="Elite Talent - Ready">🚀</span>
                                     ) : (
                                         <span className="text-slate-700 opacity-20">—</span>
                                     )}
                                 </td>
-                                <td className={`px-3 py-3 font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>{emp.recommendedShift}</td>
-                                <td className="px-3 py-3">{getRiskBadge(emp.riskLevel)}</td>
-                                <td className={`px-4 py-3 max-w-[220px] truncate italic ${isDarkMode ? "text-slate-500" : "text-slate-500"}`} title={emp.managerNotes}>
+                                <td className={`px-2 py-2 font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>{emp.recommendedShift}</td>
+                                <td className="px-2 py-2">{getRiskBadge(emp.riskLevel)}</td>
+                                <td className={`px-3 py-2 max-w-[220px] truncate italic ${isDarkMode ? "text-slate-500" : "text-slate-500"}`} title={emp.managerNotes}>
                                     {emp.managerNotes}
                                 </td>
-                                <td className={`px-3 py-3 ${getScoreColor(emp.overallScore)} font-medium`}>{emp.overallScore}/10</td>
-                                <td className="px-4 py-3 sticky right-0 z-10 bg-inherit border-l border-slate-800/10">
+                                <td className={`px-2 py-2 ${getScoreColor(emp.overallScore)} font-medium`}>{emp.overallScore}/10</td>
+                                <td className="px-3 py-2 sticky right-0 z-10 bg-inherit border-l border-slate-800/10">
                                     <button 
                                         onClick={() => handleEdit(emp)}
                                         className={`w-7 h-7 rounded-md flex items-center justify-center transition-all ${
@@ -282,32 +282,32 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
             {/* Edit Modal */}
             {editingEmp && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className={`w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-xl relative ${isDarkMode ? "bg-slate-900 border border-slate-800" : "bg-white border border-slate-200"}`}>
+                    <div className={`w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg p-4 shadow-xl relative ${isDarkMode ? "bg-slate-900 border border-slate-800" : "bg-white border border-slate-200"}`}>
                         <button 
                             onClick={() => setEditingEmp(null)}
-                            className="absolute top-4 right-4 text-slate-500 hover:text-red-500 transition-colors"
+                            className="absolute top-3 right-3 text-slate-500 hover:text-red-500 transition-colors"
                         >
-                            <IoMdClose size={20} />
+                            <IoMdClose size={16} />
                         </button>
 
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="w-12 h-12 rounded-xl bg-indigo-500 flex items-center justify-center text-white text-xl font-bold">
+                        <div className="flex items-center gap-2 mb-4">
+                            <div className="w-10 h-10 rounded-lg bg-indigo-500 flex items-center justify-center text-white text-lg font-bold">
                                 {editingEmp.fullName.charAt(0)}
                             </div>
                             <div>
-                                <h2 className={`text-xl font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                                <h2 className={`text-lg font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                                     Evaluate: {editingEmp.fullName}
                                 </h2>
-                                <p className="text-slate-500 text-xs">Metric Update & Strategic Direction</p>
+                                <p className="text-slate-500 text-[10px]">Metric Update & Strategic Direction</p>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                             {/* Level */}
-                            <div className="space-y-1.5">
+                            <div className="space-y-1">
                                 <label className="text-[9px] font-medium uppercase text-slate-500 ml-1">Org. Level</label>
                                 <select 
-                                    className={`w-full p-2 rounded-lg border font-medium text-xs outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-1.5 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     value={editData.level}
                                     onChange={(e) => setEditData({...editData, level: e.target.value})}
                                 >
@@ -321,10 +321,10 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Risk Level */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Attrition Risk</label>
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Attrition Risk</label>
                                 <select 
-                                    className={`w-full p-3 rounded-xl border font-bold text-sm outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-1.5 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     value={editData.riskLevel}
                                     onChange={(e) => setEditData({...editData, riskLevel: e.target.value})}
                                 >
@@ -335,11 +335,11 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Overall Score */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Global Performance Index (/10)</label>
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Global Performance Index (/10)</label>
                                 <input 
                                     type="number" step="0.1" max="10" min="0"
-                                    className={`w-full p-3 rounded-xl border font-bold text-sm outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-1.5 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     value={editData.overallScore}
                                     onChange={(e) => setEditData({...editData, overallScore: Number(e.target.value)})}
                                 />
@@ -352,14 +352,14 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                                 { id: "communication", label: "Communication", color: "purple" },
                                 { id: "ownership", label: "Ownership / Intent", color: "amber" }
                             ].map(metric => (
-                                <div key={metric.id} className="space-y-2">
+                                <div key={metric.id} className="space-y-1">
                                     <div className="flex justify-between items-center ml-1">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">{metric.label}</label>
-                                        <span className="text-indigo-500 font-black text-xs">{editData[metric.id]}/10</span>
+                                        <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500">{metric.label}</label>
+                                        <span className="text-indigo-500 font-semibold text-[11px]">{editData[metric.id]}/10</span>
                                     </div>
                                     <input 
                                         type="range" max="10" min="0" step="1"
-                                        className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                                        className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                                         value={editData[metric.id]}
                                         onChange={(e) => setEditData({...editData, [metric.id]: Number(e.target.value)})}
                                     />
@@ -367,11 +367,11 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             ))}
 
                             {/* Tech Stack */}
-                            <div className="md:col-span-2 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Tech Stack (comma separated)</label>
+                            <div className="md:col-span-2 space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Tech Stack (comma separated)</label>
                                 <input 
                                     type="text"
-                                    className={`w-full p-3 rounded-xl border font-medium text-sm outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-1.5 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     placeholder="React, Node.js, AWS..."
                                     value={editData.techStack}
                                     onChange={(e) => setEditData({...editData, techStack: e.target.value})}
@@ -379,21 +379,21 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Shift */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Recommended Shift</label>
+                            <div className="space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Recommended Shift</label>
                                 <input 
                                     type="text"
-                                    className={`w-full p-3 rounded-xl border font-medium text-sm outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-1.5 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     value={editData.recommendedShift}
                                     onChange={(e) => setEditData({...editData, recommendedShift: e.target.value})}
                                 />
                             </div>
 
                             {/* Strengths */}
-                            <div className="md:col-span-3 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Core Strengths</label>
+                            <div className="md:col-span-3 space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Core Strengths</label>
                                 <textarea 
-                                    className={`w-full p-3 rounded-xl border font-medium text-sm outline-none focus:border-indigo-500 transition-colors h-20 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-2 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors h-16 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     placeholder="Exceptional problem solving, Fast learner..."
                                     value={editData.coreStrengths}
                                     onChange={(e) => setEditData({...editData, coreStrengths: e.target.value})}
@@ -401,10 +401,10 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Weak Areas */}
-                            <div className="md:col-span-3 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Areas for Improvement</label>
+                            <div className="md:col-span-3 space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Areas for Improvement</label>
                                 <textarea 
-                                    className={`w-full p-3 rounded-xl border font-medium text-sm outline-none focus:border-indigo-500 transition-colors h-20 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-2 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors h-16 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     placeholder="Time management, Documentation..."
                                     value={editData.weakAreas}
                                     onChange={(e) => setEditData({...editData, weakAreas: e.target.value})}
@@ -412,10 +412,10 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Learning Focus */}
-                            <div className="md:col-span-3 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Learning & Growth Focus</label>
+                            <div className="md:col-span-3 space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Learning & Growth Focus</label>
                                 <textarea 
-                                    className={`w-full p-3 rounded-xl border font-medium text-sm outline-none focus:border-indigo-500 transition-colors h-20 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-2 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors h-16 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     placeholder="Upskilling in AWS, Mastering TypeScript..."
                                     value={editData.learningFocus}
                                     onChange={(e) => setEditData({...editData, learningFocus: e.target.value})}
@@ -423,12 +423,12 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Promotion Toggle */}
-                            <div className="md:col-span-3 flex items-center justify-between p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/20">
-                                <div className="flex items-center gap-3">
-                                    <IoMdTrendingUp className="text-indigo-500 text-xl" />
+                            <div className="md:col-span-3 flex items-center justify-between p-3 rounded-lg bg-indigo-500/5 border border-indigo-500/20">
+                                <div className="flex items-center gap-2">
+                                    <IoMdTrendingUp className="text-indigo-500" />
                                     <div>
-                                        <p className={`text-sm font-black ${isDarkMode ? "text-white" : "text-indigo-900"}`}>Mark as Promotion Ready</p>
-                                        <p className="text-[10px] text-slate-500">Flag this teammate for the next review cycle</p>
+                                        <p className={`text-xs font-semibold ${isDarkMode ? "text-white" : "text-indigo-900"}`}>Mark as Promotion Ready</p>
+                                        <p className="text-[9px] text-slate-500">Flag this teammate for the next review cycle</p>
                                     </div>
                                 </div>
                                 <input 
@@ -440,27 +440,27 @@ const EmployeeTable = ({ employees, isDarkMode, onUpdate }) => {
                             </div>
 
                             {/* Manager Notes */}
-                            <div className="md:col-span-3 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Confidential Manager Notes</label>
+                            <div className="md:col-span-3 space-y-1">
+                                <label className="text-[9px] font-semibold uppercase tracking-widest text-slate-500 ml-1">Confidential Manager Notes</label>
                                 <textarea 
-                                    className={`w-full p-3 rounded-xl border font-medium text-sm outline-none focus:border-indigo-500 transition-colors h-24 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
+                                    className={`w-full p-2 rounded-md border font-medium text-[11px] outline-none focus:border-indigo-500 transition-colors h-20 ${isDarkMode ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"}`}
                                     value={editData.managerNotes}
                                     onChange={(e) => setEditData({...editData, managerNotes: e.target.value})}
                                 />
                             </div>
                         </div>
 
-                        <div className="mt-10 flex gap-4">
+                        <div className="mt-6 flex gap-2">
                             <button 
                                 onClick={handleSave}
-                                className={`flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl font-black transition-all active:scale-95 shadow-xl shadow-indigo-500/20 ${isDarkMode ? "bg-indigo-600 text-white hover:bg-indigo-500" : "bg-indigo-500 text-white hover:bg-indigo-600"}`}
+                                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg font-semibold transition-all active:scale-95 shadow-lg shadow-indigo-500/20 ${isDarkMode ? "bg-indigo-600 text-white hover:bg-indigo-500" : "bg-indigo-500 text-white hover:bg-indigo-600"}`}
                             >
-                                <IoMdSave size={20} />
+                                <IoMdSave size={16} />
                                 Synchronize Metrics
                             </button>
                             <button 
                                 onClick={() => setEditingEmp(null)}
-                                className={`px-8 py-4 rounded-2xl font-black transition-all active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"}`}
+                                className={`px-6 py-2.5 rounded-lg font-semibold transition-all active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"}`}
                             >
                                 Discard
                             </button>

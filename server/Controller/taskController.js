@@ -2484,6 +2484,20 @@ export const importTasksCsv = async (req, res) => {
       return res.status(404).json({ message: "Employee not found." });
     }
 
+    const Project = (await import("../Model/project.js")).default;
+    const Client = (await import("../Model/client.js")).default;
+    const Department = (await import("../Model/department.js")).default;
+
+    const projects = await Project.find();
+    const clients = await Client.find();
+    const departments = await Department.find();
+    const employeesList = await Employee.find();
+
+    const projMap = {}; projects.forEach(p => projMap[p.name.toLowerCase()] = p._id);
+    const cliMap = {}; clients.forEach(c => cliMap[c.name.toLowerCase()] = c._id);
+    const deptMap = {}; departments.forEach(d => deptMap[d.name.toLowerCase()] = d._id);
+    const empMap = {}; employeesList.forEach(e => empMap[e.fullName.toLowerCase()] = e._id);
+
     let importedCount = 0;
 
     for (const row of rows) {
@@ -2498,6 +2512,14 @@ export const importTasksCsv = async (req, res) => {
           }
         }
       }
+      if (row.CompletedChecklist) {
+        const compItems = row.CompletedChecklist.split('|');
+        for (const item of compItems) {
+          if (item.trim()) {
+            checklist.push({ text: item.trim(), completed: true, assignedTo: employeeId, completedBy: employeeId, completedAt: new Date() });
+          }
+        }
+      }
 
       let date = undefined;
       if (row.DueDate) {
@@ -2506,6 +2528,34 @@ export const importTasksCsv = async (req, res) => {
 
       const weightage = parseFloat(row.Weightage) || 0;
       const status = row.Status || "Pending";
+
+      let project = undefined;
+      if (row.Project) {
+        if (mongoose.Types.ObjectId.isValid(row.Project)) project = row.Project;
+        else project = projMap[row.Project.toLowerCase().trim()] || undefined;
+      }
+
+      let client = undefined;
+      if (row.Client) {
+        if (mongoose.Types.ObjectId.isValid(row.Client)) client = row.Client;
+        else client = cliMap[row.Client.toLowerCase().trim()] || undefined;
+      }
+
+      let department = undefined;
+      if (row.Department) {
+        if (mongoose.Types.ObjectId.isValid(row.Department)) department = row.Department;
+        else department = deptMap[row.Department.toLowerCase().trim()] || undefined;
+      }
+
+      let rowAssignedBy = assignedBy || null;
+      if (row.AssignedBy) {
+        if (mongoose.Types.ObjectId.isValid(row.AssignedBy)) rowAssignedBy = row.AssignedBy;
+        else rowAssignedBy = empMap[row.AssignedBy.toLowerCase().trim()] || rowAssignedBy;
+      }
+
+      const isPool = row.IsPool ? row.IsPool.toLowerCase() === 'true' : false;
+      const isTemplate = row.IsTemplate ? row.IsTemplate.toLowerCase() === 'true' : false;
+      const isResetable = row.IsResetable ? row.IsResetable.toLowerCase() === 'true' : false;
 
       const newTask = new Task({
         employee: employeeId,
@@ -2516,9 +2566,23 @@ export const importTasksCsv = async (req, res) => {
         weightage: weightage,
         status: status,
         checklist: checklist,
-        assignedBy: assignedBy || null,
-        poolType: "individual"
+        assignedBy: rowAssignedBy,
+        project: project,
+        client: client,
+        department: department,
+        isPool: isPool,
+        poolType: row.PoolType || "individual",
+        isTemplate: isTemplate,
+        isResetable: isResetable,
+        progress: parseInt(row.Progress) || 0,
+        time: row.TimeSpent || row.Time || "",
+        submissionLink: row.SubmissionLink || "",
+        feedback: row.Feedback || ""
       });
+
+      if (row.AssignDate) {
+        newTask.createdAt = new Date(row.AssignDate);
+      }
 
       await newTask.save();
       importedCount++;

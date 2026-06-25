@@ -1053,7 +1053,7 @@ const Dashboard = ({ employeeId }) => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 p-4 pb-0 mb-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 p-4 pb-0 mb-3">
           <DashTimer
             employeeId={employeeId}
             onStatsUpdate={handleTimerUpdate}
@@ -1063,7 +1063,7 @@ const Dashboard = ({ employeeId }) => {
 
           {activeTask ? (
             <div
-              className={`rounded-xl p-4 shadow-2xl flex flex-col justify-between h-full relative overflow-hidden border transition-all duration-300 ${
+              className={`rounded-lg p-4 shadow-2xl flex flex-col justify-between h-full relative overflow-hidden border transition-all duration-300 ${
                 isDarkMode
                   ? "bg-slate-900 border-slate-800 shadow-blue-950/20"
                   : "bg-white border-gray-100 shadow-blue-900/5"
@@ -1177,7 +1177,7 @@ const Dashboard = ({ employeeId }) => {
 
               {/* Task Checklist + Buttons (Bottom Box) */}
               <div
-                className={`w-full p-4 rounded-xl border flex-1 flex flex-col justify-between text-left transition-colors ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
+                className={`w-full p-4 rounded-lg border flex-1 flex flex-col justify-between text-left transition-colors ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
               >
                 {activeTask.checklist && activeTask.checklist.length > 0 ? (
                   (() => {
@@ -1226,7 +1226,7 @@ const Dashboard = ({ employeeId }) => {
                                 )}
                               </div>
                               <span
-                                className={`text-[11px] font-bold transition-all ${
+                                className={`text-[11px] font-semibold transition-all ${
                                   item.completed
                                     ? "line-through text-slate-500"
                                     : isDarkMode
@@ -1303,14 +1303,14 @@ const Dashboard = ({ employeeId }) => {
             </div>
           ) : (
             <div
-              className={`rounded-xl p-3 border transition-all duration-300 ${
+              className={`rounded-lg p-3 border transition-all duration-300 ${
                 isDarkMode
                   ? "bg-slate-900 border-slate-800 shadow-blue-950/20"
                   : "bg-white border-gray-100 shadow-blue-900/5 shadow-2xl"
               } flex flex-col items-center justify-center text-center h-full min-h-[375px]`}
             >
               <div
-                className={`w-14 h-12 rounded-xl flex items-center justify-center mb-6 border-2 transition-all duration-500 hover:rotate-6 ${isDarkMode ? "bg-slate-950 border-slate-800 text-blue-900" : "bg-blue-50 border-blue-100"}`}
+                className={`w-14 h-12 rounded-lg flex items-center justify-center mb-3 border-2 transition-all duration-500 hover:rotate-6 ${isDarkMode ? "bg-slate-950 border-slate-800 text-blue-900" : "bg-blue-50 border-blue-100"}`}
               >
                 <span className="text-xs drop-shadow-sm">📋</span>
               </div>
@@ -1338,7 +1338,7 @@ const Dashboard = ({ employeeId }) => {
                   disabled={
                     mainTimerStatus !== "working" || isAwaitingAssignment
                   }
-                  className={`mt-6 px-3 py-3 rounded-2xl font-black text-[11px] capitalize tracking-[0.2em] transition-all active:scale-95 shadow-2xl border-none cursor-pointer flex items-center gap-3 ${
+                  className={`mt-6 px-3 py-3 rounded-lg font-semibold text-[11px] capitalize tracking-[0.2em] transition-all active:scale-95 shadow-2xl border-none cursor-pointer flex items-center gap-3 ${
                     isAwaitingAssignment
                       ? isDarkMode
                         ? "bg-orange-950/40 text-orange-400 border border-orange-800/40"
@@ -1363,7 +1363,7 @@ const Dashboard = ({ employeeId }) => {
         </div>
 
         <div
-          className={`mx-4 mb-6 rounded-xl p-4 border transition-all duration-500 ${
+          className={`mx-4 mb-3 rounded-lg p-4 border transition-all duration-500 ${
             isDarkMode
               ? "bg-slate-900 border-slate-800 shadow-blue-950/40"
               : "bg-white border-gray-100 shadow-blue-900/10 shadow-xl"
@@ -1373,7 +1373,7 @@ const Dashboard = ({ employeeId }) => {
             <div className="flex items-center gap-4">
               <div>
                 <h2
-                  className={`text-lg font-bold tracking-wide leading-none ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                  className={`text-lg font-semibold tracking-wide leading-none ${isDarkMode ? "text-white" : "text-slate-900"}`}
                 >
                   Tasks
                 </h2>
@@ -1684,12 +1684,12 @@ const Dashboard = ({ employeeId }) => {
                   .map((t, i) => (
                     <div
                       key={i}
-                      className={`rounded-xl p-4 border ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-sm"}`}
+                      className={`rounded-lg p-4 border ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-sm"}`}
                     >
                       <div className="flex justify-between items-start mb-3">
                         <div className="flex items-center gap-3">
                           <span
-                            className={`font-black text-xs leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                            className={`font-semibold text-xs leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}
                           >
                             {t.title}
                           </span>
@@ -1698,7 +1698,7 @@ const Dashboard = ({ employeeId }) => {
                           )}
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-black capitalize border tracking-tight ${t.status === "In Progress" ? (isDarkMode ? "bg-blue-600 text-white border-blue-600" : "bg-blue-50 text-blue-600 border-blue-100") : isDarkMode ? "bg-slate-800 text-slate-500 border-slate-700" : "bg-gray-50 text-gray-400 border-gray-100"}`}
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize border tracking-tight ${t.status === "In Progress" ? (isDarkMode ? "bg-blue-600 text-white border-blue-600" : "bg-blue-50 text-blue-600 border-blue-100") : isDarkMode ? "bg-slate-800 text-slate-500 border-slate-700" : "bg-gray-50 text-gray-400 border-gray-100"}`}
                         >
                           {t.status}
                         </span>
@@ -1706,21 +1706,21 @@ const Dashboard = ({ employeeId }) => {
 
                       <div className="flex justify-between items-center text-[11px]">
                         <div className="flex flex-col gap-1">
-                          <span className="font-bold text-gray-500 capitalize tracking-widest text-[11px]">
+                          <span className="font-semibold text-gray-500 capitalize tracking-widest text-[11px]">
                             Assigned By
                           </span>
                           <span
-                            className={`font-bold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
+                            className={`font-semibold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
                           >
                             {t.assignedBy?.fullName || t.assignedByInfo?.userName || "—"}
                           </span>
                         </div>
                         <div className="flex flex-col gap-1">
-                          <span className="font-bold text-gray-500 capitalize tracking-widest text-[11px]">
+                          <span className="font-semibold text-gray-500 capitalize tracking-widest text-[11px]">
                             Status
                           </span>
                           <span
-                            className={`font-bold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
+                            className={`font-semibold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
                           >
                             {t.status}
                           </span>
@@ -1729,11 +1729,11 @@ const Dashboard = ({ employeeId }) => {
 
                       <div className="flex justify-between items-center text-[11px]">
                         <div className="flex flex-col gap-1">
-                          <span className="font-bold text-gray-500 capitalize tracking-widest text-[11px]">
+                          <span className="font-semibold text-gray-500 capitalize tracking-widest text-[11px]">
                             Due Date
                           </span>
                           <span
-                            className={`font-bold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
+                            className={`font-semibold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
                           >
                             {t.date
                               ? new Date(t.date).toLocaleDateString()
@@ -1741,11 +1741,11 @@ const Dashboard = ({ employeeId }) => {
                           </span>
                         </div>
                         <div className="flex flex-col gap-1 items-end">
-                          <span className="font-bold text-gray-500 capitalize tracking-widest text-[11px]">
+                          <span className="font-semibold text-gray-500 capitalize tracking-widest text-[11px]">
                             Time Spent
                           </span>
                           <span
-                            className={`font-mono font-black ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
+                            className={`font-mono font-semibold ${isDarkMode ? "text-slate-400" : "text-gray-700"}`}
                           >
                             {t.time || "0h 0m 0s"}
                           </span>
@@ -1760,7 +1760,7 @@ const Dashboard = ({ employeeId }) => {
                             setSelectedTask(t);
                             setChatModalOpen(true);
                           }}
-                          className={`p-2 rounded-lg border flex items-center gap-1.5 transition-all text-[11px] font-black capitalize tracking-widest ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-white border-gray-100 text-gray-500"}`}
+                          className={`p-2 rounded-lg border flex items-center gap-1.5 transition-all text-[11px] font-semibold capitalize tracking-widest ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-white border-gray-100 text-gray-500"}`}
                         >
                           <FaComments size={10} /> Chat
                         </button>
@@ -1769,7 +1769,7 @@ const Dashboard = ({ employeeId }) => {
                             setSelectedTask(t);
                             setDetailsModalOpen(true);
                           }}
-                          className={`p-2 rounded-lg border flex items-center gap-1.5 transition-all text-[11px] font-black capitalize tracking-widest ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-white border-gray-100 text-gray-500"}`}
+                          className={`p-2 rounded-lg border flex items-center gap-1.5 transition-all text-[11px] font-semibold capitalize tracking-widest ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-white border-gray-100 text-gray-500"}`}
                         >
                           <FaInfoCircle size={10} /> Info
                         </button>
@@ -1842,7 +1842,7 @@ const Dashboard = ({ employeeId }) => {
                       onClick={() =>
                         setCurrentPage((prev) => Math.max(prev - 1, 1))
                       }
-                      className={`relative inline-flex items-center px-4 py-2 border text-xs font-black rounded-xl transition-all ${isDarkMode ? "border-slate-700 text-slate-400 bg-slate-800" : "border-gray-100 text-gray-500 bg-white"} disabled:opacity-50`}
+                      className={`relative inline-flex items-center px-4 py-2 border text-xs font-semibold rounded-lg transition-all ${isDarkMode ? "border-slate-700 text-slate-400 bg-slate-800" : "border-gray-100 text-gray-500 bg-white"} disabled:opacity-50`}
                     >
                       Previous
                     </button>
@@ -1851,7 +1851,7 @@ const Dashboard = ({ employeeId }) => {
                       onClick={() =>
                         setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                       }
-                      className={`relative ml-3 inline-flex items-center px-4 py-2 border text-xs font-black rounded-xl transition-all ${isDarkMode ? "border-slate-700 text-slate-400 bg-slate-800" : "border-gray-100 text-gray-500 bg-white"} disabled:opacity-50`}
+                      className={`relative ml-3 inline-flex items-center px-4 py-2 border text-xs font-semibold rounded-lg transition-all ${isDarkMode ? "border-slate-700 text-slate-400 bg-slate-800" : "border-gray-100 text-gray-500 bg-white"} disabled:opacity-50`}
                     >
                       Next
                     </button>
@@ -1859,7 +1859,7 @@ const Dashboard = ({ employeeId }) => {
                   <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                     <div>
                       <p
-                        className={`text-[11px] font-black capitalize tracking-widest ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
+                        className={`text-[11px] font-semibold capitalize tracking-widest ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
                       >
                         Showing{" "}
                         <span className="text-blue-500">
@@ -1888,10 +1888,10 @@ const Dashboard = ({ employeeId }) => {
                         onClick={() =>
                           setCurrentPage((prev) => Math.max(prev - 1, 1))
                         }
-                        className={`relative inline-flex items-center px-2 py-1 rounded-xl border transition-all active:scale-95 ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:bg-gray-50"} disabled:opacity-50`}
+                        className={`relative inline-flex items-center px-2 py-1 rounded-lg border transition-all active:scale-95 ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:bg-gray-50"} disabled:opacity-50`}
                       >
                         <span className="sr-only">Previous</span>
-                        <div className="font-black text-[11px] tracking-widest px-1">
+                        <div className="font-semibold text-[11px] tracking-widest px-1">
                           PREV
                         </div>
                       </button>
@@ -1900,7 +1900,7 @@ const Dashboard = ({ employeeId }) => {
                           <button
                             key={number}
                             onClick={() => setCurrentPage(number)}
-                            className={`relative inline-flex items-center px-2.5 py-0.5 text-[11px] font-black rounded-xl transition-all active:scale-95 border ${
+                            className={`relative inline-flex items-center px-2.5 py-0.5 text-[11px] font-semibold rounded-lg transition-all active:scale-95 border ${
                               currentPage === number
                                 ? "z-10 bg-blue-600 border-blue-500 text-white shadow-lg"
                                 : isDarkMode
@@ -1919,10 +1919,10 @@ const Dashboard = ({ employeeId }) => {
                             Math.min(prev + 1, totalPages),
                           )
                         }
-                        className={`relative inline-flex items-center px-2 py-1 rounded-xl border transition-all active:scale-95 ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:bg-gray-50"} disabled:opacity-50`}
+                        className={`relative inline-flex items-center px-2 py-1 rounded-lg border transition-all active:scale-95 ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:bg-gray-50"} disabled:opacity-50`}
                       >
                         <span className="sr-only">Next</span>
-                        <div className="font-black text-[11px] tracking-widest px-1">
+                        <div className="font-semibold text-[11px] tracking-widest px-1">
                           NEXT
                         </div>
                       </button>
@@ -1937,12 +1937,12 @@ const Dashboard = ({ employeeId }) => {
 
         {hasAdminFeatures && reviewQueue.length > 0 && (
           <div
-            className={`mx-4 mb-6 rounded-xl p-4 border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/20" : "bg-white border-gray-100 shadow-blue-900/5 shadow-xl"}`}
+            className={`mx-4 mb-3 rounded-lg p-4 border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/20" : "bg-white border-gray-100 shadow-blue-900/5 shadow-xl"}`}
           >
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex items-center gap-4 mb-3">
               <div>
                 <h2
-                  className={`text-lg font-bold tracking-tight leading-none ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                  className={`text-lg font-semibold tracking-tight leading-none ${isDarkMode ? "text-white" : "text-slate-900"}`}
                 >
                   Review & Approvals
                 </h2>
@@ -2026,16 +2026,16 @@ const Dashboard = ({ employeeId }) => {
 
         {/* Idle Requests Section - For users with manage_attendance permission */}
         {hasAttendancePermission && (
-          <div className="w-full transition-all px-4 mb-6 duration-700 animate-in fade-in slide-in-from-bottom-8">
+          <div className="w-full transition-all px-4 mb-3 duration-700 animate-in fade-in slide-in-from-bottom-8">
             <div
-              className={`rounded-xl p-4 border relative overflow-hidden shadow-xl transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/40" : "bg-white border-gray-100 shadow-blue-900/10"}`}
+              className={`rounded-lg p-4 border relative overflow-hidden shadow-xl transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800 shadow-blue-950/40" : "bg-white border-gray-100 shadow-blue-900/10"}`}
             >
               <div className="relative z-10">
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-4">
                   <div className="flex items-center gap-4">
                     <div>
                       <h2
-                        className={`text-lg font-bold tracking-tight leading-none ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                        className={`text-lg font-semibold tracking-tight leading-none ${isDarkMode ? "text-white" : "text-gray-900"}`}
                       >
                         Idle Requests
                       </h2>
@@ -2084,10 +2084,10 @@ const Dashboard = ({ employeeId }) => {
                       >
                         {loadingIdle ? (
                           <tr>
-                            <td colSpan={5} className="p-6 text-center">
+                            <td colSpan={5} className="p-4 text-center">
                               <div className="flex flex-col items-center gap-4">
                                 <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                                <p className="text-gray-500 font-bold capitalize tracking-wider text-[11px]">
+                                <p className="text-gray-500 font-semibold capitalize tracking-wider text-[11px]">
                                   Loading...
                                 </p>
                               </div>
@@ -2095,13 +2095,13 @@ const Dashboard = ({ employeeId }) => {
                           </tr>
                         ) : pendingIdleRequests.length === 0 ? (
                           <tr>
-                            <td colSpan={5} className="p-6 text-center">
+                            <td colSpan={5} className="p-4 text-center">
                               <div className="flex flex-col items-center gap-3">
                                 <div className="w-14 h-14 rounded-full bg-emerald-500/10 flex items-center justify-center">
                                   <span className="text-xs">✓</span>
                                 </div>
                                 <p
-                                  className={`text-xs font-bold capitalize tracking-wider ${isDarkMode ? "text-slate-400" : "text-gray-600"}`}
+                                  className={`text-xs font-semibold capitalize tracking-wider ${isDarkMode ? "text-slate-400" : "text-gray-600"}`}
                                 >
                                   No Pending Requests
                                 </p>
@@ -2117,13 +2117,13 @@ const Dashboard = ({ employeeId }) => {
                               <td className="py-4 px-2">
                                 <div className="flex items-center gap-4">
                                   <div
-                                    className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-base border shadow-md transition-all duration-300 ${isDarkMode ? "bg-slate-800 border-slate-700 text-blue-400" : "bg-gradient-to-tr from-blue-50 to-white border-gray-200 text-blue-600"}`}
+                                    className={`w-12 h-12 rounded-lg flex items-center justify-center font-semibold text-base border shadow-md transition-all duration-300 ${isDarkMode ? "bg-slate-800 border-slate-700 text-blue-400" : "bg-gradient-to-tr from-blue-50 to-white border-gray-200 text-blue-600"}`}
                                   >
                                     {request.employeeName?.charAt(0)}
                                   </div>
                                   <div>
                                     <div
-                                      className={`font-bold text-xs tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                                      className={`font-semibold text-xs tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                                     >
                                       {request.employeeName}
                                     </div>
@@ -2135,7 +2135,7 @@ const Dashboard = ({ employeeId }) => {
                               </td>
                               <td className="py-4 px-2">
                                 <div
-                                  className={`inline-block px-4 py-4 rounded-xl shadow-sm border text-[11px] font-bold font-mono ${isDarkMode ? "bg-slate-900 border-slate-800 text-blue-400" : "bg-white border-gray-200 text-gray-700"}`}
+                                  className={`inline-block px-4 py-4 rounded-lg shadow-sm border text-[11px] font-semibold font-mono ${isDarkMode ? "bg-slate-900 border-slate-800 text-blue-400" : "bg-white border-gray-200 text-gray-700"}`}
                                 >
                                   {new Date(
                                     request.startTime,
@@ -2147,14 +2147,14 @@ const Dashboard = ({ employeeId }) => {
                               </td>
                               <td className="py-4 px-2">
                                 <div
-                                  className={`p-3 rounded-xl border text-[11px] font-medium shadow-sm leading-relaxed max-w-md ${isDarkMode ? "bg-slate-900/80 border-slate-800 text-slate-300" : "bg-white/80 border-gray-200 text-gray-700"}`}
+                                  className={`p-3 rounded-lg border text-[11px] font-medium shadow-sm leading-relaxed max-w-md ${isDarkMode ? "bg-slate-900/80 border-slate-800 text-slate-300" : "bg-white/80 border-gray-200 text-gray-700"}`}
                                 >
                                   {request.reason}
                                 </div>
                               </td>
                               <td className="py-4 px-2 text-center">
                                 <div className="flex flex-col items-center">
-                                  <span className="font-bold text-base text-orange-500 tracking-tight">
+                                  <span className="font-semibold text-base text-orange-500 tracking-tight">
                                     {Math.floor((request.duration || 0) / 60)}
                                   </span>
                                   <span className="text-[11px] font-semibold text-gray-500 capitalize tracking-wider mt-1">
@@ -2196,20 +2196,20 @@ const Dashboard = ({ employeeId }) => {
 
         {/* Task Approval Requests Section - Added for managers in personal dashboard */}
         {hasAdminFeatures && (
-          <div className="w-full transition-all duration-700 animate-in fade-in slide-in-from-bottom-8 px-4 mb-6">
+          <div className="w-full transition-all duration-700 animate-in fade-in slide-in-from-bottom-8 px-4 mb-3">
             <div
-              className={`rounded-xl p-4 border relative overflow-hidden shadow-xl transition-all duration-500 ${
+              className={`rounded-lg p-4 border relative overflow-hidden shadow-xl transition-all duration-500 ${
                 isDarkMode
                   ? "bg-slate-900 border-slate-800 shadow-blue-950/40"
                   : "bg-white border-gray-100 shadow-blue-900/10"
               }`}
             >
               <div className="relative z-10">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-4">
                     <div>
                       <h2
-                        className={`text-lg font-bold tracking-tight leading-none ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                        className={`text-lg font-semibold tracking-tight leading-none ${isDarkMode ? "text-white" : "text-gray-900"}`}
                       >
                         Task Approvals
                       </h2>
@@ -2270,7 +2270,7 @@ const Dashboard = ({ employeeId }) => {
                             <td colSpan={6} className="p-10 text-center">
                               <div className="flex flex-col items-center gap-2 py-4">
                                 <span className="text-xl">✅</span>
-                                <p className="text-gray-500 font-bold tracking-widest capitalize text-[11px]">
+                                <p className="text-gray-500 font-semibold tracking-widest capitalize text-[11px]">
                                   No pending task approvals
                                 </p>
                               </div>
@@ -2286,7 +2286,7 @@ const Dashboard = ({ employeeId }) => {
                                 <div className="flex items-center gap-3">
                                   <div>
                                     <div
-                                      className={`font-bold text-xs tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                                      className={`font-semibold text-xs tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                                     >
                                       {task.employee?.fullName}
                                     </div>
@@ -2296,7 +2296,7 @@ const Dashboard = ({ employeeId }) => {
                               <td className="px-6 py-4">
                                 <div className="flex flex-col gap-1.5">
                                   <span
-                                    className={`text-[11px] font-bold leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                                    className={`text-[11px] font-semibold leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                                   >
                                     {task.title}
                                   </span>
@@ -2375,14 +2375,14 @@ const Dashboard = ({ employeeId }) => {
             onClick={() => setEditingApprovalTask(null)}
           >
             <div
-              className={`w-full max-w-4xl max-h-[95vh] rounded-3xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`w-full max-w-4xl max-h-[95vh] rounded-lg shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
               onClick={(e) => e.stopPropagation()}
             >
               <div
                 className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-blue-600 text-white"}`}
               >
                 <div className="pl-2">
-                  <h2 className="text-xl font-bold tracking-tight">
+                  <h2 className="text-xl font-semibold tracking-tight">
                     Edit Task Request
                   </h2>
                   <p
@@ -2393,24 +2393,24 @@ const Dashboard = ({ employeeId }) => {
                 </div>
                 <button
                   onClick={() => setEditingApprovalTask(null)}
-                  className={`p-2.5 rounded-xl transition-all active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-800 text-slate-400 hover:text-white border border-slate-700" : "bg-white/20 text-white hover:bg-white/30"}`}
+                  className={`p-2.5 rounded-lg transition-all active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-800 text-slate-400 hover:text-white border border-slate-700" : "bg-white/20 text-white hover:bg-white/30"}`}
                 >
                   <FaTimes size={16} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {/* Left Section - Primary Details */}
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                      <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                         TASK TITLE
                       </label>
                       <input
                         type="text"
                         placeholder="What needs to be done?"
-                        className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                        className={`w-full px-4 py-3 rounded-lg border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                         value={editingApprovalTask.title}
                         onChange={(e) =>
                           setEditingApprovalTask({
@@ -2423,12 +2423,12 @@ const Dashboard = ({ employeeId }) => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                        <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                           WEIGHTAGE (%)
                         </label>
                         <input
                           type="number"
-                          className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                          className={`w-full px-4 py-3 rounded-lg border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                           value={editingApprovalTask.weightage}
                           onChange={(e) =>
                             setEditingApprovalTask({
@@ -2439,11 +2439,11 @@ const Dashboard = ({ employeeId }) => {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                        <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                           CLIENT
                         </label>
                         <select
-                          className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                          className={`w-full px-4 py-3 rounded-lg border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                           value={
                             editingApprovalTask.client?._id ||
                             editingApprovalTask.client ||
@@ -2467,12 +2467,12 @@ const Dashboard = ({ employeeId }) => {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                      <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                         DEADLINE
                       </label>
                       <input
                         type="date"
-                        className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                        className={`w-full px-4 py-3 rounded-lg border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900 invert-calendar" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                         value={
                           editingApprovalTask.date
                             ? new Date(editingApprovalTask.date).toISOString().split('T')[0]
@@ -2489,11 +2489,11 @@ const Dashboard = ({ employeeId }) => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
-                        <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                        <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                           PROJECT
                         </label>
                         <select
-                          className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                          className={`w-full px-4 py-3 rounded-lg border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                           value={
                             editingApprovalTask.projectId ||
                             editingApprovalTask.project?._id ||
@@ -2527,11 +2527,11 @@ const Dashboard = ({ employeeId }) => {
                       {editingApprovalTask.projectId ||
                       editingApprovalTask.project ? (
                         <div className="space-y-1.5">
-                          <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                          <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                             PROJECT MILESTONE
                           </label>
                           <select
-                            className={`w-full px-4 py-3 rounded-xl border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                            className={`w-full px-4 py-3 rounded-lg border outline-none transition-all ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                             value={editingApprovalTask.milestoneId || ""}
                             onChange={(e) =>
                               setEditingApprovalTask({
@@ -2563,13 +2563,13 @@ const Dashboard = ({ employeeId }) => {
                   {/* Right Section - Description & Checklist */}
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                      <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                         DESCRIPTION
                       </label>
                       <textarea
                         rows={3}
                         placeholder="Detailed instructions..."
-                        className={`w-full px-4 py-3 rounded-xl border outline-none transition-all resize-none ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
+                        className={`w-full px-4 py-3 rounded-lg border outline-none transition-all resize-none ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:border-blue-900" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-400 focus:border-transparent"}`}
                         value={editingApprovalTask.description}
                         onChange={(e) =>
                           setEditingApprovalTask({
@@ -2581,17 +2581,17 @@ const Dashboard = ({ employeeId }) => {
                     </div>
 
                     <div className="space-y-1.5 flex-1 flex flex-col">
-                      <label className="text-[11px] font-black capitalize text-gray-500 tracking-[0.2em] ml-2 block">
+                      <label className="text-[11px] font-semibold capitalize text-gray-500 tracking-[0.2em] ml-2 block">
                         CHECKLIST ITEMS
                       </label>
                       <div
-                        className={`flex-1 border rounded-xl p-3 flex flex-col min-h-[150px] ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-gray-50 border-gray-100"}`}
+                        className={`flex-1 border rounded-lg p-3 flex flex-col min-h-[150px] ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-gray-50 border-gray-100"}`}
                       >
                         <div className="flex gap-2 mb-3">
                           <input
                             type="text"
                             placeholder="Add item..."
-                            className={`flex-1 px-3 py-2 rounded-lg border outline-none text-[11px] font-bold ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-white border-gray-200 text-gray-800"}`}
+                            className={`flex-1 px-3 py-2 rounded-lg border outline-none text-[11px] font-semibold ${isDarkMode ? "bg-slate-900 border-slate-700 text-white" : "bg-white border-gray-200 text-gray-800"}`}
                             value={approvalChecklistInput}
                             onChange={(e) =>
                               setApprovalChecklistInput(e.target.value)
@@ -2617,7 +2617,7 @@ const Dashboard = ({ employeeId }) => {
                               >
                                 <div className="flex items-center gap-2 overflow-hidden">
                                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0"></div>
-                                  <span className="text-[11px] font-bold truncate">
+                                  <span className="text-[11px] font-semibold truncate">
                                     {item.text}
                                   </span>
                                 </div>
@@ -2635,7 +2635,7 @@ const Dashboard = ({ employeeId }) => {
                           {(!editingApprovalTask.checklist ||
                             editingApprovalTask.checklist.length === 0) && (
                             <div className="text-center py-6 opacity-40">
-                              <p className="text-[11px] font-black capitalize tracking-widest">
+                              <p className="text-[11px] font-semibold capitalize tracking-widest">
                                 No items added
                               </p>
                             </div>
@@ -2652,13 +2652,13 @@ const Dashboard = ({ employeeId }) => {
               >
                 <button
                   onClick={() => setEditingApprovalTask(null)}
-                  className={`px-6 py-2.5 rounded-xl text-[11px] font-black capitalize tracking-widest transition-all active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-200 text-gray-500 hover:bg-gray-50"}`}
+                  className={`px-6 py-2.5 rounded-lg text-[11px] font-semibold capitalize tracking-widest transition-all active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-200 text-gray-500 hover:bg-gray-50"}`}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleUpdateApprovalTask}
-                  className="px-8 py-2.5 rounded-xl bg-blue-600 text-white text-[11px] font-black capitalize tracking-widest shadow-lg shadow-blue-900/20 hover:bg-blue-700 transition-all active:scale-95"
+                  className="px-8 py-2.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold capitalize tracking-widest shadow-lg shadow-blue-900/20 hover:bg-blue-700 transition-all active:scale-95"
                 >
                   Save Changes
                 </button>
@@ -2670,7 +2670,7 @@ const Dashboard = ({ employeeId }) => {
         {/* Task Detail Modal */}
         {detailsModalOpen && selectedTask && (
           <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-fadeIn" onClick={() => { setDetailsModalOpen(false); setSelectedTask(null); }}>
-            <div className={`w-full max-w-4xl rounded-xl shadow-2xl border overflow-hidden flex flex-col h-[90vh] animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`} onClick={(e) => e.stopPropagation()}>
+            <div className={`w-full max-w-4xl rounded-lg shadow-2xl border overflow-hidden flex flex-col h-[90vh] animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`} onClick={(e) => e.stopPropagation()}>
                 <div className={`p-4 border-b transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white border-blue-500'}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1">
@@ -2688,20 +2688,20 @@ const Dashboard = ({ employeeId }) => {
 
                 <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-blue-900/30 border-blue-800/50' : 'bg-blue-50 border-blue-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Client</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-blue-900/30 border-blue-800/50' : 'bg-blue-50 border-blue-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Client</p>
                       <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.client?.companyName || selectedTask.client?.name || "Not assigned"}</p>
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-purple-900/30 border-purple-800/50' : 'bg-purple-50 border-purple-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Project</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-purple-900/30 border-purple-800/50' : 'bg-purple-50 border-purple-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Project</p>
                       <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{projects.find((p) => p._id === selectedTask.project)?.name || "Direct Objective"}</p>
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-amber-900/30 border-amber-800/50' : 'bg-amber-50 border-amber-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Weightage</p>
-                      <p className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.weightage || 0}%</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-amber-900/30 border-amber-800/50' : 'bg-amber-50 border-amber-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Weightage</p>
+                      <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.weightage || 0}%</p>
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-cyan-900/30 border-cyan-800/50' : 'bg-cyan-50 border-cyan-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Progress</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-cyan-900/30 border-cyan-800/50' : 'bg-cyan-50 border-cyan-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Progress</p>
                       <div className="flex items-center gap-2">
                         <input
                           type="range"
@@ -2711,40 +2711,40 @@ const Dashboard = ({ employeeId }) => {
                           onChange={(e) => updateTaskStatus(selectedTask._id, undefined, parseInt(e.target.value))}
                           className="w-full accent-blue-600 h-1 cursor-pointer"
                         />
-                        <p className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.progress || 0}%</p>
+                        <p className={`text-sm font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.progress || 0}%</p>
                       </div>
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-pink-900/30 border-pink-800/50' : 'bg-pink-50 border-pink-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Productive Time</p>
-                      <p className={`text-base font-bold font-mono ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.time || "0h 0m 0s"}</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-pink-900/30 border-pink-800/50' : 'bg-pink-50 border-pink-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Productive Time</p>
+                      <p className={`text-base font-semibold font-mono ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.time || "0h 0m 0s"}</p>
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-orange-900/30 border-orange-800/50' : 'bg-orange-50 border-orange-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Deadline</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-orange-900/30 border-orange-800/50' : 'bg-orange-50 border-orange-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Deadline</p>
                       <p className={`text-xs font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{selectedTask.date ? formatDateConsistent(selectedTask.date) : "—"}</p>
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-rose-900/30 border-rose-800/50' : 'bg-rose-50 border-rose-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Overdue</p>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-rose-900/30 border-rose-800/50' : 'bg-rose-50 border-rose-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Overdue</p>
                       {(selectedTask.overdueTime || getOverdueString(selectedTask)) ? (
-                        <span className={`inline-block px-2 py-0.5 bg-rose-500/20 text-[9px] font-bold capitalize rounded ${isDarkMode ? 'text-rose-300' : 'text-rose-700'}`}>{selectedTask.overdueTime || getOverdueString(selectedTask)}</span>
+                        <span className={`inline-block px-2 py-0.5 bg-rose-500/20 text-[9px] font-semibold capitalize rounded ${isDarkMode ? 'text-rose-300' : 'text-rose-700'}`}>{selectedTask.overdueTime || getOverdueString(selectedTask)}</span>
                       ) : (
-                        <span className={`inline-block px-2 py-0.5 bg-emerald-500/20 text-[9px] font-bold capitalize rounded ${isDarkMode ? 'text-emerald-300' : 'text-emerald-700'}`}>On Time</span>
+                        <span className={`inline-block px-2 py-0.5 bg-emerald-500/20 text-[9px] font-semibold capitalize rounded ${isDarkMode ? 'text-emerald-300' : 'text-emerald-700'}`}>On Time</span>
                       )}
                     </div>
-                    <div className={`p-3 rounded-xl border transition-all ${isDarkMode ? 'bg-emerald-900/30 border-emerald-800/50' : 'bg-emerald-50 border-emerald-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Status</p>
-                      <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold capitalize border ${getStatusStyle(selectedTask.status)}`}>{selectedTask.status}</span>
+                    <div className={`p-3 rounded-lg border transition-all ${isDarkMode ? 'bg-emerald-900/30 border-emerald-800/50' : 'bg-emerald-50 border-emerald-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Status</p>
+                      <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold capitalize border ${getStatusStyle(selectedTask.status)}`}>{selectedTask.status}</span>
                     </div>
                   </div>
 
                   {selectedTask.feedback && (
-                    <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-rose-900/20 border-rose-800/40' : 'bg-rose-50 border-rose-200'}`}>
-                      <p className={`text-[9px] font-bold mb-1.5 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Review Feedback</p>
+                    <div className={`p-4 rounded-lg border transition-all ${isDarkMode ? 'bg-rose-900/20 border-rose-800/40' : 'bg-rose-50 border-rose-200'}`}>
+                      <p className={`text-[9px] font-semibold mb-1.5 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Review Feedback</p>
                       <p className={`text-sm italic font-medium leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>"{selectedTask.feedback}"</p>
                     </div>
                   )}
 
-                  <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-indigo-900/20 border-indigo-800/40' : 'bg-indigo-50 border-indigo-200'}`}>
-                    <p className={`text-xs font-bold mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Task Description</p>
+                  <div className={`p-4 rounded-lg border transition-all ${isDarkMode ? 'bg-indigo-900/20 border-indigo-800/40' : 'bg-indigo-50 border-indigo-200'}`}>
+                    <p className={`text-xs font-semibold mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Task Description</p>
                     <p className={`text-sm leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-300' : 'text-gray-700'}`}>"{selectedTask.description}"</p>
                   </div>
 
@@ -2760,8 +2760,8 @@ const Dashboard = ({ employeeId }) => {
                     if ((selectedTask.poolType === 'collaborative' || selectedTask.poolType === 'subscription') && myChecklist.length === 0) return null;
 
                     return (
-                      <div className={`p-4 rounded-xl border transition-all ${isDarkMode ? 'bg-violet-900/20 border-violet-800/40' : 'bg-violet-50 border-violet-200'}`}>
-                        <p className={`text-[10px] font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Task Checklist</p>
+                      <div className={`p-4 rounded-lg border transition-all ${isDarkMode ? 'bg-violet-900/20 border-violet-800/40' : 'bg-violet-50 border-violet-200'}`}>
+                        <p className={`text-[10px] font-semibold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Task Checklist</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                           {myChecklist.map((item) => {
                             const originalIdx = selectedTask.checklist.indexOf(item);
@@ -2786,14 +2786,14 @@ const Dashboard = ({ employeeId }) => {
                                   {item.completed && <FaCheck size={8} />}
                                 </div>
                                 <div className="flex flex-col">
-                                  <span className={`text-[10px] font-bold leading-relaxed transition-all ${item.completed
+                                  <span className={`text-[10px] font-semibold leading-relaxed transition-all ${item.completed
                                     ? (isDarkMode ? 'text-emerald-400/70 line-through decoration-emerald-500/30' : 'text-emerald-700/70 line-through decoration-emerald-500/30')
                                     : isOverdue ? 'text-rose-600 dark:text-rose-400'
                                     : (isDarkMode ? 'text-slate-300' : 'text-gray-700')
                                     }`}>
                                     {item.text}
                                   </span>
-                                  {isOverdue && !item.completed && <span className="text-[7px] font-black capitalize text-rose-500 mt-0.5">Overdue</span>}
+                                  {isOverdue && !item.completed && <span className="text-[7px] font-semibold capitalize text-rose-500 mt-0.5">Overdue</span>}
                                 </div>
                               </div>
                             );
@@ -2806,12 +2806,12 @@ const Dashboard = ({ employeeId }) => {
                   {selectedTask.status !== "Completed" && selectedTask.status !== "Under Review" && (
                     <div className={`pt-6 border-t space-y-4 ${isDarkMode ? 'border-slate-800' : 'border-gray-100'}`}>
                       <div className="space-y-2">
-                        <label className={`text-[10px] font-black mb-2 block ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Deliverable Link (URL)</label>
+                        <label className={`text-[10px] font-semibold mb-2 block ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Deliverable Link (URL)</label>
                         <div className="relative">
                           <FaLink className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-500 opacity-50" />
                           <input
                             type="text" placeholder="https://deployable-ref.link/..."
-                            className={`w-full pl-10 pr-4 py-3 rounded-lg border font-bold outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-white border-gray-100 text-gray-800 focus:ring-4 focus:ring-blue-50'}`}
+                            className={`w-full pl-10 pr-4 py-3 rounded-lg border font-semibold outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-blue-900 placeholder:text-slate-700' : 'bg-white border-gray-100 text-gray-800 focus:ring-4 focus:ring-blue-50'}`}
                             value={selectedTask.submissionLink || ""}
                             onChange={(e) => setSelectedTask({...selectedTask, submissionLink: e.target.value})}
                           />
@@ -2819,7 +2819,7 @@ const Dashboard = ({ employeeId }) => {
                       </div>
                       <button
                         onClick={() => updateTaskStatus(selectedTask._id, "Under Review", 100, selectedTask.submissionLink, selectedTask.submissionComment)}
-                        className="w-full py-3 bg-blue-600 text-white font-black text-[10px] rounded-lg shadow-lg shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-none"
+                        className="w-full py-3 bg-blue-600 text-white font-semibold text-[10px] rounded-lg shadow-lg shadow-blue-900/40 hover:bg-blue-700 active:scale-95 transition-all cursor-pointer border-none"
                       >
                         Submit for Review
                       </button>
@@ -2827,17 +2827,17 @@ const Dashboard = ({ employeeId }) => {
                   )}
 
                   {(selectedTask.status === "Under Review" || selectedTask.status === "Completed") && selectedTask.submissionLink && (
-                    <div className={`p-6 rounded-2xl border transition-all ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
-                      <p className={`text-[9px] font-black mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Submitted Deliverable</p>
+                    <div className={`p-4 rounded-lg border transition-all ${isDarkMode ? 'bg-emerald-900/10 border-emerald-900/20' : 'bg-emerald-50 border-emerald-100'}`}>
+                      <p className={`text-[9px] font-semibold mb-3 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Submitted Deliverable</p>
                       <a
                         href={selectedTask.submissionLink} target="_blank" rel="noreferrer"
-                        className={`text-xs font-black break-all flex items-center gap-3 transition-colors ${isDarkMode ? 'text-emerald-400 hover:text-emerald-300' : 'text-emerald-700 hover:text-emerald-800'}`}
+                        className={`text-xs font-semibold break-all flex items-center gap-3 transition-colors ${isDarkMode ? 'text-emerald-400 hover:text-emerald-300' : 'text-emerald-700 hover:text-emerald-800'}`}
                       >
                         <FaLink size={14} /> View Deliverable
                       </a>
                       {selectedTask.submissionComment && (
-                        <div className={`mt-4 p-4 rounded-xl border ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-emerald-100'}`}>
-                          <p className={`text-[8px] font-black mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Submission Notes</p>
+                        <div className={`mt-4 p-4 rounded-lg border ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-emerald-100'}`}>
+                          <p className={`text-[8px] font-semibold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Submission Notes</p>
                           <p className={`text-xs leading-relaxed font-medium italic ${isDarkMode ? 'text-slate-300' : 'text-emerald-900'}`}>{selectedTask.submissionComment}</p>
                         </div>
                       )}
@@ -2852,20 +2852,20 @@ const Dashboard = ({ employeeId }) => {
         {chatModalOpen && selectedTask && (
           <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-fadeIn">
             <div
-              className={`w-full max-w-2xl rounded-xl shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`w-full max-w-2xl rounded-lg shadow-2xl border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
             >
               <div
                 className={`p-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950/50 border-slate-800" : "bg-gray-50/80"}`}
               >
                 <div className="flex items-center gap-4">
                   <div
-                    className={`w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-xl shadow-blue-500/20 ${isDarkMode ? "bg-blue-900/40 text-blue-400 border border-blue-900/30" : "bg-blue-600"}`}
+                    className={`w-12 h-12 rounded-lg flex items-center justify-center text-white shadow-xl shadow-blue-500/20 ${isDarkMode ? "bg-blue-900/40 text-blue-400 border border-blue-900/30" : "bg-blue-600"}`}
                   >
                     <FaComments size={20} />
                   </div>
                   <div>
                     <h3
-                      className={`text-base font-bold tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                      className={`text-base font-semibold tracking-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                     >
                       Task Chat
                     </h3>
@@ -2902,24 +2902,24 @@ const Dashboard = ({ employeeId }) => {
         {submitModalOpen && activeTask && (
           <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-fadeIn">
             <div
-              className={`rounded-2xl shadow-2xl max-w-xl w-full p-6 animate-zoomIn border transition-all duration-500 overflow-hidden flex flex-col max-h-[90vh] ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`rounded-lg shadow-2xl max-w-xl w-full p-4 animate-zoomIn border transition-all duration-500 overflow-hidden flex flex-col max-h-[90vh] ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
             >
               <div className="text-center overflow-y-auto custom-scrollbar flex-1">
                 <h2
-                  className={`text-base font-black tracking-tighter mb-2 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                  className={`text-base font-semibold tracking-tighter mb-2 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                 >
                   <span className="text-base drop-shadow-sm">🚀</span>Submit
                   Task for Review?
                 </h2>
                 <p
-                  className={`mb-6 text-xs font-medium leading-relaxed italic ${isDarkMode ? "text-slate-400" : "text-gray-500"}`}
+                  className={`mb-3 text-xs font-medium leading-relaxed italic ${isDarkMode ? "text-slate-400" : "text-gray-500"}`}
                 >
                   Provide a link to your work for review.
                 </p>
 
                 <div className="space-y-4 text-left">
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black text-gray-500 capitalize tracking-[0.3em] ml-2 block">
+                    <label className="text-[11px] font-semibold text-gray-500 capitalize tracking-[0.3em] ml-2 block">
                       DELIVERABLE LINK (URL)
                     </label>
                     <input
@@ -2927,12 +2927,12 @@ const Dashboard = ({ employeeId }) => {
                       placeholder="https://link-to-work.com/..."
                       value={submissionLink}
                       onChange={(e) => setSubmissionLink(e.target.value)}
-                      className={`w-full border rounded-xl px-4 py-3 text-xs font-black outline-none transition-all shadow-xl ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:bg-slate-950 focus:border-blue-900 placeholder:text-slate-700" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-100"}`}
+                      className={`w-full border rounded-lg px-4 py-3 text-xs font-semibold outline-none transition-all shadow-xl ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:bg-slate-950 focus:border-blue-900 placeholder:text-slate-700" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-100"}`}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black text-gray-500 capitalize tracking-[0.3em] ml-2 block">
+                    <label className="text-[11px] font-semibold text-gray-500 capitalize tracking-[0.3em] ml-2 block">
                       SUBMISSION NOTES (OPTIONAL)
                     </label>
                     <textarea
@@ -2940,7 +2940,7 @@ const Dashboard = ({ employeeId }) => {
                       value={submissionComment}
                       onChange={(e) => setSubmissionComment(e.target.value)}
                       rows="4"
-                      className={`w-full border rounded-xl px-4 py-3 text-xs font-black outline-none transition-all shadow-xl resize-none ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:bg-slate-950 focus:border-blue-900 placeholder:text-slate-700" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-100"}`}
+                      className={`w-full border rounded-lg px-4 py-3 text-xs font-semibold outline-none transition-all shadow-xl resize-none ${isDarkMode ? "bg-slate-950 border-slate-800 text-white focus:bg-slate-950 focus:border-blue-900 placeholder:text-slate-700" : "bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-blue-100"}`}
                     />
                   </div>
                 </div>
@@ -2956,13 +2956,13 @@ const Dashboard = ({ employeeId }) => {
                       submissionComment,
                     )
                   }
-                  className="flex-1 py-3 rounded-[16px] bg-blue-600 hover:bg-blue-700 transition-all font-black text-[11px] capitalize tracking-[0.2em] text-white shadow-2xl shadow-blue-900/40 active:scale-95 cursor-pointer border-none"
+                  className="flex-1 py-3 rounded-[16px] bg-blue-600 hover:bg-blue-700 transition-all font-semibold text-[11px] capitalize tracking-[0.2em] text-white shadow-2xl shadow-blue-900/40 active:scale-95 cursor-pointer border-none"
                 >
                   SUBMIT FOR REVIEW
                 </button>
                 <button
                   onClick={() => setSubmitModalOpen(false)}
-                  className={`flex-1 py-3 rounded-[16px] transition-all font-black text-[11px] capitalize tracking-[0.2em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300 shadow-lg" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900 hover:bg-gray-100 shadow-sm"}`}
+                  className={`flex-1 py-3 rounded-[16px] transition-all font-semibold text-[11px] capitalize tracking-[0.2em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300 shadow-lg" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900 hover:bg-gray-100 shadow-sm"}`}
                 >
                   BACK
                 </button>
@@ -2975,21 +2975,21 @@ const Dashboard = ({ employeeId }) => {
         {taskQueue.length > 0 && (
           <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fadeIn">
             <div
-              className={`rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-zoomIn border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`rounded-lg shadow-2xl max-w-sm w-full p-4 animate-zoomIn border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
             >
               <div className="text-center">
                 <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-8 border-2 transition-all duration-500 hover:scale-110 active:rotate-12 ${isDarkMode ? "bg-blue-900/20 border-blue-900/30" : "bg-blue-50 border-blue-100 shadow-xl shadow-blue-900/5"}`}
+                  className={`w-16 h-16 rounded-lg flex items-center justify-center mx-auto mb-4 border-2 transition-all duration-500 hover:scale-110 active:rotate-12 ${isDarkMode ? "bg-blue-900/20 border-blue-900/30" : "bg-blue-50 border-blue-100 shadow-xl shadow-blue-900/5"}`}
                 >
                   <span className="text-base animate-bounce">🎯</span>
                 </div>
                 <h2
-                  className={`text-[11px] font-black text-blue-500 capitalize tracking-[0.4em] mb-4`}
+                  className={`text-[11px] font-semibold text-blue-500 capitalize tracking-[0.4em] mb-4`}
                 >
                   New Objective Assigned
                 </h2>
                 <h3
-                  className={`text-xs font-black tracking-tighter mb-6 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                  className={`text-xs font-semibold tracking-tighter mb-3 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                 >
                   {taskQueue[0].title}
                 </h3>
@@ -3008,13 +3008,13 @@ const Dashboard = ({ employeeId }) => {
                       setSelectedTask(firstTask);
                       setDetailsModalOpen(true);
                     }}
-                    className="w-full py-4.5.5 rounded-xl bg-blue-600 hover:bg-blue-700 transition-all font-black text-[11px] capitalize tracking-[0.4em] text-white shadow-2xl shadow-blue-900/40 active:scale-95 cursor-pointer border-none"
+                    className="w-full py-4.5.5 rounded-lg bg-blue-600 hover:bg-blue-700 transition-all font-semibold text-[11px] capitalize tracking-[0.4em] text-white shadow-2xl shadow-blue-900/40 active:scale-95 cursor-pointer border-none"
                   >
                     VIEW DETAILS
                   </button>
                   <button
                     onClick={() => setTaskQueue((prev) => prev.slice(1))}
-                    className={`w-full py-4.5.5 rounded-xl transition-all font-black text-[11px] capitalize tracking-[0.4em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900 shadow-sm"}`}
+                    className={`w-full py-4.5.5 rounded-lg transition-all font-semibold text-[11px] capitalize tracking-[0.4em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900 shadow-sm"}`}
                   >
                     DISMISS{" "}
                     {taskQueue.length > 1
@@ -3031,28 +3031,28 @@ const Dashboard = ({ employeeId }) => {
         {availabilityModalOpen && (
           <div className="fixed inset-0 z-[150] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fadeIn">
             <div
-              className={`rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border transition-all duration-500 animate-zoomIn ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`rounded-lg shadow-2xl max-w-sm w-full p-4 text-center border transition-all duration-500 animate-zoomIn ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
             >
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-blue-500/20 rotate-6 transform transition-hover hover:rotate-0 duration-500">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-2xl shadow-blue-500/20 rotate-6 transform transition-hover hover:rotate-0 duration-500">
                 <span className="text-base">🎯</span>
               </div>
               <h2
-                className={`text-xs font-black mb-4 tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
+                className={`text-xs font-semibold mb-4 tracking-tighter ${isDarkMode ? "text-white" : "text-slate-900"}`}
               >
                 Availability Signal Sent
               </h2>
               <div
-                className={`p-4 rounded-3xl border mb-6 ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
+                className={`p-4 rounded-lg border mb-3 ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-slate-50 border-gray-100 shadow-inner"}`}
               >
                 <p
-                  className={`text-[11px] font-bold leading-relaxed italic ${isDarkMode ? "text-slate-400" : "text-slate-600"}`}
+                  className={`text-[11px] font-semibold leading-relaxed italic ${isDarkMode ? "text-slate-400" : "text-slate-600"}`}
                 >
                   "I dont have Task to do so i am waiting for my new
                   Assignment."
                 </p>
               </div>
               <p
-                className={`text-[11px] font-black capitalize tracking-[0.2em] mb-8 leading-relaxed ${isDarkMode ? "text-emerald-400/80" : "text-emerald-600/80"}`}
+                className={`text-[11px] font-semibold capitalize tracking-[0.2em] mb-4 leading-relaxed ${isDarkMode ? "text-emerald-400/80" : "text-emerald-600/80"}`}
               >
                 Your request has been auto-approved. <br /> Admins have been
                 notified!
@@ -3060,13 +3060,13 @@ const Dashboard = ({ employeeId }) => {
               <div className="flex flex-col gap-3">
                 <button
                   onClick={() => setAvailabilityModalOpen(false)}
-                  className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] capitalize tracking-[0.3em] transition-all shadow-xl shadow-blue-900/20 active:scale-95 border-none cursor-pointer"
+                  className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[11px] capitalize tracking-[0.3em] transition-all shadow-xl shadow-blue-900/20 active:scale-95 border-none cursor-pointer"
                 >
                   GOT IT
                 </button>
                 <button
                   onClick={handleRevertAvailability}
-                  className={`w-full py-3 rounded-2xl font-black text-[11px] capitalize tracking-[0.3em] transition-all active:scale-95 border cursor-pointer ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:text-gray-900"}`}
+                  className={`w-full py-3 rounded-lg font-semibold text-[11px] capitalize tracking-[0.3em] transition-all active:scale-95 border cursor-pointer ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-400 hover:text-white" : "bg-white border-gray-100 text-gray-400 hover:text-gray-900"}`}
                 >
                   REVERT / CANCEL
                 </button>
@@ -3079,19 +3079,19 @@ const Dashboard = ({ employeeId }) => {
         {confirmModalOpen && (
           <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fadeIn">
             <div
-              className={`rounded-2xl shadow-2xl max-w-sm w-full p-6 animate-zoomIn border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+              className={`rounded-lg shadow-2xl max-w-sm w-full p-4 animate-zoomIn border transition-all duration-500 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
             >
               <div className="text-center">
-                <div className="w-14 h-14 bg-amber-500/10 rounded-xl flex items-center justify-center mx-auto mb-6 border-2 border-amber-500/20">
+                <div className="w-14 h-14 bg-amber-500/10 rounded-lg flex items-center justify-center mx-auto mb-3 border-2 border-amber-500/20">
                   <span className="text-xs animate-pulse">📢</span>
                 </div>
                 <h3
-                  className={`text-base font-black tracking-tighter mb-4 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
+                  className={`text-base font-semibold tracking-tighter mb-4 leading-tight ${isDarkMode ? "text-white" : "text-gray-900"}`}
                 >
                   Signal Availability?
                 </h3>
                 <p
-                  className={`mb-8 text-xs font-medium leading-relaxed italic ${isDarkMode ? "text-slate-400" : "text-gray-500"}`}
+                  className={`mb-4 text-xs font-medium leading-relaxed italic ${isDarkMode ? "text-slate-400" : "text-gray-500"}`}
                 >
                   "Are you really have no task right now you want to notify the
                   head that you are not working currently?"
@@ -3099,13 +3099,13 @@ const Dashboard = ({ employeeId }) => {
                 <div className="flex flex-col gap-3">
                   <button
                     onClick={onConfirmAvailability}
-                    className="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 transition-all font-black text-[11px] capitalize tracking-[0.3em] text-white shadow-xl shadow-emerald-900/20 active:scale-95 cursor-pointer border-none"
+                    className="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 transition-all font-semibold text-[11px] capitalize tracking-[0.3em] text-white shadow-xl shadow-emerald-900/20 active:scale-95 cursor-pointer border-none"
                   >
                     YES, NOTIFY NOW
                   </button>
                   <button
                     onClick={() => setConfirmModalOpen(false)}
-                    className={`w-full py-3 rounded-2xl transition-all font-black text-[11px] capitalize tracking-[0.3em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900"}`}
+                    className={`w-full py-3 rounded-lg transition-all font-semibold text-[11px] capitalize tracking-[0.3em] cursor-pointer active:scale-95 border ${isDarkMode ? "bg-slate-800 border-slate-700 text-slate-500 hover:text-slate-300" : "bg-white border-gray-200 text-gray-400 hover:text-gray-900"}`}
                   >
                     NO, DISMISS
                   </button>
@@ -3378,13 +3378,13 @@ const Dashboard = ({ employeeId }) => {
                   <button
                     type="button"
                     onClick={() => setIsSelfAssignModalOpen(false)}
-                    className={`flex-1 px-4 py-2 font-bold rounded-lg transition-all ${isDarkMode ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                    className={`flex-1 px-4 py-2 font-semibold rounded-lg transition-all ${isDarkMode ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 shadow-md shadow-blue-900/20 active:scale-95 transition-all"
+                    className="flex-1 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 shadow-md shadow-blue-900/20 active:scale-95 transition-all"
                   >
                     Send Request
                   </button>

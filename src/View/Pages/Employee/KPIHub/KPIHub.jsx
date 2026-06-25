@@ -62,9 +62,9 @@ const KPIHub = () => {
     }
 
     return (
-        <div className={`p-4 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
+        <div className={`p-3 min-h-screen transition-colors duration-300 ${isDarkMode ? "bg-slate-950" : "bg-slate-50"}`}>
             {/* Header */}
-            <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+            <div className="mb-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-3">
                 <div>
                     <div className="flex items-center gap-2 mb-1">
                         <div className="px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-500 text-[9px] font-bold uppercase tracking-wider">
@@ -95,7 +95,7 @@ const KPIHub = () => {
                     <p className="mt-3 font-semibold text-slate-500">Aggregating real-time data...</p>
                 </div>
             ) : (
-                <div className="space-y-6 animate-in fade-in duration-700">
+                <div className="space-y-4 animate-in fade-in duration-700">
                     {/* Top Stats */}
                     <KPIOverviewCards summary={data.summary} isDarkMode={isDarkMode} />
 
@@ -103,14 +103,14 @@ const KPIHub = () => {
                     <KPISpotlight employees={data.employees} isDarkMode={isDarkMode} />
 
                     {/* Middle Section: Department & Tiers */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         <DepartmentBreakdown 
                             departments={data.departmentBreakdown} 
                             tiers={data.tierBreakdown}
                             isDarkMode={isDarkMode} 
                         />
-                        <div className={`rounded-2xl border p-4 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
-                            <h3 className={`text-base font-bold mb-4 flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                        <div className={`rounded-lg border p-3 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
+                            <h3 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                                 <IoMdStar className="text-yellow-500" />
                                 Talent Skill Matrix
                             </h3>

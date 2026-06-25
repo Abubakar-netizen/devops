@@ -47,13 +47,28 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
 
       // Read and normalize headers to be case-insensitive
       const headers = lines[0].split(",").map(h => {
-        const clean = h.trim().replace(/["']/g, '').toLowerCase().replace(/\s+/g, '');
+        const clean = h.trim().replace(/["']/g, '').toLowerCase().replace(/\s+/g, '').replace(/&/g, '');
         if (clean === "title") return "Title";
         if (clean === "description" || clean === "desc") return "Description";
-        if (clean === "duedate" || clean === "date") return "DueDate";
+        if (clean === "deadline" || clean === "duedate" || clean === "date") return "DueDate";
         if (clean === "weightage" || clean === "weight") return "Weightage";
         if (clean === "status") return "Status";
         if (clean === "checklist" || clean === "list") return "Checklist";
+        if (clean === "completedchecklistitems" || clean === "completedchecklist") return "CompletedChecklist";
+        if (clean === "project") return "Project";
+        if (clean === "client") return "Client";
+        if (clean === "department") return "Department";
+        if (clean === "assignedby") return "AssignedBy";
+        if (clean === "assigndatetime" || clean === "assigndate") return "AssignDate";
+        if (clean === "timespent") return "TimeSpent";
+        if (clean === "ispool") return "IsPool";
+        if (clean === "pooltype") return "PoolType";
+        if (clean === "istemplate") return "IsTemplate";
+        if (clean === "progress") return "Progress";
+        if (clean === "time") return "Time";
+        if (clean === "submissionlink" || clean === "link") return "SubmissionLink";
+        if (clean === "feedback") return "Feedback";
+        if (clean === "isresetable") return "IsResetable";
         return h.trim().replace(/["']/g, '');
       });
       
@@ -198,8 +213,9 @@ const TaskCSVModal = ({ isOpen, onClose, employees, onSuccess }) => {
               <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-700'}`}>
                 {file ? file.name : 'Click to browse or drag CSV file here'}
               </p>
-              <p className={`text-xs mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                Required headers: <span className="font-mono bg-black/10 px-1 py-0.5 rounded">Title, Description, DueDate, Weightage, Status, Checklist</span>
+              <p className={`text-[10px] mt-2 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                Required headers: <span className="font-mono bg-black/10 px-1 py-0.5 rounded">Title, Description, Deadline (or DueDate), Weightage, Status, Checklist</span><br/>
+                Optional headers: <span className="font-mono bg-black/10 px-1 py-0.5 rounded">Assigned By, Assign Date & Time, Client, Project, Time Spent, Completed Checklist Items</span>
               </p>
               <p className={`text-xs mt-1 italic ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
                 (Checklist items should be separated by a pipe character '|')

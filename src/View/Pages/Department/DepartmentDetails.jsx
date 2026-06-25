@@ -220,16 +220,16 @@ const DepartmentDetails = () => {
                                 </span>
                             </div>
 
-                            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
                                 {members.length === 0 ? (
-                                    <div className="p-6 text-center">
+                                    <div className="col-span-full p-6 text-center">
                                         <p className={`text-[11px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                                             No members assigned to this department yet.
                                         </p>
                                     </div>
                                 ) : (
                                     members.map((member) => (
-                                        <div key={member._id} className={`p-3 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-blue-800/50 transition-colors`}>
+                                        <div key={member._id} className={`p-3 rounded-lg border flex items-center justify-between ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 dark:bg-blue-800">
                                                     {member.profilePicture ? (
@@ -241,8 +241,8 @@ const DepartmentDetails = () => {
                                                     )}
                                                 </div>
                                                 <div>
-                                                    <h4 className="font-medium text-sm">{member.fullName}</h4>
-                                                    <p className={`text-[11px] ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                                                    <h4 className="font-medium text-xs">{member.fullName}</h4>
+                                                    <p className={`text-[10px] ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                                                         {member.designation || "Employee"}
                                                     </p>
                                                 </div>

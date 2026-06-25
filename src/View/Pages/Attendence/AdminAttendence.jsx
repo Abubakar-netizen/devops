@@ -12,6 +12,7 @@ import {
   FaUserEdit,
   FaChevronLeft,
   FaChevronRight,
+  FaCalendarAlt,
 } from "react-icons/fa";
 import PermissionGate from "../../../component/Auth/PermissionGate";
 import { useTheme } from "../../../context/ThemeContext";
@@ -518,11 +519,16 @@ const AdminAttendance = () => {
   // CSV Import Modal State
   const [csvModalOpen, setCsvModalOpen] = useState(false);
 
+  // Holiday Modal State
+  const [holidayModalOpen, setHolidayModalOpen] = useState(false);
+
   // Idle History Modal State
   const [idleHistoryModalOpen, setIdleHistoryModalOpen] = useState(false);
   const [selectedEmployeeForIdle, setSelectedEmployeeForIdle] = useState(null);
   const [idleHistoryData, setIdleHistoryData] = useState([]);
   const [idleHistoryLoading, setIdleHistoryLoading] = useState(false);
+  const [idleCurrentPage, setIdleCurrentPage] = useState(1);
+  const IDLE_ITEMS_PER_PAGE = 10;
 
   const fetchAttendance = async () => {
     try {
@@ -722,6 +728,7 @@ const AdminAttendance = () => {
   const handleViewIdleHistory = async (employee) => {
     setSelectedEmployeeForIdle(employee);
     setIdleHistoryModalOpen(true);
+    setIdleCurrentPage(1);
     setIdleHistoryLoading(true);
     try {
       const res = await axios.get(
@@ -741,6 +748,7 @@ const AdminAttendance = () => {
     setIdleHistoryModalOpen(false);
     setSelectedEmployeeForIdle(null);
     setIdleHistoryData([]);
+    setIdleCurrentPage(1);
   };
 
   const changeMonth = (offset) => {
@@ -751,7 +759,7 @@ const AdminAttendance = () => {
 
   const [isSyncing, setIsSyncing] = useState(false);
 
-  const handleSyncMachine = async () => {
+  const handleSyncMachine = async (ip, port) => {
     if (!window.electron || !window.electron.syncBiometric) {
       showToast("Sync only works when using the PC Application", "error");
       return;
@@ -759,9 +767,6 @@ const AdminAttendance = () => {
 
     setIsSyncing(true);
     try {
-      const ip = settings?.machineIp || "192.168.1.198";
-      const port = settings?.machinePort || 4370;
-
       showToast(`Connecting to machine at ${ip}...`, "info");
 
       const result = await window.electron.syncBiometric(ip, port);
@@ -1150,58 +1155,53 @@ const AdminAttendance = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {/* Sync Controls */}
-          <div className="flex-1 md:flex-none flex items-center gap-2">
-            <PermissionGate permissions={["attendance:sync_machine"]}>
-              <button
-                onClick={handleSyncMachine}
-                disabled={isSyncing}
-                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${isSyncing ? "opacity-50 cursor-not-allowed" : ""} ${isDarkMode ? "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20" : "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20"}`}
-              >
-                <FaClock className={isSyncing ? "animate-spin" : ""} />
-                {isSyncing ? "Syncing..." : "Sync Biometric"}
-              </button>
-            </PermissionGate>
-            <PermissionGate permissions={["attendance:manual_entry"]}>
-              <button
-                onClick={() => {
-                  setManualData(null);
-                  setManualModalOpen(true);
-                }}
-                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800" : "bg-white border-blue-100 text-blue-600 hover:bg-blue-50"}`}
-              >
-                <FaCalendarPlus /> Manual
-              </button>
-            </PermissionGate>
-            {(user?.role === "admin" ||
-              user?.role === "superadmin" ||
-              user?.designation?.toLowerCase().includes("admin")) && (
-              <>
-                <PermissionGate permissions={["attendance:edit"]}>
-                  <button
-                    onClick={() => setRosterModalOpen(true)}
-                    className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-purple-400 hover:bg-slate-800" : "bg-white border-purple-100 text-purple-600 hover:bg-purple-50"}`}
-                  >
-                    Roster
-                  </button>
-                </PermissionGate>
+          <PermissionGate permissions={["attendance:edit"]}>
+            <button
+              onClick={() => setHolidayModalOpen(true)}
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-rose-400 hover:bg-slate-800" : "bg-white border-rose-100 text-rose-600 hover:bg-rose-50"}`}
+            >
+              <FaCalendarAlt /> Holiday
+            </button>
+          </PermissionGate>
+          <PermissionGate permissions={["attendance:manual_entry"]}>
+            <button
+              onClick={() => {
+                setManualData(null);
+                setManualModalOpen(true);
+              }}
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-blue-400 hover:bg-slate-800" : "bg-white border-blue-100 text-blue-600 hover:bg-blue-50"}`}
+            >
+              <FaCalendarPlus /> Manual
+            </button>
+          </PermissionGate>
+          {(user?.role === "admin" ||
+            user?.role === "superadmin" ||
+            user?.designation?.toLowerCase().includes("admin")) && (
+            <>
+              <PermissionGate permissions={["attendance:edit"]}>
                 <button
-                  onClick={() => setCsvModalOpen(true)}
-                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-indigo-400 hover:bg-slate-800" : "bg-white border-indigo-100 text-indigo-600 hover:bg-indigo-50"}`}
+                  onClick={() => setRosterModalOpen(true)}
+                  className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-purple-400 hover:bg-slate-800" : "bg-white border-purple-100 text-purple-600 hover:bg-purple-50"}`}
                 >
-                  Import CSV
+                  Roster
                 </button>
-              </>
-            )}
-            <PermissionGate permissions={["attendance:edit"]}>
+              </PermissionGate>
               <button
-                onClick={() => setConfigModalOpen(true)}
-                className={`flex-none h-10 w-10 px-2.5 py-2 border font-medium rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800" : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"}`}
+                onClick={() => setCsvModalOpen(true)}
+                className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 h-10 border font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-indigo-400 hover:bg-slate-800" : "bg-white border-indigo-100 text-indigo-600 hover:bg-indigo-50"}`}
               >
-                ⚙️
+                Import CSV
               </button>
-            </PermissionGate>
-          </div>
+            </>
+          )}
+          <PermissionGate permissions={["attendance:edit"]}>
+            <button
+              onClick={() => setConfigModalOpen(true)}
+              className={`flex-none h-10 w-10 px-2.5 py-2 border font-medium rounded-md transition-all shadow-sm active:scale-95 cursor-pointer ${isDarkMode ? "bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800" : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"}`}
+            >
+              ⚙️
+            </button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -1562,23 +1562,23 @@ const AdminAttendance = () => {
       {idleHistoryModalOpen && selectedEmployeeForIdle && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
           <div
-            className={`w-full max-w-3xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
+            className={`w-full max-w-3xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[75vh] border animate-zoomIn transition-colors duration-300 ${isDarkMode ? "bg-slate-900 border-slate-800" : "bg-white border-gray-100"}`}
           >
             {/* Header */}
-            <div
-              className={`p-6 flex justify-between items-start flex-shrink-0 ${isDarkMode ? "bg-amber-900/20 border-b border-amber-900/30" : "bg-gradient-to-r from-amber-500 to-orange-500"}`}
+             <div
+              className={`p-5 flex justify-between items-start flex-shrink-0 border-b ${isDarkMode ? "bg-blue-900/40 border-blue-900/30" : "bg-blue-700"}`}
             >
-              <div>
-                <div className="flex items-center gap-3 mb-1">
-                  <span className="text-2xl">⏸️</span>
-                  <h2 className="text-xl font-semibold text-white tracking-tight">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-xl">⏸️</span>
+                  <h2 className="text-lg font-semibold text-white tracking-tight">
                     Idle Request History
                   </h2>
                 </div>
-                <p className="text-white/80 text-sm font-medium">
-                  {selectedEmployeeForIdle.name}
-                </p>
-                <div className="flex items-center gap-3 mt-2">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <p className="text-white/90 text-xs font-semibold">
+                    {selectedEmployeeForIdle.name}
+                  </p>
                   {(() => {
                     const total = idleHistoryData.length;
                     const approved = idleHistoryData.filter(
@@ -1591,61 +1591,66 @@ const AdminAttendance = () => {
                       (r) => r.approvalStatus === "pending",
                     ).length;
                     return (
-                      <>
-                        <span className="text-[10px] font-semibold bg-white/20 text-white px-2 py-0.5 rounded-full">
-                          {total} Total
-                        </span>
-                        {approved > 0 && (
-                          <span className="text-[10px] font-semibold bg-emerald-500/30 text-white px-2 py-0.5 rounded-full">
-                            ✓ {approved} Approved
+                        <>
+                          <span className="text-[9px] font-semibold bg-white/20 text-white px-1.5 py-0.5 rounded-full">
+                            {total} Total
                           </span>
-                        )}
-                        {rejected > 0 && (
-                          <span className="text-[10px] font-semibold bg-rose-500/30 text-white px-2 py-0.5 rounded-full">
-                            ✗ {rejected} Rejected
-                          </span>
-                        )}
-                        {pending > 0 && (
-                          <span className="text-[10px] font-semibold bg-slate-500/30 text-white px-2 py-0.5 rounded-full">
-                            ⏳ {pending} Pending
-                          </span>
-                        )}
-                      </>
+                          {approved > 0 && (
+                            <span className="text-[9px] font-semibold bg-emerald-500/30 text-white px-1.5 py-0.5 rounded-full">
+                              ✓ {approved} Approved
+                            </span>
+                          )}
+                          {rejected > 0 && (
+                            <span className="text-[9px] font-semibold bg-rose-500/30 text-white px-1.5 py-0.5 rounded-full">
+                              ✗ {rejected} Rejected
+                            </span>
+                          )}
+                          {pending > 0 && (
+                            <span className="text-[9px] font-semibold bg-slate-500/30 text-white px-1.5 py-0.5 rounded-full">
+                              ⏳ {pending} Pending
+                            </span>
+                          )}
+                        </>
                     );
                   })()}
                 </div>
               </div>
               <button
                 onClick={closeIdleHistoryModal}
-                className="text-white/80 hover:text-white text-2xl font-medium leading-none cursor-pointer transition-all hover:scale-110 mt-1"
+                className="text-white/80 hover:text-white text-2xl font-medium leading-none cursor-pointer transition-all hover:scale-110 ml-3"
               >
                 ×
               </button>
             </div>
 
             {/* Content */}
-            <div className="overflow-y-auto flex-1 p-6">
+            <div className="overflow-y-auto flex-1 p-4">
               {idleHistoryLoading ? (
-                <div className="flex flex-col items-center justify-center py-16 gap-4">
-                  <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                <div className="flex flex-col items-center justify-center py-12 gap-3">
+                  <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
                   <p
-                    className={`text-sm font-medium ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
+                    className={`text-xs font-medium ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
                   >
                     Loading idle sessions...
                   </p>
                 </div>
               ) : idleHistoryData.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 gap-3">
-                  <span className="text-5xl opacity-30">🕒</span>
+                <div className="flex flex-col items-center justify-center py-12 gap-2">
+                  <span className="text-4xl opacity-30">🕒</span>
                   <p
-                    className={`text-sm font-medium ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
+                    className={`text-xs font-medium ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
                   >
                     No idle requests found for this employee.
                   </p>
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  {idleHistoryData.map((session, idx) => {
+              ) : (() => {
+                const totalPages = Math.ceil(idleHistoryData.length / IDLE_ITEMS_PER_PAGE);
+                const startIdx = (idleCurrentPage - 1) * IDLE_ITEMS_PER_PAGE;
+                const paginatedData = idleHistoryData.slice(startIdx, startIdx + IDLE_ITEMS_PER_PAGE);
+                return (
+                  <>
+                    <div className="space-y-2">
+                      {paginatedData.map((session, idx) => {
                     const isApproved = session.approvalStatus === "approved";
                     const isRejected = session.approvalStatus === "rejected";
                     const isPending = session.approvalStatus === "pending"; // eslint-disable-line no-unused-vars
@@ -1663,7 +1668,7 @@ const AdminAttendance = () => {
                     return (
                       <div
                         key={session._id}
-                        className={`rounded-md border p-4 transition-all ${
+                        className={`rounded-md border p-3 transition-all ${
                           isApproved
                             ? isDarkMode
                               ? "bg-emerald-900/10 border-emerald-800/50"
@@ -1677,17 +1682,17 @@ const AdminAttendance = () => {
                                 : "bg-gray-50 border-gray-200"
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start justify-between gap-3">
                           {/* Left: index + timestamp */}
-                          <div className="flex items-start gap-3">
+                          <div className="flex items-start gap-2.5">
                             <div
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold flex-shrink-0 mt-0.5 ${isDarkMode ? "bg-slate-700 text-slate-300" : "bg-gray-200 text-gray-600"}`}
+                              className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-semibold flex-shrink-0 ${isDarkMode ? "bg-slate-700 text-slate-300" : "bg-gray-200 text-gray-600"}`}
                             >
-                              {idleHistoryData.length - idx}
+                               {idleHistoryData.length - (startIdx + idx)}
                             </div>
                             <div>
                               <p
-                                className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
+                                className={`text-[9px] font-semibold uppercase tracking-widest mb-0.5 ${isDarkMode ? "text-slate-400" : "text-gray-400"}`}
                               >
                                 {new Date(session.startTime).toLocaleDateString(
                                   undefined,
@@ -1699,9 +1704,9 @@ const AdminAttendance = () => {
                                   },
                                 )}
                               </p>
-                              <div className="flex items-center gap-3 flex-wrap">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <span
-                                  className={`text-xs font-medium ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
+                                  className={`text-[11px] font-medium ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
                                 >
                                   {new Date(
                                     session.startTime,
@@ -1723,7 +1728,7 @@ const AdminAttendance = () => {
                                   )}
                                 </span>
                                 <span
-                                  className={`text-xs font-semibold font-mono ${isDarkMode ? "text-amber-400" : "text-amber-600"}`}
+                                  className={`text-[11px] font-semibold font-mono ${isDarkMode ? "text-amber-400" : "text-amber-600"}`}
                                 >
                                   ⏱ {durationStr}
                                 </span>
@@ -1733,7 +1738,7 @@ const AdminAttendance = () => {
 
                           {/* Right: status badge */}
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider flex-shrink-0 ${
+                            className={`px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider flex-shrink-0 ${
                               session.isAwaitingAssignment
                                 ? isDarkMode
                                   ? "bg-orange-900/40 text-orange-400"
@@ -1763,9 +1768,9 @@ const AdminAttendance = () => {
 
                         {/* Type indicator */}
                         {session.isAwaitingAssignment && (
-                          <div className={`mt-3 pl-10`}>
+                          <div className={`mt-2 pl-10`}>
                             <span
-                              className={`px-2 py-1 rounded-md text-[9px] font-semibold uppercase tracking-widest ${isDarkMode ? "text-orange-400 bg-orange-900/20" : "text-orange-600 bg-orange-50"}`}
+                              className={`px-1.5 py-0.5 rounded-md text-[8px] font-semibold uppercase tracking-widest ${isDarkMode ? "text-orange-400 bg-orange-900/20" : "text-orange-600 bg-orange-50"}`}
                             >
                               Awaiting Task
                             </span>
@@ -1774,14 +1779,14 @@ const AdminAttendance = () => {
 
                         {/* Reason */}
                         {session.reason && (
-                          <div className={`mt-3 pl-10`}>
+                          <div className={`mt-2 pl-10`}>
                             <p
-                              className={`text-[10px] font-semibold uppercase tracking-widest mb-1 ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
+                              className={`text-[9px] font-semibold uppercase tracking-widest mb-0.5 ${isDarkMode ? "text-slate-500" : "text-gray-400"}`}
                             >
                               Employee's Reason
                             </p>
                             <p
-                              className={`text-sm font-medium italic ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
+                              className={`text-xs font-medium italic ${isDarkMode ? "text-slate-300" : "text-gray-700"}`}
                             >
                               "{session.reason}"
                             </p>
@@ -1791,10 +1796,10 @@ const AdminAttendance = () => {
                         {/* Admin rejection note */}
                         {isRejected && session.reviewNote && (
                           <div
-                            className={`mt-3 pl-10 p-3 rounded-md border-l-4 ${isDarkMode ? "bg-rose-900/10 border-rose-600" : "bg-rose-50 border-rose-400"}`}
+                            className={`mt-2 pl-10 p-2.5 rounded-md border-l-4 ${isDarkMode ? "bg-rose-900/10 border-rose-600" : "bg-rose-50 border-rose-400"}`}
                           >
                             <p
-                              className={`text-[10px] font-semibold uppercase tracking-widest mb-1 flex items-center gap-1 ${isDarkMode ? "text-rose-400" : "text-rose-600"}`}
+                              className={`text-[9px] font-semibold uppercase tracking-widest mb-0.5 flex items-center gap-1 ${isDarkMode ? "text-rose-400" : "text-rose-600"}`}
                             >
                               ✗ Rejection Reason
                               {session.reviewedBy && (
@@ -1804,7 +1809,7 @@ const AdminAttendance = () => {
                               )}
                             </p>
                             <p
-                              className={`text-sm font-medium ${isDarkMode ? "text-rose-300" : "text-rose-700"}`}
+                              className={`text-xs font-medium ${isDarkMode ? "text-rose-300" : "text-rose-700"}`}
                             >
                               {session.reviewNote}
                             </p>
@@ -1814,10 +1819,10 @@ const AdminAttendance = () => {
                         {/* Approval note */}
                         {isApproved && session.reviewNote && (
                           <div
-                            className={`mt-3 pl-10 p-3 rounded-md border-l-4 ${isDarkMode ? "bg-emerald-900/10 border-emerald-600" : "bg-emerald-50 border-emerald-400"}`}
+                            className={`mt-2 pl-10 p-2.5 rounded-md border-l-4 ${isDarkMode ? "bg-emerald-900/10 border-emerald-600" : "bg-emerald-50 border-emerald-400"}`}
                           >
                             <p
-                              className={`text-[10px] font-semibold uppercase tracking-widest mb-1 flex items-center gap-1 ${isDarkMode ? "text-emerald-400" : "text-emerald-600"}`}
+                              className={`text-[9px] font-semibold uppercase tracking-widest mb-0.5 flex items-center gap-1 ${isDarkMode ? "text-emerald-400" : "text-emerald-600"}`}
                             >
                               ✓ Admin Note
                               {session.reviewedBy && (
@@ -1827,7 +1832,7 @@ const AdminAttendance = () => {
                               )}
                             </p>
                             <p
-                              className={`text-sm font-medium ${isDarkMode ? "text-emerald-300" : "text-emerald-700"}`}
+                              className={`text-xs font-medium ${isDarkMode ? "text-emerald-300" : "text-emerald-700"}`}
                             >
                               {session.reviewNote}
                             </p>
@@ -1836,26 +1841,33 @@ const AdminAttendance = () => {
                       </div>
                     );
                   })}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div
-              className={`p-4 flex justify-end border-t flex-shrink-0 ${isDarkMode ? "border-slate-800" : "border-gray-100"}`}
-            >
-              <button
-                onClick={closeIdleHistoryModal}
-                className={`px-6 py-3 rounded-md font-semibold text-xs uppercase tracking-widest transition-all cursor-pointer active:scale-95 ${isDarkMode ? "bg-slate-800 hover:bg-slate-700 text-slate-300" : "bg-gray-100 hover:bg-gray-200 text-gray-700"}`}
-              >
-                Close
-              </button>
+                    </div>
+                    <div className="flex items-center justify-between pt-2">
+                      <button
+                        onClick={() => setIdleCurrentPage((p) => Math.max(1, p - 1))}
+                        disabled={idleCurrentPage === 1}
+                        className={`px-3 py-1.5 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${idleCurrentPage === 1 ? "opacity-40 cursor-not-allowed" : isDarkMode ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+                      >
+                        Previous
+                      </button>
+                      <span className={`text-[10px] font-medium ${isDarkMode ? "text-slate-400" : "text-gray-500"}`}>
+                        Page {idleCurrentPage} of {totalPages}
+                      </span>
+                      <button
+                        onClick={() => setIdleCurrentPage((p) => Math.min(totalPages, p + 1))}
+                        disabled={idleCurrentPage === totalPages}
+                        className={`px-3 py-1.5 rounded-md text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${idleCurrentPage === totalPages ? "opacity-40 cursor-not-allowed" : isDarkMode ? "bg-slate-800 text-slate-300 hover:bg-slate-700" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>
       )}
-
-      {/* ================= CALENDAR MODAL ================= */}
       {selectedEmployeeForHistory && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
           <div
@@ -1972,9 +1984,17 @@ const AdminAttendance = () => {
       {configModalOpen && (
         <SettingsModal
           initialSettings={settings}
-          holidays={holidays}
           onClose={() => setConfigModalOpen(false)}
           onSaveSettings={handleSaveSettings}
+          onSyncMachine={handleSyncMachine}
+          syncLoading={isSyncing}
+        />
+      )}
+
+      {holidayModalOpen && (
+        <HolidayModal
+          holidays={holidays}
+          onClose={() => setHolidayModalOpen(false)}
           onAddHoliday={handleAddHoliday}
           onDeleteHoliday={handleDeleteHoliday}
         />
@@ -2010,50 +2030,26 @@ const AdminAttendance = () => {
 // --- Sub-component for Settings Modal ---
 const SettingsModal = ({
   initialSettings,
-  holidays,
   onClose,
   onSaveSettings,
-  onAddHoliday,
-  onDeleteHoliday,
+  onSyncMachine,
+  syncLoading,
 }) => {
   const { isDarkMode } = useTheme();
-  const [localOffs, setLocalOffs] = useState(initialSettings.weeklyOffs || []);
   const [machineIp, setMachineIp] = useState(
     initialSettings.machineIp || "192.168.1.198",
   );
   const [machinePort, setMachinePort] = useState(
     initialSettings.machinePort || 4370,
   );
-  const [newHolidayName, setNewHolidayName] = useState("");
-  const [newHolidayDate, setNewHolidayDate] = useState("");
-  const [newHolidayEndDate, setNewHolidayEndDate] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState({ text: "", type: "" });
-
-  const dayNames = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ];
-
-  const toggleOff = (dayIndex) => {
-    if (localOffs.includes(dayIndex)) {
-      setLocalOffs(localOffs.filter((d) => d !== dayIndex));
-    } else {
-      setLocalOffs([...localOffs, dayIndex]);
-    }
-  };
 
   const handleSave = async () => {
     setSaving(true);
     setSaveMessage({ text: "", type: "" });
     try {
       await onSaveSettings({
-        weeklyOffs: localOffs,
         machineIp,
         machinePort: Number(machinePort),
       });
@@ -2063,7 +2059,6 @@ const SettingsModal = ({
       });
       setTimeout(() => setSaveMessage({ text: "", type: "" }), 3000);
     } catch (err) {
-      // eslint-disable-line no-unused-vars
       setSaveMessage({
         text: "Failed to save settings. Check DB connection.",
         type: "error",
@@ -2073,16 +2068,19 @@ const SettingsModal = ({
     }
   };
 
+  const handleSync = async () => {
+    await onSyncMachine(machineIp, Number(machinePort));
+  };
+
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
       <div
-        className={`w-full max-w-lg rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${
+        className={`w-full max-w-2xl rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${
           isDarkMode
             ? "bg-slate-900 border-slate-800"
             : "bg-white border-gray-100"
         }`}
       >
-        {/* Compact Header */}
         <div
           className={`px-6 py-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-gray-50 border-gray-200"}`}
         >
@@ -2092,9 +2090,9 @@ const SettingsModal = ({
             >
               Attendance Settings
             </h2>
-            <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">
-              Weekly Offs & Holidays
-            </p>
+             <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">
+               Biometric Device
+             </p>
           </div>
           <button
             onClick={onClose}
@@ -2104,7 +2102,7 @@ const SettingsModal = ({
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-8 custom-scrollbar">
+        <div className="p-6 overflow-y-auto space-y-6 custom-scrollbar">
           {saveMessage.text && (
             <div
               className={`p-3 rounded-md text-[10px] font-medium text-center border uppercase tracking-widest ${
@@ -2117,43 +2115,6 @@ const SettingsModal = ({
             </div>
           )}
 
-          {/* Weekly Offs Section */}
-          <section>
-            <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.2em] mb-4">
-              Operational Days
-            </h3>
-            <div className="grid grid-cols-4 gap-2">
-              {dayNames.map((name, idx) => (
-                <button
-                  key={name}
-                  onClick={() => toggleOff(idx)}
-                  className={`px-2 py-2 rounded-md border text-[10px] font-medium uppercase transition-all cursor-pointer ${
-                    localOffs.includes(idx)
-                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-                      : isDarkMode
-                        ? "bg-slate-800 text-slate-500 border-slate-700 hover:border-slate-600"
-                        : "bg-white text-gray-400 border-gray-200 hover:border-gray-300"
-                  }`}
-                >
-                  {name.slice(0, 3)}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className={`mt-4 w-full py-2.5 rounded-md font-medium text-[10px] uppercase tracking-[0.15em] text-white transition-all cursor-pointer ${
-                saving
-                  ? "bg-gray-300 cursor-not-allowed"
-                  : "bg-blue-600 hover:bg-blue-700 shadow-md active:scale-[0.98]"
-              }`}
-            >
-              {saving ? "Saving..." : "Apply Settings"}
-            </button>
-          </section>
-
-          {/* Machine Connection Section */}
           <section>
             <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.2em] mb-4">
               Biometric Device
@@ -2195,29 +2156,117 @@ const SettingsModal = ({
             <p className="text-[9px] text-gray-400 mt-2 ml-1">
               Configure ZKTeco attendance machine connection
             </p>
+            <div className="flex gap-2 mt-4">
+              <PermissionGate permissions={["attendance:sync_machine"]}>
+                <button
+                  onClick={handleSync}
+                  disabled={syncLoading}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${syncLoading ? "opacity-50 cursor-not-allowed" : ""} ${isDarkMode ? "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-900/20" : "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-500/20"}`}
+                >
+                  <FaClock className={syncLoading ? "animate-spin" : ""} />
+                  {syncLoading ? "Syncing..." : "Sync Biometric"}
+                </button>
+              </PermissionGate>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 font-semibold uppercase text-[11px] tracking-[0.08em] rounded-md transition-all shadow-lg active:scale-95 cursor-pointer ${saving ? "opacity-50 cursor-not-allowed" : ""} ${isDarkMode ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-900/20" : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-500/20"}`}
+              >
+                {saving ? "Saving..." : "Save Settings"}
+              </button>
+            </div>
           </section>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-          {/* Holidays Section */}
-          <section>
-            <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-[0.2em] mb-4">
-              Public Holidays
-            </h3>
+// --- Sub-component for Holiday Modal ---
+const HolidayModal = ({
+  holidays,
+  onClose,
+  onAddHoliday,
+  onDeleteHoliday,
+}) => {
+  const { isDarkMode } = useTheme();
+  const [newHolidayName, setNewHolidayName] = useState("");
+  const [newHolidayDate, setNewHolidayDate] = useState("");
+  const [newHolidayEndDate, setNewHolidayEndDate] = useState("");
 
-            <div
-              className={`p-5 rounded-md border mb-6 space-y-4 ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-100"}`}
+  const handleAdd = () => {
+    if (newHolidayName && newHolidayDate) {
+      onAddHoliday(
+        newHolidayName,
+        newHolidayDate,
+        newHolidayEndDate || newHolidayDate,
+      );
+      setNewHolidayName("");
+      setNewHolidayDate("");
+      setNewHolidayEndDate("");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+      <div
+        className={`w-full max-w-lg rounded-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border animate-zoomIn transition-colors duration-300 ${
+          isDarkMode
+            ? "bg-slate-900 border-slate-800"
+            : "bg-white border-gray-100"
+        }`}
+      >
+        <div
+          className={`px-6 py-4 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? "bg-slate-950 border-slate-800" : "bg-gray-50 border-gray-200"}`}
+        >
+          <div>
+            <h2
+              className={`text-lg font-medium ${isDarkMode ? "text-white" : "text-gray-800"}`}
             >
-              <div className="grid grid-cols-1 gap-3">
-                <input
-                  type="text"
-                  placeholder="Event Name (e.g. Eid)"
-                  className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
-                    isDarkMode
-                      ? "bg-slate-900 border-slate-800 text-slate-200 placeholder:text-slate-600 focus:border-blue-900"
-                      : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
-                  }`}
-                  value={newHolidayName}
-                  onChange={(e) => setNewHolidayName(e.target.value)}
-                />
+              Public Holidays
+            </h2>
+             <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">
+               Manage Exceptions
+             </p>
+          </div>
+          <button
+            onClick={onClose}
+            className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${isDarkMode ? "hover:bg-slate-800 text-slate-500" : "hover:bg-gray-100 text-gray-400"}`}
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="p-6 overflow-y-auto space-y-6 custom-scrollbar">
+          <div
+            className={`p-5 rounded-md border space-y-4 ${isDarkMode ? "bg-slate-950/40 border-slate-800" : "bg-gray-50 border-gray-100"}`}
+          >
+            <div className="grid grid-cols-1 gap-3">
+              <input
+                type="text"
+                placeholder="Event Name (e.g. Eid)"
+                className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
+                  isDarkMode
+                    ? "bg-slate-900 border-slate-800 text-slate-200 placeholder:text-slate-600 focus:border-blue-900"
+                    : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                }`}
+                value={newHolidayName}
+                onChange={(e) => setNewHolidayName(e.target.value)}
+              />
+              <input
+                type="date"
+                className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
+                  isDarkMode
+                    ? "bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900"
+                    : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
+                }`}
+                value={newHolidayDate}
+                onChange={(e) => setNewHolidayDate(e.target.value)}
+              />
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                  Optional Range End:
+                </span>
                 <input
                   type="date"
                   className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
@@ -2225,94 +2274,68 @@ const SettingsModal = ({
                       ? "bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900"
                       : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
                   }`}
-                  value={newHolidayDate}
-                  onChange={(e) => setNewHolidayDate(e.target.value)}
+                  value={newHolidayEndDate}
+                  onChange={(e) => setNewHolidayEndDate(e.target.value)}
                 />
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap">
-                    Optional Range End:
-                  </span>
-                  <input
-                    type="date"
-                    className={`w-full px-4 py-3 rounded-md text-xs font-medium outline-none transition-all ${
-                      isDarkMode
-                        ? "bg-slate-900 border-slate-800 text-slate-200 focus:border-blue-900"
-                        : "bg-white border-gray-200 text-gray-800 focus:border-blue-500"
-                    }`}
-                    value={newHolidayEndDate}
-                    onChange={(e) => setNewHolidayEndDate(e.target.value)}
-                  />
-                </div>
               </div>
-              <button
-                onClick={() => {
-                  if (newHolidayName && newHolidayDate) {
-                    onAddHoliday(
-                      newHolidayName,
-                      newHolidayDate,
-                      newHolidayEndDate || newHolidayDate,
-                    );
-                    setNewHolidayName("");
-                    setNewHolidayDate("");
-                    setNewHolidayEndDate("");
-                  }
-                }}
-                className="w-full py-4 bg-blue-600 text-white rounded-md font-semibold text-[10px] uppercase tracking-widest hover:bg-blue-700 shadow-lg shadow-blue-950/20 active:scale-95 transition-all cursor-pointer"
-              >
-                + Add Exception
-              </button>
             </div>
+            <button
+              onClick={handleAdd}
+              className="w-full py-4 bg-blue-600 text-white rounded-md font-semibold text-[10px] uppercase tracking-widest hover:bg-blue-700 shadow-lg shadow-blue-950/20 active:scale-95 transition-all cursor-pointer"
+            >
+              + Add Exception
+            </button>
+          </div>
 
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
-              {holidays.length === 0 && (
-                <div className="text-center py-6 text-gray-400 text-[10px] font-medium uppercase tracking-widest italic opacity-50">
-                  No holidays recorded
-                </div>
-              )}
-              {holidays.map((h) => (
-                <div
-                  key={h._id}
-                  className={`flex justify-between items-center p-4 rounded-md border transition-all shadow-sm ${
-                    isDarkMode
-                      ? "bg-slate-900 border-slate-800 hover:border-slate-700"
-                      : "bg-white border-gray-100 hover:border-gray-200"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
+          <div className="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
+            {holidays.length === 0 && (
+              <div className="text-center py-6 text-gray-400 text-[10px] font-medium uppercase tracking-widest italic opacity-50">
+                No holidays recorded
+              </div>
+            )}
+            {holidays.map((h) => (
+              <div
+                key={h._id}
+                className={`flex justify-between items-center p-4 rounded-md border transition-all shadow-sm ${
+                  isDarkMode
+                    ? "bg-slate-900 border-slate-800 hover:border-slate-700"
+                    : "bg-white border-gray-100 hover:border-gray-200"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-md flex items-center justify-center font-semibold text-xs ${
+                      isDarkMode
+                        ? "bg-rose-900/20 text-rose-400"
+                        : "bg-pink-50 text-pink-500"
+                    }`}
+                  >
+                    {new Date(h.date).getDate()}
+                  </div>
+                  <div>
                     <div
-                      className={`w-10 h-10 rounded-md flex items-center justify-center font-semibold text-xs ${
-                        isDarkMode
-                          ? "bg-rose-900/20 text-rose-400"
-                          : "bg-pink-50 text-pink-500"
-                      }`}
+                      className={`font-medium text-[11px] uppercase tracking-tight ${isDarkMode ? "text-slate-200" : "text-gray-800"}`}
                     >
-                      {new Date(h.date).getDate()}
+                      {h.name}
                     </div>
-                    <div>
-                      <div
-                        className={`font-medium text-[11px] uppercase tracking-tight ${isDarkMode ? "text-slate-200" : "text-gray-800"}`}
-                      >
-                        {h.name}
-                      </div>
-                      <div className="text-[10px] text-gray-500 font-semibold uppercase tracking-widest mt-0.5">
-                        {new Date(h.date).toLocaleDateString(undefined, {
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </div>
+                    <div className="text-[10px] text-gray-500 font-semibold uppercase tracking-widest mt-0.5">
+                      {new Date(h.date).toLocaleDateString(undefined, {
+                        month: "short",
+                        year: "numeric",
+                      })}
                     </div>
                   </div>
-                  <button
-                    onClick={() => onDeleteHoliday(h._id)}
-                    className={`w-9 h-9 rounded-md flex items-center justify-center transition-all border cursor-pointer ${isDarkMode ? "bg-rose-950/30 border-rose-900/30 text-rose-400 hover:bg-rose-900" : "bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border-red-100"}`}
-                    title="Delete Exception"
-                  >
-                    <FaTrash size={12} />
-                  </button>
                 </div>
-              ))}
-            </div>
-          </section>
+                <button
+                  onClick={() => onDeleteHoliday(h._id)}
+                  className={`w-9 h-9 rounded-md flex items-center justify-center transition-all border cursor-pointer ${isDarkMode ? "bg-rose-950/30 border-rose-900/30 text-rose-400 hover:bg-rose-900" : "bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border-red-100"}`}
+                  title="Delete Exception"
+                >
+                  <FaTrash size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

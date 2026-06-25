@@ -21,12 +21,12 @@ const KPISpotlight = ({ employees, isDarkMode }) => {
     };
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
             {/* Star Performers */}
-            <div className={`rounded-2xl border p-4 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className={`text-base font-bold flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-                        <IoMdStar className="text-yellow-500 text-lg" />
+            <div className={`rounded-lg border p-3 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className={`text-sm font-semibold flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                        <IoMdStar className="text-yellow-500" />
                         Top Rated Talent
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[9px] font-semibold uppercase">
@@ -34,20 +34,20 @@ const KPISpotlight = ({ employees, isDarkMode }) => {
                     </span>
                 </div>
                 
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {stars.length > 0 ? stars.map((emp, i) => (
-                        <div key={i} className={`flex items-center justify-between p-3 rounded-xl border transition-all hover:scale-[1.01] ${isDarkMode ? "bg-slate-950/50 border-slate-800/50 hover:border-indigo-500/30" : "bg-slate-50 border-slate-100 hover:border-indigo-200"}`}>
-                            <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm">
+                        <div key={i} className={`flex items-center justify-between p-2 rounded-lg border transition-all hover:scale-[1.01] ${isDarkMode ? "bg-slate-950/50 border-slate-800/50 hover:border-indigo-500/30" : "bg-slate-50 border-slate-100 hover:border-indigo-200"}`}>
+                            <div className="flex items-center gap-2">
+                                <div className="w-7 h-7 rounded-md bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs">
                                     {emp.fullName.charAt(0)}
                                 </div>
                                 <div>
-                                    <h4 className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{emp.fullName}</h4>
+                                    <h4 className={`text-xs font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{emp.fullName}</h4>
                                     <p className="text-[9px] font-medium text-slate-500 uppercase">{emp.role}</p>
                                 </div>
                             </div>
                             <div className="text-right">
-                                <div className={`text-base font-bold ${getScoreColor(emp.overallScore)}`}>
+                                <div className={`text-sm font-semibold ${getScoreColor(emp.overallScore)}`}>
                                     {emp.overallScore} <span className="text-[9px] opacity-50">/10</span>
                                 </div>
                                 <div className="flex items-center gap-1 justify-end">
@@ -67,10 +67,10 @@ const KPISpotlight = ({ employees, isDarkMode }) => {
             </div>
 
             {/* Attention Required */}
-            <div className={`rounded-2xl border p-4 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className={`text-base font-bold flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-                        <IoMdWarning className="text-rose-500 text-lg" />
+            <div className={`rounded-lg border p-3 ${isDarkMode ? "bg-slate-900/50 border-slate-800" : "bg-white border-slate-200 shadow-sm"}`}>
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className={`text-sm font-semibold flex items-center gap-2 ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                        <IoMdWarning className="text-rose-500" />
                         Attention Required
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 text-[9px] font-semibold uppercase">
@@ -78,20 +78,20 @@ const KPISpotlight = ({ employees, isDarkMode }) => {
                     </span>
                 </div>
                 
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {attention.length > 0 ? attention.map((emp, i) => (
-                        <div key={i} className={`flex items-center justify-between p-3 rounded-xl border transition-all hover:scale-[1.01] ${isDarkMode ? "bg-slate-950/50 border-slate-800/50 hover:border-rose-500/30" : "bg-slate-50 border-slate-100 hover:border-rose-200"}`}>
-                            <div className="flex items-center gap-3">
-                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm ${emp.riskLevel === 'High' ? 'bg-rose-500' : 'bg-slate-500'}`}>
+                        <div key={i} className={`flex items-center justify-between p-2 rounded-lg border transition-all hover:scale-[1.01] ${isDarkMode ? "bg-slate-950/50 border-slate-800/50 hover:border-rose-500/30" : "bg-slate-50 border-slate-100 hover:border-rose-200"}`}>
+                            <div className="flex items-center gap-2">
+                                <div className={`w-7 h-7 rounded-md flex items-center justify-center text-white font-bold text-xs ${emp.riskLevel === 'High' ? 'bg-rose-500' : 'bg-slate-500'}`}>
                                     {emp.fullName.charAt(0)}
                                 </div>
                                 <div>
-                                    <h4 className={`text-xs font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{emp.fullName}</h4>
+                                    <h4 className={`text-xs font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{emp.fullName}</h4>
                                     <p className="text-[9px] font-medium text-slate-500 uppercase">{emp.role}</p>
                                 </div>
                             </div>
                             <div className="text-right">
-                                <div className={`text-base font-bold ${getScoreColor(emp.overallScore)}`}>
+                                <div className={`text-sm font-semibold ${getScoreColor(emp.overallScore)}`}>
                                     {emp.overallScore} <span className="text-[9px] opacity-50">/10</span>
                                 </div>
                                 <div className="flex items-center gap-1 justify-end">
