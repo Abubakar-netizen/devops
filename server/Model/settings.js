@@ -57,6 +57,21 @@ const settingsSchema = new mongoose.Schema(
       type: Number,
       default: 18, // 6 PM
     },
+    broadcastSettings: {
+      type: [
+        {
+          screen: { type: String, enum: ['Projects', 'Employees', 'Blockers', 'Pending'] },
+          enabled: { type: Boolean, default: true },
+          duration: { type: Number, default: 15 } // in seconds
+        }
+      ],
+      default: [
+        { screen: 'Projects', enabled: true, duration: 15 },
+        { screen: 'Employees', enabled: true, duration: 15 },
+        { screen: 'Blockers', enabled: true, duration: 15 },
+        { screen: 'Pending', enabled: true, duration: 15 }
+      ]
+    },
   },
   { timestamps: true }
 );

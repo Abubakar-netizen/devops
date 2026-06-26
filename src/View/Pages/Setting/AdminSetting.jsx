@@ -264,6 +264,93 @@ const AdminSettings = () => {
 
         {/* RIGHT COLUMN: Maintenance & Download */}
         <div className="lg:col-span-5 xl:col-span-4 space-y-3">
+          
+          {/* Broadcast Configuration */}
+          <div className={`rounded-lg shadow border overflow-hidden transition-all border-indigo-500/20 ${isDarkMode ? 'bg-slate-900 shadow-indigo-950/10' : 'bg-white shadow-indigo-900/5'}`}>
+            <div className={`p-3 border-b flex items-center justify-between ${isDarkMode ? 'border-indigo-950/30' : 'border-indigo-50'}`}>
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded flex items-center justify-center text-base ${isDarkMode ? 'bg-slate-800 text-indigo-400' : 'bg-white text-indigo-600'}`}>
+                  📺
+                </div>
+                <div>
+                  <h3 className={`font-bold text-sm ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Broadcast</h3>
+                  <p className="text-[9px] text-indigo-500">Live Dashboard Screens</p>
+                </div>
+              </div>
+              <button
+                onClick={() => window.open("/#/broadcast", "_blank")}
+                className="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold tracking-wider transition-colors shadow-lg shadow-indigo-600/30"
+              >
+                LAUNCH
+              </button>
+            </div>
+
+            <div className="p-3">
+              <p className={`text-[9px] leading-relaxed mb-3 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
+                Configure the automated full-screen dashboard rotation.
+              </p>
+              
+              <div className="space-y-2 mb-3">
+                {['Projects', 'Employees', 'Blockers', 'Pending'].map((screenName) => {
+                  const bsIndex = (systemSettings.broadcastSettings || []).findIndex(s => s.screen === screenName);
+                  const bs = bsIndex >= 0 ? systemSettings.broadcastSettings[bsIndex] : { screen: screenName, enabled: true, duration: 15 };
+                  
+                  return (
+                    <div key={screenName} className={`p-2 rounded border flex items-center justify-between ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={bs.enabled}
+                          onChange={(e) => {
+                            const newBs = [...(systemSettings.broadcastSettings || [
+                              { screen: 'Projects', enabled: true, duration: 15 },
+                              { screen: 'Employees', enabled: true, duration: 15 },
+                              { screen: 'Blockers', enabled: true, duration: 15 },
+                              { screen: 'Pending', enabled: true, duration: 15 }
+                            ])];
+                            const idx = newBs.findIndex(s => s.screen === screenName);
+                            if (idx >= 0) newBs[idx].enabled = e.target.checked;
+                            setSystemSettings({ ...systemSettings, broadcastSettings: newBs });
+                          }}
+                          className="accent-indigo-500 w-3 h-3"
+                        />
+                        <span className={`text-[10px] font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{screenName}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min="5"
+                          max="300"
+                          value={bs.duration}
+                          onChange={(e) => {
+                            const newBs = [...(systemSettings.broadcastSettings || [
+                              { screen: 'Projects', enabled: true, duration: 15 },
+                              { screen: 'Employees', enabled: true, duration: 15 },
+                              { screen: 'Blockers', enabled: true, duration: 15 },
+                              { screen: 'Pending', enabled: true, duration: 15 }
+                            ])];
+                            const idx = newBs.findIndex(s => s.screen === screenName);
+                            if (idx >= 0) newBs[idx].duration = parseInt(e.target.value) || 15;
+                            setSystemSettings({ ...systemSettings, broadcastSettings: newBs });
+                          }}
+                          className={`w-12 px-1 py-0.5 text-center rounded border outline-none font-mono text-[10px] ${isDarkMode ? 'bg-slate-900 border-slate-700 text-white focus:border-indigo-500' : 'bg-white border-gray-200 text-gray-800 focus:border-indigo-500'}`}
+                        />
+                        <span className="text-[8px] text-gray-500">sec</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <button
+                onClick={handleUpdateSettings}
+                disabled={settingsLoading}
+                className="w-full py-2 rounded-md font-medium text-indigo-600 text-[10px] bg-indigo-50 hover:bg-indigo-100 transition-all border border-indigo-100"
+              >
+                {settingsLoading ? "Saving..." : "Save Config"}
+              </button>
+            </div>
+          </div>
+
           <div className={`rounded-lg shadow border overflow-hidden transition-all border-rose-500/20 ${isDarkMode ? 'bg-slate-900 shadow-rose-950/10' : 'bg-white shadow-rose-900/5'}`}>
             <div className={`p-3 border-b flex items-center gap-3 ${isDarkMode ? 'border-rose-950/30' : 'border-rose-50'}`}>
               <div className={`w-8 h-8 rounded flex items-center justify-center text-base ${isDarkMode ? 'bg-slate-800 text-rose-400' : 'bg-white text-rose-600'}`}>

@@ -69,6 +69,7 @@ export const getAllProjects = async (req, res) => {
             if (deptIds.length > 0) {
               projectQuery.$or = [
                 { "departments.department": { $in: deptIds } },
+                { "deliverables.departments": { $in: deptIds } },
                 { members: currentUser._id },
                 { teamLead: currentUser._id }
               ];
@@ -76,7 +77,8 @@ export const getAllProjects = async (req, res) => {
           } else if (!canViewAll && !canViewOwn) {
             projectQuery.$or = [
               { members: currentUser._id },
-              { teamLead: currentUser._id }
+              { teamLead: currentUser._id },
+              { "deliverables.departmentAssignments.assignedEmployees": currentUser._id }
             ];
           }
         }
@@ -115,6 +117,7 @@ export const getEmployeeProjects = async (req, res) => {
       $or: [
         { members: req.params.employeeId },
         { teamLead: req.params.employeeId },
+        { "deliverables.departmentAssignments.assignedEmployees": req.params.employeeId }
       ],
     })
       .populate("client", "name companyName")

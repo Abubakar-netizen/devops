@@ -52,14 +52,14 @@ const AdminProject = () => {
     name: "",
     description: "",
     teamLead: "",
-    members: [],
     startDate: "",
     endDate: "",
     status: "active",
     client: "",
-    departments: [],
     deliverables: [],
   });
+
+  const [newDeliverableDepts, setNewDeliverableDepts] = useState([]);
 
   useEffect(() => {
     fetchData();
@@ -103,15 +103,14 @@ const AdminProject = () => {
       name: "",
       description: "",
       teamLead: "",
-      members: [],
       startDate: "",
       endDate: "",
       status: "active",
       client: "",
-      departments: [],
       deliverables: [],
     });
     setNewDeliverableTitle("");
+    setNewDeliverableDepts([]);
     setShowModal(true);
   };
 
@@ -124,96 +123,44 @@ const AdminProject = () => {
       name: project.name,
       description: project.description,
       teamLead: project.teamLead?._id || project.teamLead,
-      members: project.members?.map((m) => m._id || m),
       startDate: project.startDate ? new Date(project.startDate).toISOString().split("T")[0] : "",
       endDate: project.endDate ? new Date(project.endDate).toISOString().split("T")[0] : "",
       status: project.status,
       client: project.client?._id || project.client || "",
-      departments: project.departments?.map((d) => {
-        if (d.department) {
-          return {
-            department: d.department._id || d.department,
-            teamLead: d.teamLead?._id || d.teamLead
-          };
-        }
-        return { department: d._id || d, teamLead: null };
-      }) || [],
-      deliverables: project.deliverables?.map(d => ({ title: d.title, description: d.description || "" })) || [],
+      deliverables: project.deliverables?.map(d => ({ 
+        title: d.title, 
+        description: d.description || "",
+        departments: d.departments?.map(dept => dept._id || dept) || []
+      })) || [],
     });
     setNewDeliverableTitle("");
+    setNewDeliverableDepts([]);
     setShowModal(true);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === "teamLead") {
-      setFormData({
-        ...formData,
-        [name]: value,
-        members: formData.members.filter((id) => id !== value),
-      });
-    } else {
-      setFormData({ ...formData, [name]: value });
-    }
+    setFormData({ ...formData, [name]: value });
   };
 
-  const toggleMember = (empId) => {
-    setFormData((prev) => {
-      const isSelected = prev.members.includes(empId);
-      const newMembers = isSelected
-        ? prev.members.filter((id) => id !== empId)
-        : [...prev.members, empId];
-      return { ...prev, members: newMembers };
-    });
-  };
-
-  const toggleDepartment = (deptId) => {
-    setFormData((prev) => {
-      const exists = prev.departments.find(d => (d.department?._id || d.department) === deptId);
-      let newDepartments;
-      let newMembers = prev.members;
-
-      if (exists) {
-        newDepartments = prev.departments.filter(d => (d.department?._id || d.department) !== deptId);
-        // Remove members belonging to this department
-        const deptEmpIds = employees
-          .filter(e => (e.department?._id || e.department) === deptId)
-          .map(e => e._id);
-
-        newMembers = prev.members.filter(mId => !deptEmpIds.includes(mId));
-      } else {
-        newDepartments = [...prev.departments, { department: deptId, teamLead: null }];
-      }
-      return { ...prev, departments: newDepartments, members: newMembers };
-    });
-  };
-
-  const updateDepartmentLead = (deptId, leadId) => {
-    setFormData((prev) => {
-      const newDepartments = prev.departments.map(d => {
-        if ((d.department?._id || d.department) === deptId) {
-          return { ...d, teamLead: leadId };
-        }
-        return d;
-      });
-
-      // Also ensure the selected lead is added to the members list
-      let newMembers = prev.members;
-      if (leadId && !newMembers.includes(leadId)) {
-        newMembers = [...newMembers, leadId];
-      }
-
-      return { ...prev, departments: newDepartments, members: newMembers };
-    });
+  const toggleNewDeliverableDept = (deptId) => {
+    setNewDeliverableDepts(prev => 
+      prev.includes(deptId) ? prev.filter(id => id !== deptId) : [...prev, deptId]
+    );
   };
 
   const addDeliverable = () => {
     if (!newDeliverableTitle.trim()) return;
     setFormData(prev => ({
       ...prev,
-      deliverables: [...prev.deliverables, { title: newDeliverableTitle.trim(), description: "" }],
+      deliverables: [...prev.deliverables, { 
+        title: newDeliverableTitle.trim(), 
+        description: "",
+        departments: [...newDeliverableDepts]
+      }],
     }));
     setNewDeliverableTitle("");
+    setNewDeliverableDepts([]);
   };
 
   const removeDeliverable = (index) => {
@@ -441,8 +388,7 @@ const AdminProject = () => {
         <div className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-start sm:items-center justify-center z-[200] p-4 animate-fadeIn overflow-y-auto">
           <div className={`w-full sm:w-[85%] md:w-[70%] max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col border transition-all duration-700 animate-zoomIn my-6 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
             <div className={`p-4 sm:p-5 flex justify-between items-center border-b transition-colors ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-blue-600 text-white'}`}>
-              <div>
-                <p className={`text-[8px] sm:text-[9px] font-black uppercase tracking-[0.3em] mb-1 ${isDarkMode ? 'text-blue-500' : 'text-white/70'}`}>Strategic Config</p>
+               <div>
                 <h2 className={`text-xl sm:text-2xl font-black tracking-tighter ${isDarkMode ? 'text-white' : 'text-white'}`}>
                   {isEdit ? "Edit Prototype" : "New Initiative"}
                 </h2>
@@ -456,9 +402,9 @@ const AdminProject = () => {
             </div>
              <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar">
                <form onSubmit={handleSubmit} className="space-y-3">
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                   {/* LEFT SECTION */}
-                   <div className="space-y-2">
+                 <div className="flex flex-col gap-4">
+                   {/* LEFT SECTION (NOW FULL WIDTH) */}
+                   <div className="space-y-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                      <div className="space-y-1">
                        <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
                          PROJECT NAME
@@ -487,7 +433,7 @@ const AdminProject = () => {
                      </div>
                      <div className="space-y-1">
                        <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
-                         TEAM LEAD
+                         TEAM LEAD (PROJECT LEAD)
                        </label>
                        <select
                          name="teamLead" value={formData.teamLead} onChange={handleChange}
@@ -520,7 +466,7 @@ const AdminProject = () => {
                          />
                        </div>
                      </div>
-                     <div className="space-y-1">
+                     <div className="space-y-1 md:col-span-2">
                        <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
                          PROJECT DESCRIPTION
                        </label>
@@ -532,166 +478,79 @@ const AdminProject = () => {
                        />
                      </div>
                    </div>
-
-                   {/* RIGHT SECTION */}
-                   <div className="space-y-3">
-                     <div className="space-y-2">
-                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
-                         ASSIGN DEPARTMENTS & LEADS
-                       </label>
-                       <div className={`p-2 rounded-lg border max-h-[250px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                         {departments.length === 0 ? (
-                           <div className="text-center py-3">
-                             <p className="text-[10px] text-gray-500 font-bold mb-0.5">No Departments Found</p>
-                             <p className="text-[8.5px] text-gray-400">Please create departments first.</p>
-                           </div>
-                         ) : (
-                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                             {departments.map((dept) => {
-                               const existingLink = formData.departments.find(d => (d.department?._id || d.department) === dept._id);
-                               const isSelected = !!existingLink;
-
-                               const deptEmployees = employees.filter(emp =>
-                                 ((emp.department?._id || emp.department) === dept._id || (dept && String(dept.head?._id || dept.head) === String(emp._id)))
-                               );
-
-                               return (
-                                 <div
-                                   key={dept._id}
-                                   className={`p-2 rounded border transition-all ${isSelected
-                                     ? (isDarkMode ? "bg-purple-900/10 border-purple-600/50" : "bg-purple-50 border-purple-200")
-                                     : (isDarkMode ? "border-slate-800 bg-slate-900/50" : "border-gray-200 bg-white")
-                                     }`}
-                                 >
-                                   <div
-                                     onClick={() => toggleDepartment(dept._id)}
-                                     className="flex items-center gap-2 cursor-pointer mb-1.5"
-                                   >
-                                     <div className={`w-3 h-3 rounded flex items-center justify-center border transition-all ${isSelected ? "bg-purple-600 border-purple-600" : "border-slate-400"}`}>
-                                       {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
-                                     </div>
-                                     <span className={`text-[10px] font-bold truncate ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{dept.name}</span>
-                                   </div>
-
-                                   {isSelected && (
-                                     <div className="animate-fadeIn">
-                                       <select
-                                         value={existingLink.teamLead?._id || existingLink.teamLead || ""}
-                                         onChange={(e) => updateDepartmentLead(dept._id, e.target.value)}
-                                         onClick={(e) => e.stopPropagation()}
-                                         className={`w-full p-1.5 text-[9px] rounded border outline-none font-medium ${isDarkMode ? 'bg-slate-950 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-700'}`}
-                                         required
-                                       >
-                                         <option value="">Select Lead</option>
-                                         {deptEmployees.map(emp => (
-                                           <option key={emp._id} value={emp._id}>{emp.fullName}</option>
-                                         ))}
-                                       </select>
-                                     </div>
-                                   )}
-                                 </div>
-                               );
-                             })}
-                           </div>
-                         )}
-                       </div>
-                     </div>
-
-                     <div className="space-y-2">
-                       <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
-                         ASSIGN TEAM MEMBERS
-                       </label>
-                       <div className={`p-2 rounded-lg border max-h-[250px] overflow-y-auto custom-scrollbar ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                         {formData.departments.length === 0 ? (
-                           <p className="text-[10px] text-center text-gray-400 font-medium py-3">Please select departments to view team members.</p>
-                         ) : (
-                           formData.departments.map(deptConfig => {
-                             const deptId = deptConfig.department?._id || deptConfig.department;
-                             const dept = departments.find(d => d._id === deptId);
-                               const deptEmployees = employees.filter(emp =>
-                                ((emp.department?._id || emp.department) === deptId || (dept && String(dept.head?._id || dept.head) === String(emp._id))) &&
-                                emp._id !== formData.teamLead
-                              );
-
-                             if (!dept) return null;
-
-                             return (
-                               <div key={deptId} className="mb-3 last:mb-0">
-                                 <h4 className={`text-[9px] font-bold uppercase tracking-widest mb-1.5 pl-2 border-b pb-0.5 ${isDarkMode ? 'text-blue-500 border-slate-800' : 'text-blue-600 border-gray-200'}`}>
-                                   {dept.name}
-                                 </h4>
-                                 {deptEmployees.length === 0 ? (
-                                   <p className="text-[8.5px] italic opacity-50 pl-2">No members found.</p>
-                                 ) : (
-                                   <div className="grid grid-cols-1 gap-1.5">
-                                     {deptEmployees.map((emp) => {
-                                       const isSelected = formData.members.includes(emp._id);
-                                       return (
-                                         <div
-                                           key={emp._id}
-                                           onClick={() => toggleMember(emp._id)}
-                                           className={`flex items-center gap-2 p-1.5 rounded cursor-pointer transition-all border ${isSelected
-                                             ? (isDarkMode ? "bg-blue-900/20 border-blue-600/50" : "bg-blue-50 border-blue-200")
-                                             : (isDarkMode ? "hover:bg-slate-900 border-transparent" : "hover:bg-white border-transparent")
-                                             }`}
-                                         >
-                                           <div className={`w-3 h-3 rounded flex items-center justify-center border transition-all ${isSelected ? "bg-blue-600 border-blue-600" : "border-slate-400"}`}>
-                                             {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
-                                           </div>
-                                           <div className="flex flex-col">
-                                             <span className={`text-[10px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>{emp.fullName}</span>
-                                             <span className="text-[7px] opacity-60 uppercase">{emp.designation}</span>
-                                           </div>
-                                         </div>
-                                       );
-                                     })}
-                                   </div>
-                                 )}
-                               </div>
-                             );
-                           })
-                         )}
-                       </div>
-                     </div>
-                   </div>
                  </div>
 
-                 {/* DELIVERABLES SECTION */}
-                 <div className={`space-y-2 border-t pt-3 mt-1 ${isDarkMode ? 'border-slate-800' : 'border-gray-200'}`}>
-                   <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block">
-                     DELIVERABLES
-                   </label>
-                   <div className="flex gap-2">
-                     <input
-                       value={newDeliverableTitle}
-                       onChange={(e) => setNewDeliverableTitle(e.target.value)}
-                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDeliverable(); } }}
-                       placeholder="Enter deliverable title..."
-                       className={`flex-1 px-3 py-2 rounded-lg border text-[11px] outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white focus:border-purple-900 placeholder:text-slate-700' : 'bg-gray-50 border-gray-100 text-gray-800 focus:bg-white focus:ring-4 focus:ring-purple-50'}`}
-                     />
-                     <button
-                       type="button"
-                       onClick={addDeliverable}
-                       className="px-3 py-2 bg-purple-600 text-white rounded-lg text-[9px] font-bold uppercase tracking-wider hover:bg-purple-700 active:scale-95 transition-all cursor-pointer border-none flex items-center gap-1"
-                     >
-                       <FaPlus size={8} /> Add
-                     </button>
+                 {/* DELIVERABLES SECTION - NEW DEPT ASSIGNMENT FLOW */}
+                 <div className={`space-y-3 border-t pt-3 mt-4 ${isDarkMode ? 'border-slate-800' : 'border-gray-200'}`}>
+                   <div>
+                     <label className="text-[8px] font-bold uppercase text-gray-500 tracking-[0.15em] ml-2 block mb-2">
+                       DEFINE DELIVERABLES & DEPARTMENTS
+                     </label>
+                     <div className={`p-3 rounded-lg border ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
+                       <div className="flex flex-col md:flex-row gap-3 mb-3">
+                         <input
+                           value={newDeliverableTitle}
+                           onChange={(e) => setNewDeliverableTitle(e.target.value)}
+                           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDeliverable(); } }}
+                           placeholder="Enter deliverable title (e.g. Backend Architecture)..."
+                           className={`flex-1 px-3 py-2 rounded-lg border text-[11px] outline-none transition-all ${isDarkMode ? 'bg-slate-950 border-slate-700 text-white focus:border-purple-900 placeholder:text-slate-600' : 'bg-white border-gray-200 text-gray-800 focus:ring-4 focus:ring-purple-50'}`}
+                         />
+                         <button
+                           type="button"
+                           onClick={addDeliverable}
+                           disabled={!newDeliverableTitle.trim() || newDeliverableDepts.length === 0}
+                           className="px-4 py-2 bg-purple-600 text-white rounded-lg text-[9px] font-bold uppercase tracking-wider hover:bg-purple-700 disabled:opacity-50 active:scale-95 transition-all cursor-pointer border-none flex items-center justify-center gap-2"
+                         >
+                           <FaPlus size={10} /> Add Deliverable
+                         </button>
+                       </div>
+                       
+                       <p className="text-[8px] text-slate-500 uppercase font-bold tracking-wider mb-2">Select Departments For This Deliverable:</p>
+                       <div className="flex flex-wrap gap-2">
+                         {departments.map(dept => {
+                           const isSelected = newDeliverableDepts.includes(dept._id);
+                           return (
+                             <div 
+                               key={dept._id}
+                               onClick={() => toggleNewDeliverableDept(dept._id)}
+                               className={`px-3 py-1.5 rounded-full text-[9px] font-bold cursor-pointer transition-all border flex items-center gap-1.5 ${isSelected ? (isDarkMode ? 'bg-purple-900/30 text-purple-400 border-purple-700' : 'bg-purple-100 text-purple-700 border-purple-300') : (isDarkMode ? 'bg-slate-950 text-slate-400 border-slate-700 hover:border-slate-500' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300')}`}
+                             >
+                               {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-current" />}
+                               {dept.name}
+                             </div>
+                           );
+                         })}
+                       </div>
+                     </div>
                    </div>
+
                    {formData.deliverables.length > 0 && (
-                     <div className="flex flex-wrap gap-1.5 mt-1">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
                        {formData.deliverables.map((d, idx) => (
                          <div
                            key={idx}
-                           className={`px-2.5 py-1.5 rounded-lg border text-[9px] font-medium flex items-center gap-2 transition-all ${isDarkMode ? 'bg-purple-900/10 border-purple-800/30 text-purple-300' : 'bg-purple-50 border-purple-100 text-purple-700'}`}
+                           className={`p-3 rounded-xl border flex flex-col transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-200 shadow-sm'}`}
                          >
-                           <span>{d.title}</span>
-                           <button
-                             type="button"
-                             onClick={() => removeDeliverable(idx)}
-                             className={`p-0.5 rounded hover:bg-rose-500/20 transition-all cursor-pointer border-none bg-transparent ${isDarkMode ? 'text-rose-400' : 'text-rose-500'}`}
-                           >
-                             <FaTimesCircle size={10} />
-                           </button>
+                           <div className="flex justify-between items-start mb-2">
+                             <span className={`text-[11px] font-bold ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{d.title}</span>
+                             <button
+                               type="button"
+                               onClick={() => removeDeliverable(idx)}
+                               className={`p-1 rounded hover:bg-rose-500/20 transition-all cursor-pointer border-none bg-transparent ${isDarkMode ? 'text-rose-400' : 'text-rose-500'}`}
+                             >
+                               <FaTimesCircle size={12} />
+                             </button>
+                           </div>
+                           <div className="flex flex-wrap gap-1">
+                             {d.departments?.map(deptId => {
+                               const dept = departments.find(dep => dep._id === deptId);
+                               return dept ? (
+                                 <span key={deptId} className={`px-1.5 py-0.5 rounded text-[7px] font-bold uppercase ${isDarkMode ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+                                   {dept.name}
+                                 </span>
+                               ) : null;
+                             })}
+                           </div>
                          </div>
                        ))}
                      </div>

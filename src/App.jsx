@@ -45,6 +45,7 @@ import MyRequests from "./View/Pages/Request/MyRequests";
 // Admin Pages
 
 import CompanyOverview from "./View/Pages/CompanyOverview/CompanyOverview";
+import Broadcast from "./View/Pages/Broadcast/Broadcast";
 
 // Auth Pages
 import Login from "./View/Pages/Login/Login";
@@ -114,8 +115,14 @@ function AppRoutes() {
 
           {/* ================= PROTECTED ROUTES ================= */}
           {token && (
-            <Route path="/" element={<Layout />}>
-              {/* Dashboard - Always accessible, different view for admin/employee */}
+            <>
+              <Route path="/broadcast" element={
+                <PermissionGate permissions={["view_admin_dashboard"]}>
+                  <Broadcast />
+                </PermissionGate>
+              } />
+              <Route path="/" element={<Layout />}>
+                {/* Dashboard - Always accessible, different view for admin/employee */}
               <Route
                 index
                 element={<Dashboard employeeId={user._id} />}
@@ -332,6 +339,7 @@ function AppRoutes() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
+            </>
           )}
         </Routes>
       </div>

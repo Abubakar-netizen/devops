@@ -231,17 +231,29 @@ const ProjectDetails = () => {
   console.log("Team Lead:", project?.teamLead);
 
   // Determine roles based on department structure
-  const leadingDeptIds = project?.departments
-    ?.filter(d => String(d.teamLead?._id || d.teamLead) === String(user?._id))
-    .map(d => d.department?._id || d.department) || [];
+  const leadingDeptIds = departments
+    ?.filter(d => String(d.head?._id || d.head) === String(user?._id))
+    .map(d => String(d._id)) || [];
 
-  const isExplicitMember = project?.members?.some(m => String(m._id || m) === String(user?._id));
+  let isExplicitMember = false;
+  let userDeptId = null;
+
+  if (project?.deliverables) {
+    for (const deliv of project.deliverables) {
+      if (deliv.departmentAssignments) {
+        for (const da of deliv.departmentAssignments) {
+          if (da.assignedEmployees?.some(eId => String(eId) === String(user?._id))) {
+            isExplicitMember = true;
+            userDeptId = da.departmentId;
+            break;
+          }
+        }
+      }
+      if (isExplicitMember) break;
+    }
+  }
 
   const isDeptLead = leadingDeptIds.length > 0;
-
-  // For regular members, find which department they belong to in this project
-  const memberRecord = project?.members?.find(m => m._id === user?._id);
-  const userDeptId = memberRecord?.department?._id || memberRecord?.department;
 
   // DEBUGGING LOGS
   console.log("DEBUG PROJECT PERMISSIONS:");
@@ -250,25 +262,32 @@ const ProjectDetails = () => {
   console.log("isAdmin (Global):", isAdmin);
   console.log("leadingDeptIds:", leadingDeptIds);
 
-
   const [activeDeptId, setActiveDeptId] = useState(null);
 
   const getVisibleDepartments = () => {
-    if (!project?.departments) return [];
+    if (!project?.deliverables) return [];
 
-    // 1. Project Lead / Global Admin (Non-Member) sees ALL departments
+    let allProjectDeptIds = new Set();
+    project.deliverables.forEach(d => {
+      d.departments?.forEach(deptId => allProjectDeptIds.add(String(deptId)));
+    });
+
+    const uniqueDeptIds = Array.from(allProjectDeptIds);
+    const allProjectDepts = departments.filter(d => uniqueDeptIds.includes(String(d._id)));
+
+    // 1. Project Lead / Global Admin sees ALL departments attached to the project
     if (isProjectLead || (isAdmin && !isExplicitMember)) {
-      return project.departments;
+      return allProjectDepts;
     }
 
-    // 2. Dept Lead sees their leading departments
+    // 2. Dept Lead sees only their departments (that are attached to the project)
     if (isDeptLead) {
-      return project.departments.filter(d => leadingDeptIds.includes(d.department?._id || d.department));
+      return allProjectDepts.filter(d => leadingDeptIds.includes(String(d._id)));
     }
 
     // 3. Regular Member sees their assigned department
     if (userDeptId) {
-      return project.departments.filter(d => (d.department?._id || d.department) === userDeptId);
+      return allProjectDepts.filter(d => String(d._id) === String(userDeptId));
     }
 
     return [];
@@ -852,6 +871,16 @@ const ProjectDetails = () => {
         })()}
       </div>
 
+{/* PROJECT PHASES / SPRINT TIMELINE */}
+      <SprintTimeline
+        project={project}
+        onUpdate={fetchProjectDetails}
+        isAdmin={isAdmin || isProjectLead}
+        employees={employees}
+        departments={departments}
+        clients={clients}
+      />
+
 {/* GLOBAL DELIVERABLES VIEW */}
       <DeliverablesView 
         project={project}
@@ -872,479 +901,10 @@ const ProjectDetails = () => {
       />
 
 
-      <SprintTimeline
-        project={project}
-        onUpdate={fetchProjectDetails}
-        isAdmin={isAdmin || isProjectLead}
-        employees={employees}
-        departments={departments}
-        clients={clients}
-      />
 
-      <div className="space-y-8">
-
-        {/* DEPARTMENT SELECTION GRID */}
-        {!activeDeptId ? (
-          <div className="animate-fade-in mb-20">
-<h3 className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-widest mb-6 flex items-center gap-3 ${isDarkMode ? 'text-blue-500' : 'text-gray-400'}`}>
-               <FaBuilding className="opacity-50" /> SELECT INFRASTRUCTURE TO INITIALIZE
-             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-{visibleDepartments.length > 0 ? (
-                 visibleDepartments.map((dept, idx) => {
-                   const deptName = dept.department?.name || "Unknown Dept";
-                   const deptLead = dept.teamLead?.fullName || "Unassigned";
-                   const dId = dept.department?._id || dept.department;
-
-                   // Calculate simple stats for card
-                   const deptMilestones = project.milestones?.filter(m => String(m.departmentId) === String(dId)) || [];
-                   const deptTasks = project.tasks?.filter(t =>
-                     deptMilestones.some(dm => String(dm._id) === String(t.milestoneId?._id || t.milestoneId))
-                   ) || [];
-
-                   return (
-                     <div
-                       key={idx}
-                       onClick={() => setActiveDeptId(dId)}
-                       className={`group relative overflow-hidden p-5 sm:p-6 rounded-xl border cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:border-blue-500/50 hover:shadow-blue-900/20' : 'bg-white border-gray-100 hover:border-blue-200 shadow-blue-900/5'}`}
-                     >
-                       <div className={`absolute top-0 right-0 w-24 sm:w-32 h-24 sm:h-32 bg-gradient-to-br from-blue-500/10 to-transparent rounded-bl-[80px] sm:rounded-bl-[100px] transition-transform group-hover:scale-110`} />
-
-                       <div className="relative z-10">
-                         <div className="flex justify-between items-start mb-5 sm:mb-6">
-                           <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-sm sm:text-lg font-bold shadow-lg ${isDarkMode ? 'bg-slate-950 text-blue-400 border border-slate-800' : 'bg-blue-50 text-blue-600'}`}>
-                             {deptName.charAt(0)}
-                           </div>
-                           <div className={`px-2.5 py-1 rounded text-[8px] sm:text-[9px] font-bold uppercase tracking-wider ${isDarkMode ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
-                             {deptTasks.length} Artifacts
-                           </div>
-                         </div>
-
-                         <h4 className={`text-lg sm:text-xl font-bold tracking-tight mb-2 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
-                           {deptName}
-                         </h4>
-                         <p className="text-[8px] sm:text-[10px] font-medium uppercase tracking-widest text-slate-500">
-                           Head: <span className={isDarkMode ? 'text-blue-400' : 'text-blue-600'}>{deptLead}</span>
-                         </p>
-                       </div>
-                     </div>
-                   );
-                 })
-               ) : (
-                 <div className="col-span-1 sm:col-span-2 lg:col-span-3 text-center py-20 opacity-50 italic text-sm">
-                   Operational clearance required.
-                 </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="mb-8 flex items-center gap-4 animate-fade-in">
-              <button
-                onClick={() => setActiveDeptId(null)}
-                className={`p-3 rounded-xl border transition-all hover:scale-105 active:scale-95 ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white' : 'bg-white border-gray-200 text-slate-600 hover:text-blue-600'}`}
-              >
-                <FaArrowLeft />
-              </button>
-              <div>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">VIEWING DEPARTMENT</span>
-                <h2 className={`text-2xl font-bold tracking-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                  {visibleDepartments.find(d => String(d.department?._id || d.department) === String(activeDeptId))?.department?.name || "Department"}
-                </h2>
-              </div>
-            </div>
-
-            {/* Top Info Grid: Multi-column layout */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {/* Column 1: Project Overview */}
-              <div className={`p-8 rounded-2xl border shadow transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-                <h3 className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-6 flex items-center gap-2 ${isDarkMode ? 'text-blue-500' : 'text-gray-400'}`}>
-                  PROJECT OVERVIEW
-                </h3>
-                <p className={`text-sm leading-relaxed mb-8 italic font-medium ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                  "{project.description}"
-                </p>
-
-                <div className="space-y-2">
-                  <div className={`flex justify-between items-center py-4 border-b ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">TEAM LEAD</span>
-                    <span className={`font-bold px-3 py-1 rounded transition-colors ${isDarkMode ? 'bg-blue-900/20 text-blue-400 border border-blue-900/30' : 'bg-blue-50 text-blue-600'}`}>
-                      {project.teamLead?.fullName}
-                    </span>
-                  </div>
-                  <div className={`flex justify-between items-center py-4 ${isDarkMode ? 'text-slate-400' : 'text-gray-500'}`}>
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">TIMELINE</span>
-                    <span className="font-medium text-[11px] font-mono">
-                      {new Date(project.startDate).toLocaleDateString()} — {new Date(project.endDate).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Column 2: Communication & Quick Actions */}
-              <div className="flex flex-col gap-6 sm:gap-8">
-                <div className={`p-6 sm:p-8 rounded-xl border-2 border-dashed shadow transition-all duration-500 ${isDarkMode ? 'bg-slate-900/50 border-blue-900/40 shadow-blue-950/20' : 'bg-white border-blue-100 shadow-blue-900/5'}`}>
-                  <h3 className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-4 sm:mb-6 ${isDarkMode ? 'text-blue-500' : 'text-gray-400'}`}>
-                    COMMUNICATION
-                  </h3>
-                  <button
-                    onClick={() => {
-                      setChatModalOpen(true);
-                      const side = user.designation === "Admin" ? "admin" : "employee";
-                      axios.patch(`${API_BASE_URL}/projects/${projectId}/read-comments`, { side });
-                    }}
-                    className="w-full py-4 sm:py-5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium uppercase text-[9px] sm:text-[10px] tracking-wider shadow-lg shadow-blue-900/40 transition-all flex items-center justify-center gap-3 sm:gap-4 active:scale-95 cursor-pointer border-none"
-                  >
-                    <FaComments size={16} />
-                    OPEN DISCUSSION
-                    {((project.unreadAdmin && isAdmin) ||
-                      (project.unreadEmployee && !isAdmin)) && (
-                        <span className="w-2 h-2 bg-white rounded-full animate-pulse shadow-lg"></span>
-                      )}
-                  </button>
-                </div>
-
-{(isProjectLead || (isAdmin && !isExplicitMember) || isDeptLead) && (
-                   <button
-                     onClick={() => openAddTaskModal("")}
-                     className="w-full py-4 sm:py-5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium uppercase text-[9px] sm:text-[10px] tracking-wider shadow-lg shadow-emerald-900/40 transition-all flex items-center justify-center gap-3 sm:gap-4 active:scale-95 cursor-pointer border-none"
-                   >
-                     <FaPlus size={14} />
-                     ASSIGN TASK
-                   </button>
-                 )}
-               </div>
-
-               {/* Column 3: Team Roster */}
-               <div className={`sm:col-span-2 lg:col-span-1 p-6 sm:p-8 rounded-2xl border shadow transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-                 <div className="flex justify-between items-center mb-5 sm:mb-6">
-                   <h3 className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] flex items-center gap-2 sm:gap-3 ${isDarkMode ? 'text-blue-500' : 'text-gray-400'}`}>
-                     <FaUsers className="opacity-50" /> UNIT ROSTER
-                   </h3>
-                   <span className={`text-[8px] sm:text-[10px] font-medium px-3 sm:px-4 py-1 sm:py-1.5 rounded ${isDarkMode ? 'bg-slate-950 text-blue-400 border border-slate-800' : 'bg-gray-50 text-gray-800 border-gray-100'}`}>
-                     {project.members?.filter(m => String(m.department?._id || m.department) === String(activeDeptId))?.length || 0} UNITS
-                   </span>
-                 </div>
-                 <div className="grid grid-cols-1 gap-3 max-h-[320px] overflow-y-auto custom-scrollbar pr-1 sm:pr-2">
-                   {project.members
-                     ?.filter(m => String(m.department?._id || m.department) === String(activeDeptId))
-                     ?.length > 0 ? (
-                     project.members
-                       .filter(m => String(m.department?._id || m.department) === String(activeDeptId))
-                       .map((m) => {
-                         const memberTasks = visibleTasks.filter(t => (t.employee?._id || t.employee) === m._id) || [];
-                         const completedTasks = memberTasks.filter(t => t.status === 'Completed').length;
-
-                         return (
-                           <div
-                             key={m._id}
-                             className={`flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg border transition-all group ${isDarkMode ? 'bg-slate-950/50 border-slate-800 hover:border-blue-900/50' : 'bg-gray-50 border-transparent hover:bg-white hover:border-blue-100 shadow-sm shadow-blue-900/5'}`}
-                           >
-                             <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-[9px] sm:text-[10px] font-medium shadow transition-all duration-500 group-hover:scale-105 ${isDarkMode ? 'bg-blue-900/20 text-blue-400 border border-blue-900/30' : 'bg-blue-50 text-blue-600'}`}>
-                               {m.fullName.charAt(0)}
-                             </div>
-                             <div className="flex-1 min-w-0">
-                               <div className={`text-xs sm:text-sm font-medium tracking-tight truncate ${isDarkMode ? 'text-slate-200' : 'text-gray-800'}`}>
-                                 {m.fullName}
-                               </div>
-                               <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 sm:mt-1">
-                                 <span className="text-[8px] sm:text-[9px] text-blue-500 font-medium uppercase tracking-[0.1em] opacity-70 truncate">
-                                   {m.designation}
-                                 </span>
-                                 <span className="w-0.5 h-0.5 bg-slate-700 rounded-full flex-shrink-0"></span>
-                                 <span className={`text-[8px] font-medium whitespace-nowrap ${isDarkMode ? 'text-slate-500' : 'text-slate-400'}`}>
-                                   {memberTasks.length} OBJ
-                                 </span>
-                               </div>
-                             </div>
-                             {memberTasks.length > 0 && (
-                               <div className="text-right flex-shrink-0">
-                                 <p className="text-[9px] sm:text-[10px] font-medium text-blue-500">{Math.round((completedTasks / memberTasks.length) * 100)}%</p>
-                                 <p className="text-[7px] font-medium text-slate-500 uppercase">LOAD</p>
-                               </div>
-                             )}
-                           </div>
-                         );
-                       })
-                   ) : (
-                     <div className="text-center py-10 opacity-50 italic text-[10px]">
-                       Personnel unassigned.
-                     </div>
-                   )}
-                </div>
-              </div>
-            </div>
-
-{/* BOTTOM: Milestones Section */}
-             <div className="w-full">
-               <div className={`p-6 sm:p-10 rounded-2xl border shadow transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800 shadow-blue-950/20' : 'bg-white border-gray-100 shadow-blue-900/5'}`}>
-                 <div className={`flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 sm:mb-8 pb-4 sm:pb-6 border-b gap-4 ${isDarkMode ? 'border-slate-800' : 'border-gray-50'}`}>
-                   <h3 className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-widest flex items-center gap-3 ${isDarkMode ? 'text-blue-500' : 'text-gray-400'}`}>
-                     <FaTasks className="opacity-50" /> PROJECT PROTOCOLS
-                   </h3>
-                   {(isProjectLead || (isAdmin && !isExplicitMember) || isDeptLead) && (
-                     <button
-                       onClick={openAddMilestoneModal}
-                       className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-[8px] sm:text-[9px] font-medium uppercase tracking-wider border transition-all ${isDarkMode ? 'border-slate-800 text-slate-400 hover:text-white hover:border-blue-500' : 'border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200'}`}
-                     >
-                       <FaPlus size={10} /> Add Protocol
-                     </button>
-                   )}
-                 </div>
-
-                 <div className="space-y-6 max-h-[600px] overflow-y-auto custom-scrollbar pr-2">
-                   {visibleMilestones.length === 0 ? (
-                     <div className={`text-center py-20 rounded-xl border-2 border-dashed italic text-sm ${isDarkMode ? 'bg-slate-950/50 border-slate-800 text-slate-500' : 'bg-gray-50 border-gray-100 text-gray-400'}`}>
-                       No milestones visible for your role.
-                     </div>
-                   ) : (
-                     visibleMilestones.map((m) => {
-                       const isMyDeptMilestone = leadingDeptIds.includes(m.departmentId);
-                       const canManageMilestone = isProjectLead || (isAdmin && !isExplicitMember) || isMyDeptMilestone;
-                       const canReviewMilestone = isProjectLead || (isAdmin && !isExplicitMember);
-
-                       return (
-                         <div
-                           key={m._id}
-                           id={m._id}
-                           className={`p-6 sm:p-10 rounded-xl border transition-all duration-500 group shadow ${isDarkMode ? 'bg-slate-950 border-slate-800 hover:border-blue-900/50 hover:bg-slate-900' : 'bg-white border-gray-50 hover:border-blue-100 hover:shadow-md'}`}
-                         >
-                           <div className="flex flex-col xl:flex-row justify-between items-start mb-6 gap-6">
-                             <div className="flex-1 w-full">
-                               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-                                 <h4 className={`text-xl sm:text-2xl font-bold transition-colors ${isDarkMode ? 'text-white group-hover:text-blue-400' : 'text-gray-800 group-hover:text-blue-600'}`}>
-                                   {m.title}
-                                 </h4>
-                                 <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${isDarkMode ? 'bg-amber-900/10 text-amber-400 border-amber-900/30' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
-                                   <FaPercentage size={10} className="flex-shrink-0" />
-                                   <span className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider whitespace-nowrap">{m.weightage || 0}% IMPACT</span>
-                                 </div>
-                               </div>
-                               {canManageMilestone && (
-                                 <div className="flex gap-4 mb-4">
-                                   <button onClick={() => openEditMilestoneModal(m)} className="text-slate-400 hover:text-blue-500 transition-colors"><FaEdit size={14} /></button>
-                                   <button onClick={() => handleDeleteMilestone(m._id)} className="text-slate-400 hover:text-red-500 transition-colors"><FaTrash size={14} /></button>
-                                 </div>
-                               )}
-                               <p className={`text-[11px] sm:text-xs font-normal leading-relaxed max-w-2xl ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
-                                 {m.description}
-                               </p>
-                             </div>
-                             <span
-                               className={`px-4 py-2 rounded text-[8px] sm:text-[9px] font-medium uppercase tracking-wider border transition-all h-max whitespace-nowrap ${m.status === "Completed"
-                                 ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800/40" : "bg-emerald-50 text-emerald-600 border-emerald-100")
-                                 : m.status === "Under Review"
-                                   ? (isDarkMode ? "bg-purple-900/20 text-purple-400 border-purple-800/40" : "bg-purple-50 text-purple-600 border-purple-100")
-                                   : (isDarkMode ? "bg-slate-800 text-slate-500 border-slate-700" : "bg-gray-100 text-gray-400 border-gray-200")
-                                 }`}
-                             >
-                               {m.status}
-                             </span>
-                           </div>
-
-                           {m.feedback && m.status === "Rejected" && (
-                             <div className="mb-6 p-5 bg-rose-500/10 border border-rose-500/20 rounded-lg text-[11px] text-rose-300 leading-relaxed">
-                               <span className="font-medium text-rose-500 uppercase tracking-wider mr-3">REVISION REQUIRED:</span>
-                               {m.feedback}
-                             </div>
-                           )}
-
-                           <div className="mt-10">
-                             <div className="flex justify-between items-center text-[11px] font-medium uppercase tracking-wider mb-4">
-                               <span className={isDarkMode ? 'text-slate-500' : 'text-gray-400'}>COMPLETION RATE</span>
-                               <div className="flex items-center gap-3">
-                                 {m.progress > 100 && (
-                                  <span className="text-[9px] bg-rose-500/10 text-rose-500 px-2 py-0.5 rounded-full border border-rose-500/20 animate-pulse">
-                                    OVER-WEIGHTAGE (+{m.progress - 100}%)
-                                  </span>
-                                )}
-                                <span className="text-blue-500 font-mono font-bold">{m.progress}%</span>
-                              </div>
-                            </div>
-                            <div className={`h-3 rounded-full overflow-hidden mb-4 border shadow-inner transition-colors duration-500 ${isDarkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-gray-50 border-gray-100'}`}>
-                              <div
-                                className={`h-full transition-all duration-1000 ease-out rounded-full shadow-[0_0_12px_rgba(59,130,246,0.5)] ${m.progress > 100 ? 'bg-rose-500' : 'bg-blue-600'}`}
-                                style={{ width: `${Math.min(100, m.progress)}%` }}
-                              ></div>
-                            </div>
-                            {m.totalWeightage > 0 && (
-                              <p className={`text-[9px] font-black uppercase tracking-widest mb-8 ${isDarkMode ? 'text-slate-600' : 'text-slate-400'}`}>
-                                Total Protocols Assigned: <span className={m.totalWeightage > 100 ? 'text-rose-500 font-black' : 'text-blue-500'}>{m.totalWeightage}% weightage</span>
-                              </p>
-                            )}
-
-                            {canManageMilestone && m.status !== "Completed" && (
-                              <button
-                                onClick={() => openMilestoneModal(m)}
-                                className={`w-full py-4 rounded-xl sm:rounded-2xl text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] transition-all border shadow-lg active:scale-95 cursor-pointer hover:shadow-blue-500/10 ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white hover:bg-blue-600 hover:border-blue-500' : 'bg-gray-50 border-gray-100 text-gray-500 hover:bg-blue-600 hover:text-white'}`}
-                              >
-                                <FaLink className="opacity-50" /> SUBMIT DELIVERABLE
-                              </button>
-                            )}
-
-                            {m.link && (
-                              <a
-                                href={m.link} target="_blank" rel="noreferrer"
-                                className="text-[9px] sm:text-[10px] text-blue-400 flex items-center gap-2 sm:gap-3 hover:text-blue-300 mt-4 font-black transition-colors bg-blue-900/10 p-2.5 sm:p-3 rounded-xl border border-blue-900/20 w-max"
-                              >
-                                <FaLink size={12} /> VIEW DELIVERABLES
-                              </a>
-                            )}
-
-                            {canReviewMilestone && m.status === "Under Review" && (
-                              <div className="flex flex-col sm:flex-row gap-3 mt-6 pt-6 border-t border-dashed border-slate-800">
-                                <button
-                                  onClick={() => handleApproveMilestone(m._id, "approve")}
-                                  className="flex-1 py-3 bg-emerald-600 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-emerald-700 transition-all border-none"
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  onClick={() => handleApproveMilestone(m._id, "reject")}
-                                  className="flex-1 py-3 bg-rose-600 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-rose-700 transition-all border-none"
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            )}
-
-                            {/* Tasks for this Milestone */}
-                            {(visibleTasks.filter(task => (task.milestoneId?._id || task.milestoneId) === m._id).length > 0 || canManageMilestone) && (
-                              <div className="mt-8 pt-8 border-t border-dashed border-slate-800">
-                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-<h5 className={`text-[9px] sm:text-[10px] font-medium uppercase tracking-wider ${isDarkMode ? 'text-blue-500' : 'text-gray-400'}`}>
-                                       SUBORDINATE ARTIFACTS
-                                     </h5>
-                                     <div className="flex items-center gap-3 w-full sm:w-auto">
-                                       <span className={`text-[8px] sm:text-[9px] font-medium px-3 py-1 rounded flex-1 sm:flex-initial text-center ${isDarkMode ? 'bg-slate-950 text-blue-400 border border-slate-800' : 'bg-gray-50 text-gray-800 border-gray-100'}`}>
-                                         {visibleTasks.filter(task => (task.milestoneId?._id || task.milestoneId) === m._id).length} ACTIVE
-                                       </span>
-                                       {canManageMilestone && (
-                                         <button
-                                           onClick={() => openAddTaskModal(m._id)}
-                                           className={`flex items-center gap-2 px-3 py-1 rounded text-[9px] font-medium uppercase tracking-wider transition-all ${isDarkMode ? 'bg-emerald-900/20 text-emerald-400 border border-emerald-800 hover:bg-emerald-900/40' : 'bg-emerald-50 text-emerald-600 border border-emerald-100 hover:bg-emerald-100'}`}
-                                         >
-                                           <FaPlus size={8} /> ADD
-                                         </button>
-                                       )}
-                                     </div>
-                                   </div>
-                                   <div className="space-y-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-1 sm:pr-2">
-                                     {visibleTasks.filter(task => (task.milestoneId?._id || task.milestoneId) === m._id).map((task) => (
-                                       <div
-                                         key={task._id}
-                                         className={`py-5 sm:py-6 px-4 sm:px-6 rounded-lg border transition-all duration-300 group shadow-sm hover:shadow ${isDarkMode ? 'bg-slate-950/50 border-slate-800 hover:border-blue-900/50' : 'bg-white border-gray-50 hover:border-blue-100 shadow-blue-900/5'}`}
-                                       >
-                                         <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
-                                           <h6 className={`text-xs sm:text-sm font-medium tracking-tight leading-tight ${isDarkMode ? 'text-slate-200' : 'text-gray-800'}`}>
-                                             {task.title}
-                                           </h6>
-                                           <div className="flex items-center gap-2">
-                                             <span
-                                               className={`text-[7px] sm:text-[8px] font-medium px-2.5 py-1 rounded uppercase tracking-wider border shadow-xs ${task.status === "Completed"
-                                                 ? (isDarkMode ? "bg-emerald-900/20 text-emerald-400 border-emerald-800/40" : "bg-emerald-50 text-emerald-600 border-emerald-100")
-                                                 : task.status === "Under Review"
-                                                   ? (isDarkMode ? "bg-purple-900/20 text-purple-400 border-purple-800/40" : "bg-purple-50 text-purple-600 border-purple-100")
-                                                   : task.status === "Late Submission"
-                                                     ? (isDarkMode ? "bg-rose-900/20 text-rose-400 border-rose-800/40 animate-pulse" : "bg-rose-50 text-rose-600 border-rose-100 animate-pulse")
-                                                     : (isDarkMode ? "bg-slate-800 text-slate-500 border-slate-700" : "bg-gray-50 text-gray-500 border-gray-100")
-                                                 }`}
-                                             >
-                                               {task.status}
-                                             </span>
-                                             {task.revisionCount > 0 && (
-                                               <span className={`text-[7px] sm:text-[8px] font-medium px-2.5 py-1 rounded uppercase tracking-wider border shadow-xs ${isDarkMode ? 'bg-rose-900/20 text-rose-400 border-rose-800/40' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
-                                                 REV {task.revisionCount}
-                                               </span>
-                                             )}
-                                           </div>
-                                         </div>
-                                         <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
-                                           <div className={`flex items-center gap-2 px-2 py-1 rounded border text-[7px] sm:text-[8px] font-medium uppercase ${isDarkMode ? 'bg-blue-900/10 text-blue-400 border-blue-900/30' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
-                                             {task.employee?.fullName || "Unassigned"}
-                                           </div>
-                                           <div className={`flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded border ${isDarkMode ? 'bg-amber-900/10 text-amber-400 border-amber-900/30' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
-                                             <FaPercentage size={8} />
-                                             <span className="text-[7px] sm:text-[8px] font-medium uppercase whitespace-nowrap">{task.weightage || 0}% IMPACT</span>
-                                           </div>
-<span className={`text-[6px] uppercase flex items-center gap-1 ${isDarkMode ? 'text-slate-500' : 'text-gray-400'}`}>
-                                              <FaCalendarAlt size={10} className="opacity-50 text-blue-500" />
-                                              {new Date(task.date).toLocaleDateString()}
-                                           {task.wasOriginallyLate && (
-                                             <span className="ml-1 text-[6px] text-rose-500 animate-pulse whitespace-nowrap">
-                                               OVERDUE {getOverdueString(task) ? `BY ${getOverdueString(task)}` : ""}
-                                             </span>
-                                           )}
-                                        </span>
-                                        <CountdownTimer targetDate={task.date} />
-                                      </div>
-                                      <div className="flex justify-end gap-2">
-                                        {(canManageMilestone) && (task.status === "Under Review" || task.status === "Late Submission") && (
-                                          <button
-                                            onClick={() => openReviewModal(task)}
-                                            className={`px-2 py-1 rounded border transition-all shadow-xs active:scale-95 cursor-pointer flex items-center gap-1 text-[8px] font-medium uppercase ${isDarkMode ? 'bg-blue-600 border-blue-500 text-white hover:bg-blue-500' : 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'}`}
-                                            title="Review Submission"
-                                          >
-                                            <FaLink size={10} /> REVIEW
-                                          </button>
-                                        )}
-                                        {(canManageMilestone) && (
-                                          <>
-                                            <button
-                                              onClick={() => openEditTaskModal(task)}
-                                              className={`p-2 rounded-lg transition-all hover:scale-110 ${isDarkMode ? 'text-slate-400 hover:text-blue-400' : 'text-slate-400 hover:text-blue-600'}`}
-                                              title="Edit Task"
-                                            >
-                                              <FaEdit size={12} />
-                                            </button>
-                                            <button
-                                              onClick={() => handleDeleteTask(task._id)}
-                                              className={`p-2 rounded-lg transition-all hover:scale-110 ${isDarkMode ? 'text-slate-400 hover:text-rose-500' : 'text-slate-400 hover:text-rose-600'}`}
-                                              title="Delete Task"
-                                            >
-                                              <FaTrash size={12} />
-                                            </button>
-                                          </>
-                                        )}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            </div>
-{/* BOTTOM: Deliverables & Milestones Section */}
-             <DeliverablesView 
-               project={project}
-               user={user}
-               isAdmin={isAdmin}
-               isProjectLead={isProjectLead}
-               isDeptLead={isDeptLead}
-               leadingDeptIds={leadingDeptIds}
-               activeDeptId={activeDeptId}
-               visibleTasks={visibleTasks}
-               fetchProjectDetails={fetchProjectDetails}
-               openAddTaskModal={openAddTaskModal}
-               openReviewModal={openReviewModal}
-               openEditTaskModal={openEditTaskModal}
-               handleDeleteTask={handleDeleteTask}
-               employees={employees}
-               departments={departments}
-             />
-          </>
-        )}
-      </div>
-      {
-        showTaskModal && (
-          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[110] p-0 sm:p-4 animate-fadeIn">
-            <div className={`w-full h-full sm:h-auto sm:max-w-5xl sm:max-h-[85vh] sm:rounded-3xl shadow-2xl border-none sm:border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
+      {showTaskModal && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[110] p-0 sm:p-4 animate-fadeIn">
+          <div className={`w-full h-full sm:h-auto sm:max-w-5xl sm:max-h-[85vh] sm:rounded-3xl shadow-2xl border-none sm:border overflow-hidden flex flex-col animate-zoomIn transition-all duration-500 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-gray-100'}`}>
               <div className={`p-5 group sm:p-6 border-b flex justify-between items-center transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-emerald-600 text-white'}`}>
                 <div className="pl-2">
 <h2 className="text-lg sm:text-xl font-medium tracking-tight">{isTaskEdit ? 'Edit Task' : 'Assign New Task'}</h2>
